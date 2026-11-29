@@ -1,5 +1,5 @@
 {
- "v": "20261125211923",
+ "v": "20261129011154",
  "files": [
   "css/locker.css",
   "css/styles.css",
@@ -17,6 +17,7 @@
   "js/gps.js",
   "js/headlines.js",
   "js/homeview.js",
+  "js/hub.js",
   "js/identity.js",
   "js/loader.js",
   "js/lobby.js",

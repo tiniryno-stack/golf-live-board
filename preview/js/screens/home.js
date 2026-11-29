@@ -1,17 +1,21 @@
-// home.js — Home (037, docs/design/features/037-home/SPEC.md): your latest card on top (or the pack to open, or an
-// empty outline), the locker caption, Coming up, how that round finished, one crew block, end rows, and the pinned
-// bar (Join with code / New round, or the live round). What to draw comes from the pure js/homeview.js; this file
-// only turns it into markup and plays the opening (deal / quick fade, data-t0 + ui.syncMotion). #/rounds = All
-// rounds (Home's old Recent rounds list). Everything but the locker and crew comes from this phone (glb.recent).
+// home.js — 039 Home is the wallet (docs/design/features/039-home-deck/SPEC.md; PLAN.md §4 set A for the headline):
+// the top bar, the nudge strip, one plain headline, then the wallet (the next round as the front card A3, then the
+// newest sealed pack, then your cards newest first; zero cards = the paper member card) and its "N of M" line. No crew
+// row, doors row or pinned buttons: the dock (Home · Rounds · Crew + the +) has them (app.js renderTabbar).
+// What to draw comes from the pure js/homeview.js (every word in its COPY / WORDS); this file turns it into markup and
+// runs the wallet's physics in mount (ported from prototype-v7: setupWallet, pose, bindWallet, animateTo, tapCard,
+// dealIn). The wallet's position, flip and motion live in this module, so the render loop's redraws keep them.
 
-import { gameName } from '../playfor.js';
-import { esc, icon, prettyDate, initials, empty, foldIn, syncMotion, reducedMotion } from '../ui.js';
+import { gameName, playFor } from '../playfor.js';
+import { esc, icon, prettyDate, initials, reducedMotion, copyText } from '../ui.js';
 import { recent, normCode, STANDALONE, moveLink, syncMyRounds, pruneGoneRounds, local, refreshLobbies, owner, clock } from '../db.js';
-import { lobbyState, homeCard } from '../lobby.js';
+import { lobbyState, homeCard, teeSheet } from '../lobby.js';
+import { matchState } from '../riderview.js';
 import { homeCrewData, crewNames } from './crew.js';
-import { homeLockerData, startHomeLocker, lockerName, frontHtml, lockerPerson } from './locker.js';
+import { homeLockerData, homeLockerState, startHomeLocker, lockerName, frontHtml, backHtml, lockerPerson, MARK, EDGE as CARD_EDGE } from './locker.js';
 import { chromePack } from './pack.js';
-import { homeModel, allRounds, topKey } from '../homeview.js';
+import { homeModel, topKey, walletFit, poseOne, rubber, settleTo, STEP, TUCK, WORDS } from '../homeview.js';
+import { shortDay } from '../locker.js';
 import { whatsNew } from '../whatsnew.js';
 import { fmtPts, fmtToPar, playerLeaderboard } from '../scoring.js';
 
@@ -44,7 +48,7 @@ export function roundSummary(app) {
     const o = owner.get();
     const me = app.myPlayer();
     const card = homeCard(app.event, { pid: app.me || recent.all().find((r) => r.code === app.code)?.lobbyPid || null, personId: o?.personId || me?.personId || null }, app.now ? app.now() : Date.now());
-    return { game: 'Team Ryder Cup', myName: me ? me.firstName || me.name : null, done: false, ...(card ? { lobby: card } : {}), ...(app.me ? { lobbyPid: app.me } : {}) };
+    return { game: gameLabel(snap), myName: me ? me.firstName || me.name : null, done: false, ...(card ? { lobby: card } : {}), ...(app.me ? { lobbyPid: app.me } : {}) };
   }
   const me = app.myPlayer();
   const out = { game: gameLabel(snap), myName: me ? me.firstName || me.name : null, done: !!(snap.roundComplete || app.isFinal()) };
@@ -53,7 +57,7 @@ export function roundSummary(app) {
   if (!snap.anyPosted && !out.done) {
     // Nobody has a score yet: no places, no zeros.
     const t = g && !snap.settings.solo && !snap.settings.pairs ? snap.teamById.get(app.myTeam())?.name : '';
-    out.live = { hole: app.nextHole(), line: t || '', points: '' };
+    out.live = { hole: app.nextHole(), line: t || '', points: '', card: liveCard(app, snap, me) };
     return out;
   }
   let rank = null, line = '', value = '', points = '';
@@ -102,13 +106,37 @@ export function roundSummary(app) {
     if (!g && rank && me.thru) res += snap.hasStrokes ? ` · net ${me.netTotal}` : ` · ${me.grossTotal}`;
     out.result = { line: res, value };
   } else {
-    out.live = { hole: app.nextHole(), line, points };
+    out.live = { hole: app.nextHole(), line, points, card: liveCard(app, snap, me, rank) };
   }
   return out;
 }
 
-/** Home's top bar, left side: your name from the newest round you joined (nothing on a new phone). */
-/** Your name at the top (Nov 24: a button → who this phone is, with a one-tap fix). The owner's name first. */
+
+/** 039 §2 · the live next-round card's facts, from this phone's seat: { pk, thru, match, place, players, mate, sheet }. */
+function liveCard(app, snap, me, rank = null) {
+  const out = { pk: null, thru: me?.thru ?? null, match: null, place: rank ? ordinal(rank) : null, players: snap.players.length, mate: null, sheet: null };
+  try { out.pk = playFor(snap); } catch { /* an old shape */ }
+  const team = app.myTeam?.();
+  const t = team ? snap.teamById.get(team) : null;
+  const mateId = t?.playerIds?.find((id) => id !== me?.id);
+  if (mateId) out.mate = snap.playerById.get(mateId)?.firstName || snap.playerById.get(mateId)?.name?.split(' ')[0] || null;
+  const g = snap.game;
+  try {
+    if (g?.sides) {
+      const s = g.sides.find((x) => x.teamIds.includes(team)) || g.sides[0];
+      const o = g.sides.find((x) => x !== s);
+      out.match = `${fmtPts(s.points)}–${fmtPts(o.points)}`;
+    } else {
+      const ms = matchState(snap, me?.id);
+      const m = ms?.matches.find((x) => x.status === 'live' && ms.mine.has(x.us.id)) || ms?.matches.find((x) => ms.mine.has(x.us.id) && x.status !== 'done');
+      if (m) out.match = m.status === 'notStarted' ? 'Not yet' : m.leader === 'us' ? `Up ${m.margin}` : m.leader === 'them' ? `Down ${m.margin}` : 'All square';
+    }
+  } catch { /* the match line is a nice-to-have */ }
+  try { out.sheet = teeSheet(app.event, me?.id || null); } catch { out.sheet = null; }
+  return out;
+}
+
+/** Home's top bar, left side: your name (Nov 24: a button → who this phone is, with a one-tap fix). The owner's name first. */
 function header(rounds) {
   const name = owner.get()?.name || (owner.get() ? '' : rounds.find((r) => r.myName)?.myName) || lockerName();
   if (!name) {
@@ -119,107 +147,111 @@ function header(rounds) {
     <button class="hm-name" data-act="home-me" aria-label="You’re ${esc(name)}. Not you?">${esc(name)}</button></div>`;
 }
 
-const chev = () => `<span class="hr-chev">${icon('fwd', 20)}</span>`;
-const row = (act, v, name, sub) => `<button class="home-row" data-act="${act}"${v ? ` data-v="${esc(v)}"` : ''}>
-      <span class="hr-main"><span class="hr-name">${esc(name)}</span>${sub ? `<span class="hr-sub">${esc(sub)}</span>` : ''}</span>${chev()}</button>`;
-
-/** 037 §3.6 · What's new: one slim line under the top bar; a tap opens it in place (lines + Got it). */
-function newsLine(app, hasRounds) {
-  const w = whatsNew({ seen: local.get('glb.seen.whatsnew'), hasRounds });
-  if (w.markSeen) local.set('glb.seen.whatsnew', w.markSeen);
-  if (!w.show) return '';
-  const open = app.ui.homeNews === w.show.id;
-  return `<div class="hm-news${open ? ' open' : ''}" role="status">
-      <button class="hm-nl" data-act="home-news-open" data-v="${esc(w.show.id)}" aria-expanded="${open}" aria-label="What’s new: ${esc(w.show.title)}">
-        <span class="ts-label hm-nk">New</span><b class="hm-nt ellipsis">${esc(w.show.title)}</b><span class="hr-chev hm-nc">${icon('fwd', 20)}</span></button>
-      ${open ? `<div class="hm-nb${foldIn(app.ui)}" style="--fold-h:220px">${w.show.lines.map((l) => `<span class="soft lb-line">${esc(l)}</span>`).join('')}
-        <button class="btn block lb-cbtn" data-act="home-news" data-v="${esc(w.show.id)}">Got it</button></div>` : ''}
-    </div>`;
+/** 037 v2 §4.2 · the nudge strip: text (the whole strip taps) + ✕. */
+function nudgeHtml(n) {
+  if (!n) return '';
+  const body = n.kind === 'add'
+    ? `<button class="hm-ng" data-act="home-add"><span class="ellipsis">${esc(WORDS.addNudge)}</span></button>`
+    : `<button class="hm-ng" data-act="home-news-open" data-v="${esc(n.id)}" aria-label="What’s new: ${esc(n.title)}"><span class="ellipsis"><b>New</b> · <span class="hm-ngt">${esc(n.title)}</span></span></button>`;
+  return `<div class="hm-nudge" role="status">${body}
+      <button class="icon-btn hm-ngx" data-act="home-nudge-x" data-v="${n.kind === 'add' ? 'add' : `news:${esc(n.id)}`}" aria-label="Dismiss">${icon('close', 20)}</button></div>`;
 }
 
-/** 037 §3.1 · the top: the pack, your latest card (crew on it), or the empty outline. */
-function topHtml(top) {
-  if (top.kind === 'pack') {
-    const c = top.card;
-    return `<button class="hm-top hm-pack" data-act="lk-home-packs" aria-label="Open your scorecard pack: ${esc(c.course)}, ${esc(prettyDate(c.day))}">
-        <span class="hm-packart" aria-hidden="true">${chromePack()}${top.count > 1 ? `<b class="lk-pip">${top.count}</b>` : ''}</span></button>`;
+/** PLAN §4 set A · kicker + one plain sentence (all --text). */
+function headlineHtml(h) {
+  const tap = h.tap ? ` data-act="go" data-v="${esc(h.tap)}" role="button" tabindex="0"` : '';
+  return `<div class="hm-hl${h.tap ? ' tap' : ''}"${tap}><span class="ts-label hm-k ellipsis">${esc(h.kicker)}</span>
+      <h2 class="ts-title hm-h">${esc(h.text)}</h2></div>`;
+}
+
+// ───────────────────────────────────────────── the wallet's faces (SPEC §1–§2)
+
+/** SPEC §2 · card A3 (prototype `tixHybrid`): mark + NEXT ROUND · stamp, the tee time huge, course, Game · Cart · With + Open / share. */
+function nextFront(n) {
+  const stamp = n.stamp ? `<span class="lk-st${n.live ? ' t-live' : ''}">${n.live ? '<i></i>' : ''}${esc(n.stamp)}</span>` : '';
+  const btn = `<button class="t-b pri" data-act="${n.btn.act}" data-v="${esc(n.btn.v)}"${n.btn.act === 'home-text' ? ` data-r="${esc(n.aria)}"` : ''}>${esc(n.btn.label)}</button>`;
+  const share = n.share ? `<button class="t-b ic" data-act="home-share" data-v="${esc(n.code)}" data-r="${esc(n.aria)}" aria-label="Share the round link">${icon('share', 16)}</button>` : '';
+  return `<div class="lk-mat tk7 thy"><i class="lk-sheen"></i><div class="tc-in">
+      <div class="x-top"><span class="lk-brand">${MARK}${esc(n.kicker)}</span>${stamp}</div>
+      <div class="t-hero"><span class="t-big">${esc(n.big)}</span><span class="t-dd"><b>${esc(n.dd[0] || '')}</b><span>${esc(n.dd[1] || '')}</span></span></div>
+      <div class="t-course">${esc(n.course)}</div>
+      <div class="thy-bot"><div class="thy-f">${n.fields.map(([k, v]) => `<div><span class="tp-k">${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
+        <div class="tc-b">${btn}${share}</div></div></div></div>`;
+}
+
+/** SPEC §2 · the back: the tee sheet (every tee time, its carts or names; your row bold), how the game works, Host · Players · Code. */
+function nextBack(n) {
+  const sh = n.sheet || { groups: [] };
+  const groups = (sh.groups || []).map((g) => `<div class="t-g"><div class="cb-k">${esc([g.time, g.label].filter(Boolean).join(' · '))}</div>${g.rows
+    .map((r) => `<div class="cb-pl${r.me ? ' me' : ''}">${r.id ? `<i>${esc(r.id)}</i>` : ''}<span>${esc(r.names)}${r.me && !r.id ? ' (you)' : ''}</span></div>`).join('')}</div>`).join('');
+  const kv = [['Host', sh.host], ['Players', sh.players != null ? String(sh.players) : ''], ['Code', sh.code || n.code]].filter(([, v]) => v);
+  return `<div class="lk-mat tk7 back"><i class="lk-sheen"></i><div class="cb">
+      <div class="cb-col${sh.small ? ' cb-sm' : ''}"><div class="cb-k">Tee sheet${sh.date ? ` · ${esc(sh.date)}` : ''}</div>${groups || '<div class="cb-line">Tee times come from the host.</div>'}${sh.more ? `<div class="cb-k cb-after">+ ${sh.more} more</div>` : ''}</div>
+      <div class="cb-col sb"><div><div class="cb-k">The game</div><div class="cb-line">${esc(sh.how || 'Your host sets the game.')}</div></div>
+        <div class="t-kv">${kv.map(([k, v]) => `<div><span class="cb-k">${k}</span><b>${esc(v)}</b></div>`).join('')}</div></div>
+    </div></div>`;
+}
+
+/** The plain card face (036 grid, lkf-rookie paper): member / loading box / offline box. */
+function plainHtml(it) {
+  const face = (inner) => `<div class="lk-mini lkf-rookie wf hm-plain"${it.kind === 'loading' ? ' aria-hidden="true"' : ''}><span class="lk-face lk-front"><div class="lk-mat">${inner}</div></span></div>`;
+  if (it.kind === 'loading') return face('');
+  if (it.kind === 'offline') return face(`<div class="hm-pmsg ts-small">${esc(WORDS.offline)}</div>`);
+  return face(`<div class="x-l1"><div class="x-top"><span class="lk-brand">${MARK}${esc(WORDS.member)}</span></div>
+      <b class="ts-title hm-pname ellipsis">${esc(it.name)}</b>
+      <div class="x-bot"><span class="ellipsis">${esc(it.crew || '')}</span><span>${esc(it.line)}</span></div></div>`);
+}
+
+const flipCls = (it) => (W.flipped && W.flipped === it.key ? ' on' : '');
+
+/** The front face of one wallet item. */
+function faceHtml(it) {
+  if (it.kind === 'next') {
+    return `<div class="lk-slot x-land wf tix tv-hybrid${it.n.live ? ' tix-live' : ''}${it.n.off ? ' tix-off' : ''}"><div class="lk-tilt" aria-label="${esc(it.n.aria)}. Tap to flip it for the tee sheet."><div class="lk-flip${flipCls(it)}">
+        <div class="lk-face lk-front">${nextFront(it.n)}</div><div class="lk-face lk-back">${nextBack(it.n)}</div></div></div></div>`;
   }
-  if (top.kind === 'card') {
-    const c = top.card;
-    return `<button class="lk-mini lkf-${esc(c.fin)} hm-top hm-card" data-act="go" data-v="#/locker" aria-label="Your latest card: ${esc(c.course)}, ${esc(prettyDate(c.day))}, ${c.gross}. Open your locker.">
-        <span class="lk-face lk-front">${frontHtml(c, { crewLine: top.crewLine })}</span></button>`;
+  if (it.kind === 'card') {
+    const c = it.card;
+    return `<div class="lk-slot x-land lkf-${esc(c.fin)} wf"><div class="lk-tilt" aria-label="${esc(`${c.course}, ${shortDay(c.day)}, ${c.gross}`)}. Tap to flip it."><div class="lk-flip${flipCls(it)}">${CARD_EDGE}
+        <div class="lk-face lk-front">${frontHtml(c, { crewLine: it.crewLine })}</div><div class="lk-face lk-back">${backHtml(c, { board: true })}</div></div></div></div>`;
   }
-  return emptyOutline('Your first card goes here', 'Finish 18 holes and it shows up as a pack.');
-}
-const emptyOutline = (headline, help) => `<div class="hm-top hm-empty">${empty({ icon: 'flag', headline, help })}</div>`;
-
-/** 037 §3.3 · How it finished: top three, you after a break, Full board. */
-function resultHtml(r) {
-  const rows = r.rows.map((x) => (x.gap ? '<div class="hm-gap" aria-hidden="true"></div>'
-    : `<div class="hm-fr${x.me ? ' me' : ''}"><span class="ts-label hm-pos">${esc(x.pos)}</span><span class="hm-fn ellipsis">${esc(x.name)}</span>${x.value ? `<span class="hr-v">${esc(x.value)}</span>` : ''}</div>`)).join('');
-  return `<div class="ts-label home-k">${esc(r.label)}</div>
-    <div class="hm-fin">${rows}
-      <button class="home-row hm-more" data-act="go" data-v="#/e/${esc(r.code)}"><span class="hr-main"><span class="hr-sub">Full board</span></span>${chev()}</button></div>`;
-}
-
-/** 037 §3.4 · the crew block: kicker + Invite + ⋯, the switcher (2+ crews), Standings or Name your crew. */
-function crewHtml(c, extra = '') {
-  if (c.kind === 'none') {
-    return `<div class="home-list hm-crew">${row('go', '#/crew/start', 'Start a crew', 'One link for the group, standings in one place')}${extra}</div>`;
+  if (it.kind === 'pack') {
+    return `<div class="wpk" aria-label="Open your scorecard pack: ${esc(it.card.course)}, ${esc(prettyDate(it.card.day))}"><div class="lk-ptile">${chromePack()}${it.count > 1 ? `<b class="lk-pip">${it.count}</b>` : ''}</div></div>`;
   }
-  const switcher = c.switcher
-    ? `<div class="crew-switch${c.switcher.length >= 4 ? ' scroll' : ''}"><div class="seg" role="group">${c.switcher
-      .map((x) => `<button data-act="crew-pick" data-v="${esc(x.id)}" aria-pressed="${x.on}"><span class="ellipsis">${esc(x.name)}</span></button>`).join('')}</div></div>`
-    : '';
-  const first = c.named ? row('go', `#/season/${c.id}`, 'Standings', c.sub) : row('go', `#/crew/rename/${c.id}`, 'Name your crew', 'The name your group sees on the invite');
-  return `<div class="hm-kk"><span class="ts-label ellipsis">${esc(c.kicker)}</span>
-      <span class="hm-kact"><button class="pill hm-invite" data-act="crew-invite" data-v="${esc(c.id)}">Invite</button>
-        <button class="icon-btn" data-act="crew-settings" data-v="${esc(c.id)}" aria-label="Crew settings">${icon('more')}</button></span></div>
-    ${switcher}<div class="home-list hm-crew">${first}${extra}</div>`;
+  return plainHtml(it);
 }
 
-const addHomeRow = () => `<button class="home-row" data-act="home-add">
-      <span class="hr-main"><span class="hr-name">Add to Home Screen</span><span class="hr-sub">Opens like an app, no Safari bars. Your rounds come with it.</span></span>${chev()}</button>`;
-
-/** 037 §3.5 · the pinned bar: Join with code + New round, or the live round (the only thing on Home that glows). */
-function barHtml(bar, rounds) {
-  if (bar.kind === 'new') return `<button class="btn primary big block" data-act="go" data-v="#/setup">${icon('plus', 20)} New round</button>`;
-  if (bar.kind === 'live') {
-    const r = rounds.find((x) => x.code === bar.code);
-    const line = bar.line || [r?.course, r?.game].filter(Boolean).join(' · ') || r?.name || '';
-    return `<div class="hm-live">
-        <span class="lc-dot" aria-hidden="true"></span>
-        <span class="hm-lm"><span class="ts-label hm-lk">Live${bar.hole ? ` · hole ${bar.hole}` : ''}</span><b class="hm-ll ellipsis">${esc(line)}</b></span>
-        <button class="btn primary small hm-lbtn" data-act="go" data-v="#/e/${esc(bar.code)}">Back to ${bar.hole ? `hole ${bar.hole}` : 'the round'}</button>
-      </div>`;
+const MS = ['prismatic', 'gold', 'silver', 'bronze'];
+/** SPEC §1 · the flat finish plate a card behind the front shows: its finish over the whole card, course · date · score. */
+function plateHtml(it) {
+  const el = (a, b) => `<span class="el"><span class="ts-label">${esc(a)}</span><span class="ts-label fn">${esc(b)}</span></span>`;
+  if (it.kind === 'card') {
+    const c = it.card;
+    return `<span class="wel lkf-${esc(c.fin)}" aria-hidden="true"><span class="lk-mat"><i class="lk-sheen"></i>${c.fin === 'prismatic' ? '<i class="x-slick"></i>' : MS.includes(c.fin) ? '<i class="x-mslick"></i>' : ''}</span>${el(c.course, `${shortDay(c.day)} · ${c.gross}`)}</span>`;
   }
-  return `<div class="home-two">
-        <button class="btn big" data-act="home-joinsheet">Join with code</button>
-        <button class="btn primary big" data-act="go" data-v="#/setup">${icon('plus', 20)} New round</button>
-      </div>`;
+  if (it.kind === 'pack') return `<span class="wel pk" aria-hidden="true">${el(`${it.count} ${it.count === 1 ? 'card' : 'cards'} to open`, 'Series 1')}</span>`;
+  if (it.kind === 'next') {
+    const n = it.n;
+    return `<span class="wel tv-hybrid" aria-hidden="true"><span class="lk-mat"></span>${el(n.live ? `Live · ${n.stamp}` : `${n.dd[0]} ${n.big} · ${n.course}`.trim(), n.stamp || WORDS.nextRound)}</span>`;
+  }
+  return `<span class="wel lkf-rookie" aria-hidden="true"><span class="lk-mat"></span>${el(it.kind === 'member' ? WORDS.member : '', '')}</span>`;
 }
 
-/** 025 · Coming up (9 / 10 / 11): a lobby round before scoring opens. A plain card (never the green live card);
- *  its button is secondary (New round stays Home's primary). */
-function comingCard(r) {
-  const c = r.lobby;
-  const off = c.kind === 'off';
-  return `<div class="card lb-card lb-home">
-      <span class="lbl${off ? ' lb-offk' : ''}">${off ? '<span class="lb-dot" aria-hidden="true"></span>Called off · was ' : ''}${esc(c.when)}${off ? '' : ` · ${esc(r.course || '')}`}</span>
-      <b class="lb-name">${esc(r.name)}</b>
-      <span class="soft lb-line">${esc(c.line)}</span>
-      ${c.kind === 'coming'
-        ? `<button class="btn block lb-cbtn" data-act="go" data-v="#/e/${esc(r.code)}">Open</button>`
-        : `<button class="btn block lb-cbtn" data-act="home-text" data-v="${esc(c.host)}" data-r="${esc(r.name)}">Text ${esc(c.host)}</button>`}
-    </div>`;
+function walletHtml(items, sleeve) {
+  if (!items.length) return '';
+  return `<div class="hm-wallet wl${sleeve ? ' tuck' : ''}" data-n="${items.length}" aria-label="Your wallet: the next round in front, your cards behind. Drag down to go back; tap a card to flip it.">${items
+    .map((it, i) => `<div class="wc" data-i="${i}" data-key="${esc(it.key)}"><div class="wci">${faceHtml(it)}${plateHtml(it)}</div></div>`).join('')}</div>
+    ${sleeve ? sleeveHtml(sleeve) : '<div class="wct"><span class="ts-label n"></span></div>'}`;
 }
 
-function roundRow(r) {
-  const sub = [prettyDate(r.played_on), r.game, r.result?.line].filter(Boolean).join(' · ');
-  return `<button class="home-row" data-act="go" data-v="#/e/${esc(r.code)}" aria-label="Open ${esc(r.name)}">
-      <span class="hr-main"><span class="hr-name">${esc(r.course || r.name)}</span><span class="hr-sub">${esc(sub || r.code)}</span></span>
-      ${r.result?.value ? `<span class="hr-v">${esc(r.result.value)}</span>` : ''}
-      <span class="hr-chev">${icon('fwd', 20)}</span></button>`;
+/** 039 sleeve: under the front card (its bottom tucked in), down to the dock: N of M, then the crew standing → Crew,
+ *  All rounds → Rounds' list. The scroll pocket clips at its lip. */
+function sleeveHtml(sl) {
+  const c = sl.crew;
+  const crew = c ? `<button class="hm-screw" data-act="go" data-v="#/season" aria-label="${esc(c.name)} standings: ${esc(c.line)}">
+      <span class="ts-label ellipsis">${esc(c.name)}</span><b class="ts-row ellipsis">${esc(c.line)}</b></button>` : '<span class="spacer"></span>';
+  return `<div class="hm-sleeve"><span class="ts-label n"></span><div class="hm-srow">${crew}
+      <button class="hm-sall" data-act="go" data-v="#/rounds">${esc(WORDS.allRounds)}${icon('fwd', 18)}</button></div></div>`;
 }
 
 function codeField() {
@@ -231,58 +263,175 @@ function codeField() {
     </div>`;
 }
 
-// The Home header: the mark (feature 020, L2 lockup: ring centered on the capitals, 10px gap). Brand-new phone only (§4.7).
-const TITLE = `<h1 class="ts-title home-title"><span class="home-mark" aria-hidden="true"><img class="mk-dark" src="img/mark-dark.svg" alt="" width="30" height="30"><img class="mk-light" src="img/mark-light.svg" alt="" width="30" height="30"></span>Golf Live Board</h1>`;
+// ───────────────────────────────────────────── the wallet's physics (prototype-v7, ported)
+
+// One wallet on screen at a time. Its state outlives the DOM (the render loop redraws Home): the position `p`
+// (0 = the front item), which item is in front (by key, so a new item at the front moves you with it), the flipped
+// item, and the motion in flight. keepContent() holds redraws while a finger is down or the wallet is moving.
+const W = { p: 0, frontKey: null, flipped: null, raf: 0, until: 0, held: false, keys: [], dealtKey: undefined, justDragged: 0, el: null };
+let wapp = null;
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+function geo(wl) {
+  const n = wl.querySelectorAll('.wc').length;
+  wl.style.height = '';
+  wl.classList.remove('sized');
+  // 039 sleeve pass: the wallet takes the spare height above the sleeve (the sleeve at its smallest), then sizes to
+  // what it needs; the sleeve grows into the rest, down to the dock, so nothing under the cards is empty.
+  const tuck = wl.classList.contains('tuck') ? TUCK : 0;
+  const Wc = wl.clientWidth, spare = wl.clientHeight + tuck;
+  const f = walletFit(Wc, spare, n, { app: STANDALONE });
+  wl.classList.add('sized');
+  wl.style.height = `${f.need}px`;
+  return { n, Wc, Hc: f.need, K: f.K, CW: f.CW, CH: f.CH, x0: (Wc - f.CW) / 2, yF: f.need - f.CH };
+}
+
+function pose() {
+  const wl = W.el;
+  if (!wl?.isConnected) return;
+  const g = W.g;
+  wl.querySelectorAll('.wc').forEach((el) => {
+    const d = Number(el.dataset.i) - W.p;
+    const q = poseOne(d, g);
+    el.style.width = `${g.CW}px`; el.style.height = `${g.CH}px`;
+    el.style.transform = `translate(${g.x0.toFixed(1)}px,${q.y.toFixed(1)}px) scale(${q.s.toFixed(3)})`;
+    el.style.opacity = q.o; el.style.zIndex = q.z; el.style.visibility = q.o < 0.01 ? 'hidden' : '';
+    el.classList.toggle('front', Math.abs(d) < 0.5);
+    const lb = el.querySelector('.wel'); if (lb) lb.style.opacity = q.lab;
+  });
+  const fi = Math.max(0, Math.min(g.n - 1, Math.round(W.p)));
+  W.frontKey = W.keys[fi] || null;
+  const ct = wl.parentElement?.querySelector('.hm-sleeve .n, .wct .n');
+  if (ct) ct.textContent = WORDS.count(fi + 1, g.n);
+}
+
+/** A redraw arrived while the wallet was held or moving: run it once that's over. */
+let missTimer = 0;
+function missed() {
+  if (missTimer) return;
+  const tryAgain = () => {
+    missTimer = 0;
+    if (!W.el?.isConnected) return;
+    if (W.held || Date.now() < W.until) { missTimer = setTimeout(tryAgain, 120); return; }
+    wapp?.render?.();
+  };
+  missTimer = setTimeout(tryAgain, Math.max(60, W.until - Date.now() + 20));
+}
+
+function unflip() {
+  W.flipped = null;
+  W.el?.querySelectorAll('.lk-flip.on').forEach((x) => x.classList.remove('on'));
+}
+
+function animateTo(target, dur = 380) {
+  cancelAnimationFrame(W.raf);
+  if (reducedMotion()) { W.p = target; pose(); W.until = 0; return; }
+  const p0 = W.p, t0 = now();
+  W.until = Date.now() + dur + 60;
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    W.p = p0 + (target - p0) * e; pose();
+    if (k < 1) W.raf = requestAnimationFrame(step);
+    else { W.raf = 0; W.until = 0; }
+  };
+  W.raf = requestAnimationFrame(step);
+}
+
+function tapCard(el, ev) {
+  if (!el) return;
+  const i = Number(el.dataset.i), d = i - W.p, key = el.dataset.key;
+  const kind = String(key || '').split(':')[0];
+  if (Math.abs(d) < 0.5) {
+    if (kind === 'card' || kind === 'next') {
+      const fl = el.querySelector('.lk-flip');
+      const on = !fl.classList.contains('on');
+      fl.classList.toggle('on', on);
+      W.flipped = on ? key : null;
+    } else if (kind === 'pack') wapp?.actions?.['lk-home-packs']?.(el, ev, wapp);
+    return;
+  }
+  unflip();
+  animateTo(i, 300 + 60 * Math.abs(d));
+}
+
+function bindWallet(wl) {
+  let g = null;
+  wl.addEventListener('pointerdown', (e) => {
+    if (e.button > 0) return;
+    cancelAnimationFrame(W.raf); W.raf = 0; W.until = 0;
+    W.held = true;
+    g = { x: e.clientX, y: e.clientY, p0: W.p, moved: false, hist: [[now(), e.clientY]], id: e.pointerId };
+  });
+  wl.addEventListener('pointermove', (e) => {
+    if (!g) return;
+    const dy = e.clientY - g.y, dx = e.clientX - g.x;
+    if (!g.moved) { if (Math.hypot(dx, dy) < 6) return; g.moved = true; try { wl.setPointerCapture(g.id); } catch { /* fine */ } unflip(); }
+    g.hist.push([now(), e.clientY]); if (g.hist.length > 6) g.hist.shift();
+    W.p = rubber(g.p0 + dy / STEP, W.g.n);
+    pose();
+  });
+  const end = (e) => {
+    if (!g) return;
+    const G = g; g = null; W.held = false;
+    if (!G.moved) { if (e.type === 'pointerup' && !e.target.closest('[data-act]')) tapCard(e.target.closest('.wc'), e); return; }
+    W.justDragged = Date.now();
+    const h = G.hist, a = h[0], b = h[h.length - 1], dt = Math.max(16, b[0] - a[0]);
+    const vy = reducedMotion() ? 0 : (b[1] - a[1]) / dt;
+    animateTo(settleTo(W.p, vy, W.g.n), 420);
+  };
+  wl.addEventListener('pointerup', end);
+  wl.addEventListener('pointercancel', end);
+  // A drag that ends on a button must not press it.
+  wl.addEventListener('click', (e) => { if (Date.now() - W.justDragged < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+
+/** First open (and a new front item): the cards drop in, back to front (prototype dealIn). */
+function dealIn(wl) {
+  if (reducedMotion() || typeof Element === 'undefined' || !Element.prototype.animate) return;
+  const wcs = [...wl.querySelectorAll('.wc')].filter((el) => el.style.visibility !== 'hidden').sort((a, b) => Number(a.style.zIndex) - Number(b.style.zIndex));
+  W.until = Date.now() + 460 + wcs.length * 90 + 60;
+  wcs.forEach((el, k) => el.querySelector('.wci').animate([{ transform: 'translate(-40px,-340px) rotate(-14deg)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+    { duration: 460, delay: k * 90, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+}
+
+function mountWallet(content, app) {
+  wapp = app;
+  const wl = content.querySelector('.hm-wallet');
+  if (!wl) { W.el = null; return; }
+  W.keys = [...wl.querySelectorAll('.wc')].map((el) => el.dataset.key);
+  // Keep the same item in front across redraws (a new next round slides in ahead of it, and you stay where you were).
+  const at = W.frontKey ? W.keys.indexOf(W.frontKey) : -1;
+  if (!W.raf) W.p = at >= 0 ? at : 0;
+  else if (at < 0) W.p = Math.min(W.p, W.keys.length - 1);
+  if (W.flipped && !W.keys.includes(W.flipped)) W.flipped = null;
+  W.el = wl;
+  W.g = geo(wl);
+  pose();
+  bindWallet(wl);
+  const front = W.keys[0] || null;
+  if (W.dealtKey !== front) {
+    const first = W.dealtKey === undefined;
+    W.dealtKey = front;
+    local.set('glb.seen.homeTop', topKey({ key: front }));
+    if (first || W.p === 0) dealIn(wl);
+  }
+}
+
 // Nov 24: Home looks for your rounds every time it shows up again (not once per page load): a home screen app resumed
 // from the background now finds the round its owner was just added to. At most once a minute; a return resets it.
 let syncedAt = 0;
-
-// 037 §6 · the opening, kept steady under the render loop with data-t0 + ui.syncMotion (mount). `visits` counts Home
-// arrivals since the page loaded: the first deals, every later one (and the app resuming on Home) fades. The top deals
-// on its own when it first shows up on this page load (the locker arrives) or differs from glb.seen.homeTop.
-const DEAL_MS = 1300, FADE_MS = 400;
-let visits = 0, opening = null, topShown, topAt = 0;
-export function homeReturn() {
-  syncedAt = 0;
-  if (visits) opening = { kind: 'fade', t0: Date.now() };
-}
-function arrive() {
-  visits += 1;
-  opening = { kind: visits === 1 ? 'deal' : 'fade', t0: Date.now() };
-}
-/** This render's motion: { page, top, rise(i) } attribute snippets, all '' once it's over or under reduced motion. */
-function motion(key) {
-  const now = Date.now();
-  if (key !== topShown) {
-    if (key && (!topShown || key !== local.get('glb.seen.homeTop'))) topAt = now;
-    topShown = key;
-    if (key) local.set('glb.seen.homeTop', key);
-  }
-  if (reducedMotion()) return { page: '', top: '', rise: () => '' };
-  const o = opening && now - opening.t0 < (opening.kind === 'deal' ? DEAL_MS : FADE_MS) ? opening : null;
-  const deal = o?.kind === 'deal';
-  return {
-    page: o?.kind === 'fade' ? ` hm-fade" data-t0="${o.t0}` : '',
-    top: topAt && now - topAt < DEAL_MS ? ` hm-deal" data-t0="${topAt}` : '',
-    rise: (i) => (deal ? ` hm-rise" style="--hm-d:${i * 70}ms" data-t0="${o.t0}` : ''),
-  };
-}
-
-/** #/rounds · All rounds (037 §5): what Home's Recent rounds list used to show, on its own screen. */
-export const roundsScreen = {
-  render() {
-    const list = allRounds(recent.all(), Date.now());
-    return `<div class="plain home-rounds">
-        <h1 class="ts-title hm-rh">Rounds</h1>
-        ${list.length ? `<div class="home-list">${list.map(roundRow).join('')}</div>`
-          : empty({ icon: 'flag', headline: 'No rounds yet', help: 'Start one and text the code to your group, or join a round a friend started.' })}
-      </div>`;
-  },
-};
+export function homeReturn() { syncedAt = 0; }
 
 export default {
   topLeft: () => header(recent.all()),
-  enter() { arrive(); },
+  noscroll: true,
+  // Coming back to Home: the wallet opens on its front item, face up.
+  enter() { cancelAnimationFrame(W.raf); Object.assign(W, { p: 0, frontKey: null, flipped: null, raf: 0, until: 0, held: false }); },
+  keepContent() {
+    const held = !!W.el?.isConnected && (W.held || Date.now() < W.until);
+    if (held) missed(); // a redraw waits for the finger / the motion, then runs once (never lost)
+    return held;
+  },
 
   render(app) {
     // Once per open: pull in your rounds this phone has never seen (new phone / home screen app).
@@ -293,51 +442,17 @@ export default {
       pruneGoneRounds().then((n) => { if (n) app.render(); }).catch(() => { /* offline: next open */ }); // deleted rounds leave Recent
       refreshLobbies(clock.now()).then((n) => { if (n) app.render(); }).catch(() => { /* offline: next open */ }); // 025
     }
-    if (!visits) arrive();
-    startHomeLocker(app); // 035: this phone's locker, once per page load. Any failure = no top (037 §3.1 row 4).
-    const rounds = recent.all();
-    const lk = homeLockerData(app);
-    const m = homeModel({
-      rounds, now: Date.now(), personId: lk?.personId || null, locker: lk,
-      crews: homeCrewData(app), crewNames: crewNames(app), meName: (owner.get()?.name || '').split(' ')[0],
-      ios: isIOS(), standalone: STANDALONE,
-    });
-    const mo = motion(topKey(m.top));
-    let i = 0;
-    const block = (html) => (html ? `<div class="hm-b${mo.rise(i++)}">${html}</div>` : '');
-    const foot = () => `<div class="nr-foot home-foot${mo.rise(i + 1)}">${barHtml(m.bar, rounds)}</div>`;
-
-    if (m.brandNew) {
-      newsLine(app, false); // a brand-new phone: nothing is news, mark it seen
-      const none = m.crew.kind === 'none';
-      return `<div class="plain home${mo.page}">
-        ${block(`${TITLE}${emptyOutline('No rounds yet', 'Start one and text the code to your group, or join a round a friend started.')}`)}
-        ${block(`<div class="home-join">${codeField()}</div>`)}
-        ${block(crewHtml(m.crew, none && m.endRows.addHome ? addHomeRow() : ''))}
-        ${!none && m.endRows.addHome ? block(`<div class="home-list hm-ends">${addHomeRow()}</div>`) : ''}
-        ${foot()}
-      </div>`;
-    }
-    const e = m.endRows;
-    const ends = [
-      e.allRounds ? row('go', '#/rounds', 'All rounds', `${e.allRounds.count} since ${e.allRounds.since}`) : '',
-      e.newRound ? row('go', '#/setup', 'New round', 'Start another round') : '',
-      e.join ? row('home-joinsheet', '', 'Join with code', 'Got a code from a friend?') : '',
-      e.addHome ? addHomeRow() : '',
-    ].join('');
-    return `<div class="plain home${mo.page}">
-      ${block(newsLine(app, true))}
-      ${m.top ? `<div class="hm-hero${mo.top}">${topHtml(m.top)}</div>` : ''}
-      ${block(m.caption ? `<button class="home-row hm-cap" data-act="go" data-v="#/locker">
-          <span class="hr-main"><span class="hr-name">Your locker</span><span class="hr-sub">${esc(m.caption.sub)}</span></span>${chev()}</button>` : '')}
-      ${block(m.coming.length ? `<div class="ts-label home-k">Coming up</div>${m.coming.map(comingCard).join('')}` : '')}
-      ${block(m.result ? resultHtml(m.result) : '')}
-      ${block(crewHtml(m.crew))}
-      ${block(ends ? `<div class="home-list hm-ends">${ends}</div>` : '')}
-      ${foot()}
+    startHomeLocker(app); // 035: this phone's locker, once per page load. Any failure = Home still complete.
+    const m = model(app);
+    return `<div class="plain home hm39${STANDALONE ? ' hm-app' : ''}">
+      ${nudgeHtml(m.nudge)}
+      ${headlineHtml(m.headline)}
+      ${m.join ? `<div class="hm-join">${codeField()}</div>` : walletHtml(m.items, m.sleeve)}
     </div>`;
   },
-  mount(content) { syncMotion(content); },
+  mount(content, app) {
+    try { mountWallet(content, app); } catch (e) { console.warn('wallet', e); }
+  },
   actions: {
     'home-code': (el) => {
       draftCode = normCode(el.value).slice(0, 5);
@@ -349,15 +464,29 @@ export default {
       local.set('glb.hasApp', true); // 024 §6: 025 says "open Golf Board from your home screen"
       app.openSheet('homescreen', {});
     },
-    'home-joinsheet': (el, ev, app) => app.openSheet('join', {}),
-    'home-news': (el, ev, app) => { local.set('glb.seen.whatsnew', el.dataset.v); app.ui.homeNews = null; app.render(); },
-    'home-news-open': (el, ev, app) => {
-      app.ui.homeNews = app.ui.homeNews === el.dataset.v ? null : el.dataset.v;
-      app.ui.foldAt = Date.now();
+    // §4.2: What's new opens a small sheet on tap (never by itself); Got it / ✕ marks the release seen.
+    'home-news-open': (el, ev, app) => app.openSheet('home-news', { id: el.dataset.v }),
+    'home-news': (el, ev, app) => { local.set('glb.seen.whatsnew', el.dataset.v); app.closeSheet?.(); app.render(); },
+    'home-nudge-x': (el, ev, app) => {
+      const v = el.dataset.v || '';
+      if (v.startsWith('news:')) local.set('glb.seen.whatsnew', v.slice(5));
+      else local.set(`glb.seen.homeNudge.${v}`, true); // after its ✕, Add to Home Screen is a row at the top of Rounds
       app.render();
+    },
+    // SPEC §2: share on the next-round card: the round's link, the one the host already texts (nothing else).
+    'home-share': async (el, ev, app) => {
+      ev?.stopPropagation?.();
+      const url = `${location.origin}${location.pathname}#/e/${el.dataset.v}`;
+      const name = el.dataset.r || 'Our round';
+      try {
+        if (navigator.share) { await navigator.share({ title: name, text: `${name} on Golf Board`, url }); return; }
+      } catch { return; /* share sheet dismissed */ }
+      const copied = await copyText(url);
+      app.toast({ title: copied ? 'Round link copied' : 'Round link', sub: copied ? 'Paste it in the group text.' : url });
     },
     'home-me': (el, ev, app) => { app.ui.homePeople = null; app.openSheet('home-me', {}); },
     'home-text': async (el, ev, app) => {
+      ev?.stopPropagation?.();
       const text = `Hi ${el.dataset.v}, about ${el.dataset.r}: `;
       if (navigator.share) { try { await navigator.share({ text }); } catch { /* cancelled */ } return; }
       app.toast({ title: `Text ${el.dataset.v} from your messages`, sub: 'There’s no number in Golf Board.' });
@@ -370,10 +499,29 @@ export default {
       }
       draftCode = '';
       document.activeElement?.blur?.();
-      if (app.sheet?.type === 'join') app.closeSheet();
+      if (app.sheet) app.closeSheet();
       app.go(`#/e/${code}`);
     },
   },
 };
+
+/** Home's model for this render (also read by app.js for the live strip on every hub tab). */
+export function model(app) {
+  const rounds = recent.all();
+  const lk = homeLockerData(app);
+  const state = homeLockerState(app);
+  if (lk?.cards?.length) local.set('glb.seen.homeCards', true); // "had cards" (moves with the move link)
+  const firstRound = rounds.map((r) => r.played_on).filter(Boolean).sort()[0] || null;
+  const w = whatsNew({ seen: local.get('glb.seen.whatsnew'), hasRounds: rounds.length > 0, firstRound });
+  if (w.markSeen) local.set('glb.seen.whatsnew', w.markSeen);
+  const o = owner.get();
+  return homeModel({
+    rounds, now: Date.now(), personId: lk?.personId || lockerPerson() || null, locker: lk, lockerState: state,
+    hadCards: !!local.get('glb.seen.homeCards'),
+    crews: homeCrewData(app), crewNames: crewNames(app), meName: (o?.name || '').split(' ')[0], meFull: o?.name || lockerName(),
+    ios: isIOS(), standalone: STANDALONE,
+    seen: { add: !!local.get('glb.seen.homeNudge.add') || !!local.get('glb.hasApp') }, news: w.show,
+  });
+}
 
 export { codeField };
