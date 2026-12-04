@@ -24,6 +24,7 @@ export function skMatchLine(app, h) {
   if (!R) return '';
   const k = posAt(app, h), P = R.pos[k];
   if (!P) return '';
+  if (P.off) return '<span class="ce-us ellipsis">Warm-up · this hole doesn’t count</span>'; // the organizer took it out
   const me = app.me;
   // the hole's last score is in and it has settled: the result
   if (P.settled) {
@@ -36,12 +37,13 @@ export function skMatchLine(app, h) {
       const txt = P.split.length === R.n ? 'Tied · nobody takes it' : mine ? `Split · ${money(P.delta[me], { signed: true })}` : `Split · $${P.pot}`;
       return `<span class="ce-us ellipsis sk-worth">${potStack(P.worth)}${mine ? `<b class="sk-y">${txt}</b>` : `<span>${txt}</span>`}</span>`;
     }
-    const nx = k < HOLES ? R.pos[k + 1].hole : null;
+    const nxP = R.pos.slice(k + 1).find((x) => x && !x.off);
+    const nx = nxP ? nxP.hole : null;
     return `<span class="ce-us ellipsis sk-worth">${potStack(P.worth + 1)}<span class="ellipsis">Tied · carries${nx ? ` to hole ${nx}` : ''}</span></span>`;
   }
   // worth not known yet: an earlier hole waits on the other tee time
   if (P.worth == null) {
-    const wait = R.pos.find((x) => x && !x.settled);
+    const wait = R.pos.find((x) => x && !x.settled && !x.off);
     const lo = (P.atLeast + 1) * R.n * R.stake;
     return `<span class="ce-us ellipsis sk-worth">${potStack(P.atLeast + 1)}<span class="ellipsis">Skin $${lo}+ · waiting on hole ${wait ? wait.hole : h}</span></span>`;
   }
@@ -58,6 +60,7 @@ export function skMatchLine(app, h) {
 export function skLockedBit(app, h) {
   const R = app.sk();
   const P = R?.pos[posAt(app, h)];
+  if (P?.off) return 'doesn’t count';
   if (!P?.settled) return '';
   if (P.winner) return `${esc(P.winner === app.me ? 'You' : nm(app, P.winner))} · $${P.pot}`;
   if (P.split) return P.split.length === R.n ? 'nobody' : `split · $${P.pot}`;

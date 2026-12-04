@@ -156,6 +156,28 @@ await A.page.tap('[data-act="sk-hole"][data-v="2"]');
 await A.page.waitForTimeout(400);
 await shot(A, 'matches');
 ok((await A.page.$$('.bb-hcard .bb-cn.in')).length === 3, 'a played hole grows: three coins in for Andrew');
+// ───────────────────────────────────────────── 4 · holes that don't count (Dec 4: a warm-up, taken out afterwards)
+await open(S, `#/e/${code}/host`);
+await S.page.waitForTimeout(400);
+ok(!!(await S.page.$('[data-act="host-sk-off"][data-v="1"]')) && /Holes that don’t count/.test(await text(S)), 'Host → Rules: Skins + the holes that don’t count');
+await S.page.tap('[data-act="host-sk-off"][data-v="1"]');
+await S.page.tap('[data-act="host-sk-off"][data-v="2"]');
+await S.page.waitForTimeout(200);
+await shot(S, 'host-off');
+await S.page.tap('[data-act="host-save"]');
+await S.page.waitForTimeout(1200);
+ok(JSON.stringify(be.tables.events.find((e) => e.code === code).settings.skins.off) === '[1,2]', 'saved: settings.skins.off = [1, 2]');
+await refetch(A);
+const R2 = await g(A, () => { const R = window.__glb.sk(); return { res: R.result, p1: R.pos[1].off, p3: R.pos[3].worth }; });
+ok(JSON.stringify(R2.res) === '{"p1":0,"p2":0,"p3":0,"p4":0}' && R2.p1 && R2.p3 === 1, `recounted: holes 1–2 out, nothing moved, hole 3 worth 1 skin (${JSON.stringify(R2)})`);
+await open(A, `#/e/${code}/enter`);
+t = await text(A);
+ok(/Skin \$4/.test(t), `Enter on hole 3: Skin $4 (${t.match(/Skin[^A-Z]*/)?.[0]})`);
+await A.page.tap('[data-act="hole-prev"]');
+await A.page.waitForTimeout(400);
+ok(/doesn’t count/.test(await text(A)), 'hole 2: this hole doesn’t count');
+await open(B, `#/e/${code}/board`);
+ok(/Board · thru 0/i.test(await text(B)) || /\$0/.test(await text(B)), 'Board: everyone even');
 ok(!errors.length, `no page errors${errors.length ? `: ${errors.join(' / ')}` : ''}`);
 
 console.log(results.join('\n'));

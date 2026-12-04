@@ -68,12 +68,31 @@ test('042 skins: from a snapshot (net off the low man; gross when set); every ot
   const scores = ['a1', 'a2', 'b1', 'b2'].map((pid, i) => ({ player_id: pid, hole: 1, strokes: [4, 5, 5, 6][i] }));
   const snap = compute(ev, scores);
   assert.equal(isSkins(snap), true);
-  assert.deepEqual(skSettings(snap.settings), { stake: 2, net: true });
+  assert.deepEqual(skSettings(snap.settings), { stake: 2, net: true, off: [] });
   let R = fromSnap(snap);
   assert.equal(R.pos[1].carried, true, 'a1 4 and a2 5 − 1 = 4 tie, net');
   snap.settings = { ...snap.settings, skins: { stake: 2, net: false } };
   R = fromSnap(snap);
   assert.equal(R.pos[1].winner, 'a1'); assert.equal(R.result.a1, 6);
   assert.equal(isSkins(compute(makeEvent({}), [])), false);
-  assert.deepEqual(skSettings({ skins: { stake: 7 } }), { stake: 1, net: true });
+  assert.deepEqual(skSettings({ skins: { stake: 7, off: [3, '1', 2, 2, 40] } }), { stake: 1, net: true, off: [1, 2, 3] });
+});
+
+test('042 skins: holes that don’t count (a 3-hole warm-up), set after they were played', () => {
+  // SPEC §1's scores with holes 1–3 off: hole 4 Sean takes 1 skin, hole 5 ties and carries into 6
+  const sc = grid(IDS, [[5, 5, 6, 6], [4, 5, 4, 5], [3, 4, 4, 4], [5, 4, 5, 6], [4, 4, 5, 5]]);
+  const R = run({ ids: IDS, holes: HOLES, order: ORDER, stake: 1, score: sc, off: [1, 2, 3] });
+  assert.deepEqual([1, 2, 3].map((k) => [R.pos[k].off, R.pos[k].settled, R.pos[k].pot]), [[true, false, null], [true, false, null], [true, false, null]]);
+  assert.equal(R.pos[4].carryIn, 0); assert.equal(R.pos[4].winner, 'S'); assert.equal(R.pos[4].pot, 4);
+  assert.deepEqual(R.result, { A: -1, S: 3, M: -1, C: -1 });
+  assert.equal(R.thru, 5); assert.equal(R.carry, 1); assert.equal(R.pos[6].pot, 8);
+  // only the warm-up played so far: nothing moves, the next hole is 4 and worth one skin
+  const W = run({ ids: IDS, holes: HOLES, order: ORDER, stake: 1, score: grid(IDS, [[4, 4, 4, 4], [5, 4, 5, 5], [4, 4, 4, 4]]), off: [1, 2, 3] });
+  assert.deepEqual(W.result, { A: 0, S: 0, M: 0, C: 0 }); assert.equal(W.next, 4); assert.equal(W.pos[4].pot, 4); assert.equal(W.carry, 0);
+  // a hole off in the middle: the carry passes straight through it
+  const M = run({ ids: IDS, holes: HOLES, order: ORDER, stake: 1, score: grid(IDS, [[4, 4, 5, 5], [3, 5, 5, 5], [3, 4, 4, 4]]), off: [2] });
+  assert.equal(M.pos[3].carryIn, 1); assert.equal(M.pos[3].winner, 'A'); assert.equal(M.result.A, 6);
+  // the last hole off: 17 is the last that counts (a tie there is split)
+  const T = run({ ids: IDS, holes: HOLES, order: ORDER, stake: 1, score: grid(IDS, Array.from({ length: 18 }, (_, i) => (i === 16 ? [3, 3, 5, 5] : [3, 4, 4, 4]))), off: [18] });
+  assert.deepEqual(T.pos[17].split, ['A', 'S']); assert.equal(T.done, true);
 });

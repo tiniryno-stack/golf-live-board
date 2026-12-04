@@ -234,3 +234,4 @@ html.rm .bb-turn * { animation-duration: 1ms !important; }
 .sk-ride b { font-size: 17px; }
 .sk-target { position: absolute; transform: translateX(-50%); }
 .sk-turn .bb-coins { margin-top: 4px; }
+.team-picks.sk-off { grid-template-columns: repeat(9, minmax(0, 1fr)); }

@@ -87,6 +87,16 @@ function lineupField(app, d) {
     ${editor}`;
 }
 
+/** 042 Skins (Dec 4): the game line + holes that don't count (a warm-up), in play order. Saving recounts the money. */
+function skinsField(d) {
+  const sk = d.settings.skins || {};
+  const off = new Set((sk.off || []).map(Number));
+  const chips = playOrder(d.settings).map((h) => `<button data-act="host-sk-off" data-v="${h}" aria-pressed="${off.has(h)}" aria-label="Hole ${h}${off.has(h) ? ' doesn’t count' : ''}">${h}</button>`).join('');
+  return `<div class="field"><span class="label">Game</span><p class="soft" style="margin:0">Skins · $${Number(sk.stake) || 1} a hole each · ${sk.net === false ? 'gross' : 'net'}. Set when the round was made.</p></div>
+    <div class="field"><span class="label">Holes that don’t count</span><div class="team-picks sk-off">${chips}</div></div>
+    <p class="help">For a warm-up: tap the holes that are out of the game. Nothing is won or carried on them and the skins recount from the first hole that counts. ${off.size ? `Out now: ${[...off].join(', ')}.` : 'Every hole counts now.'} Scores stay on the card.</p>`;
+}
+
 function rules(app, d) {
   const st = d.settings;
   const pm = st.game === 'rotationPlusMinus';
@@ -110,7 +120,8 @@ function rules(app, d) {
       </details>
       ${courseAndFinish(app, d)}`;
   }
-  const gameField = st.pairs
+  const gameField = st.skins ? skinsField(d)
+    : st.pairs
     ? `<div class="field"><span class="label">Game</span><p class="soft" style="margin:0">2v2 · partners ${({ never: 'stay the same all 18', six: 'switch every 6 holes', turn: 'switch at the turn' })[st.pairSwitch] || 'stay the same all 18'}. Set when the round was made.</p></div>`
     : noCarts
     ? n >= 2 && n <= 6
@@ -351,6 +362,16 @@ export default {
     'host-swap': (el, ev, app) => {
       const st = draft(app).settings;
       st.rotationMode = (st.rotationMode || 'swap') === 'swap' ? 'fixed' : 'swap';
+      touch(app);
+      app.render();
+    },
+    'host-sk-off': (el, ev, app) => { // 042: a hole in or out of the skins (Save changes recounts)
+      const st = draft(app).settings;
+      const sk = st.skins = { ...(st.skins || {}) };
+      const h = Number(el.dataset.v);
+      const off = new Set((sk.off || []).map(Number));
+      if (off.has(h)) off.delete(h); else off.add(h);
+      sk.off = [...off].sort((a, b) => a - b);
       touch(app);
       app.render();
     },
