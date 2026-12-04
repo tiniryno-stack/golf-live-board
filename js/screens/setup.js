@@ -202,7 +202,7 @@ async function loadFrom(app, code) {
     s.settings = { ...s.settings, ...settings };
     // The same game as last time (the course isn't copied).
     const nCarts = (ev.roster.teams || []).length;
-    s.game = ryder ? 'ryder' : settings.betblitz && ev.roster.players.length === 4 ? 'betblitz' : settings.pairs ? '2v2' : settings.solo ? 'match' : nCarts === 4 || nCarts === 3 ? 'carts' : 'scorecard';
+    s.game = ryder ? 'ryder' : settings.betblitz && ev.roster.players.length === 4 ? 'betblitz' : settings.skins ? 'skins' : settings.pairs ? '2v2' : settings.solo ? 'match' : nCarts === 4 || nCarts === 3 ? 'carts' : 'scorecard';
     s.pairSwitch = settings.pairSwitch || 'never';
     if (settings.pairs) s.settings.pairTeamScore = settings.holePoint ? 'bestBall' : settings.teamScore || 'bestBall'; // 032 §6
     if (Array.isArray(rotation) && rotation.length === 2) s.schedule = 'turn';
@@ -452,9 +452,11 @@ function buildRound(s) {
   }));
   const nGroups = Math.max(...players.map((p) => Number(p.groupId.slice(1))));
   const teams = game === 'carts' ? cartIds(s).map((id) => ({ id, name: teamName(s, id).slice(0, 20) })) : [];
-  const { pairTeamScore: _pts, betblitz: _bb, ...base } = s.settings;
+  const { pairTeamScore: _pts, betblitz: _bb, skins: _sk, ...base } = s.settings;
   const settings = game === 'betblitz'
     ? { ...base, game: 'none', solo: false, pairs: false, rotationMode: 'fixed', rotation, handicapMode: 'offLow', allowancePct: 100, betblitz: bbOf(s) } // 040
+    : game === 'skins'
+    ? { ...base, game: 'none', solo: false, pairs: false, rotationMode: 'fixed', rotation, handicapMode: 'offLow', allowancePct: 100, skins: skOf(s) } // 042
     : game === 'carts'
     ? { ...base, solo: false, pairs: false, rotation, ...hp, ...(three || hp.holePoint ? { rotationMode: 'fixed' } : {}), ...(hp.holePoint ? { game: 'rotationMatch' } : {}) }
     : game === '2v2'
@@ -774,6 +776,12 @@ const bbOf = (s) => {
   const b = s.settings.betblitz || {};
   return { buyIn: [10, 20, 50, 100].includes(Number(b.buyIn)) ? Number(b.buyIn) : 20, betsShown: b.betsShown === 'after' ? 'after' : 'before' };
 };
+// 042 Skins: the stake + net / gross, kept on s.settings.skins (only saved for a Skins round).
+const skOf = (s) => {
+  const k = s.settings.skins || {};
+  return { stake: [1, 2, 5].includes(Number(k.stake)) ? Number(k.stake) : 1, net: k.net !== false };
+};
+const WORD_N = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
 const noHcp = (s) => s.players.filter((p) => p.strokes === '' || p.strokes == null || Number.isNaN(Number(p.strokes)));
 const firstOf = (p) => p.firstName || String(p.name || '').split(' ')[0];
 
@@ -789,6 +797,15 @@ function gameSettings(s, id) {
       <span class="ts-label">Bets</span>
       ${optSeg('setup-bb', [['before', 'Shown', 'before the hole'], ['after', 'Hidden', 'until it’s scored']], b.betsShown).replace(/data-act="setup-bb"/g, 'data-act="setup-bb" data-k="betsShown"')}
       <p class="gs-hint">${b.betsShown === 'after' ? 'Nobody sees who bet on whom until the hole is scored.' : 'Everyone sees the bets when the lines close, before the hole.'}</p>${warn}</div>`;
+  }
+  if (id === 'skins') {
+    const k = skOf(s), worth = n * k.stake;
+    const any = s.players.some((p) => !noHcp(s).includes(p));
+    const scores = any ? `<span class="ts-label">Scores</span>
+      ${optSeg('setup-sk', [['net', 'Net', 'off the low man'], ['gross', 'Gross', 'no strokes']], k.net ? 'net' : 'gross').replace(/data-act="setup-sk"/g, 'data-act="setup-sk" data-k="net"')}` : '';
+    return `<div class="gs-set"><span class="ts-label">Each hole</span>
+      ${optSeg('setup-sk', [['1', '$1', 'each'], ['2', '$2', 'each'], ['5', '$5', 'each']], String(k.stake)).replace(/data-act="setup-sk"/g, 'data-act="setup-sk" data-k="stake"')}
+      <p class="gs-hint">${esc(`${WORD_N[n] || n} of you: every hole is worth $${worth}. Most you can lose: $${18 * k.stake}.`)}</p>${scores}</div>`;
   }
   if (id === '2v2') {
     return `<div class="gs-set"><span class="ts-label">Partners</span>
@@ -1362,7 +1379,7 @@ function teeView(s) {
   };
   const last = groups[groups.length - 1] || [];
   const add = !one && last.length >= 4 ? `<button class="add-row tt-add" data-act="setup-tt-add">${icon('plus', 20)}<span>Add a tee time</span></button>` : '';
-  const label = { '2v2': '2v2', match: 'Everyone alone', scorecard: 'Stroke play', betblitz: 'Bet Blitz' }[game] || 'Stroke play';
+  const label = { '2v2': '2v2', match: 'Everyone alone', scorecard: 'Stroke play', betblitz: 'Bet Blitz', skins: 'Skins' }[game] || 'Stroke play';
   const sub = one ? 'One group. Times are optional.'
     : sel != null ? `Now tap who ${esc(nm(sel))} swaps with.`
       : groups.length === 1 && n > 4 ? `${n} in one group is fine for Everyone alone. Add a tee time to split it.` : 'Tap two names to swap. Times are optional.';
@@ -2246,6 +2263,15 @@ export default {
       const b = bbOf(s);
       b[el.dataset.k] = el.dataset.k === 'buyIn' ? Number(el.dataset.v) : el.dataset.v;
       s.settings.betblitz = b;
+      persist(s);
+      app.render();
+    },
+    'setup-sk': (el, ev, app) => { // 042 Skins: the stake / net or gross
+      const s = app.setup;
+      const k = skOf(s);
+      if (el.dataset.k === 'stake') k.stake = Number(el.dataset.v);
+      else k.net = el.dataset.v === 'net';
+      s.settings.skins = k;
       persist(s);
       app.render();
     },

@@ -100,6 +100,16 @@ Screens: `js/screens/bbenter.js` (Enter: matchup cards, match line, next-hole be
 3-page turn), `bbboard.js` (Board / Final / Matches / watching); every style in `css/betblitz.css`. Every hook in shared
 screens is behind `app.isBB()`. Smoke: `npm run test:smoke040`. ARCHITECTURE.md 13a "040" lists what's not built yet.
 
+## Skins (042, Dec 4, live on `main`). Brief: `docs/design/features/042-skins/SPEC.md`
+
+Normal skins for 2–8 (game id `skins`, `settings.skins = { stake: 1|2|5, net }`, `playFor` = `'skins'`): low score
+alone takes the hole + every carry; ties carry; a tied last hole is split. **No DB:** money is derived from scores on
+every phone. Pure engine `js/skins.js` (`run`, `fromSnap`, `standings`; `settleUp` / `money` from betblitz.js), test
+`tests/skins042.test.mjs`. `app.isSkins()` / `app.sk()`. Screens reuse Bet Blitz's styles: `js/screens/skenter.js`
+(match line + pot stack), `skturn.js` (one-page turn, `#sk-turn`), `skboard.js` (Board / Final / Matches); every hook
+in shared screens is behind `app.isSkins()`; styles in the `/* 042 Skins */` block of `css/betblitz.css`. Smoke:
+`npm run test:smoke042`. ARCHITECTURE.md 13a "042".
+
 ## What it is / where things stand
 
 - Mobile web app for Andrew's friend group: each foursome enters hole-by-hole scores on their

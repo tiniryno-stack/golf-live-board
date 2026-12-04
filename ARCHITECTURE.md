@@ -1285,6 +1285,33 @@ Still open: nothing blocking. Design direction (section 9) is final.
   phones). Not built yet: the 035 card / recap money text, the short-stack note ("all he had"), season standings for
   Bet Blitz rounds, the line learning from past rounds (the typed handicap is the rating for now).
 
+- **042 · Skins (Dec 4, `docs/design/features/042-skins/SPEC.md`).** A new game for 2–8 (game id `skins`, Setup's
+  Game step, listed before Everyone alone; every other game unchanged). Rounds carry `settings.skins = { stake: 1|2|5,
+  net: bool }` with `game: 'none'`, `handicapMode: 'offLow'`, `allowancePct: 100`; `playFor` = `'skins'` (Bet Blitz still
+  wins when both are set). **No table, no RPC, no migration:** money is derived from scores + settings on every phone.
+  **Engine** pure `js/skins.js`: `run({ ids, holes, order, score, stake })` / `fromSnap(snap)` (net = `p.net`, gross =
+  `p.gross`): a position settles when every player has a score and every earlier position settled; low alone takes
+  `stake × worth` from each other player; a tie carries (worth + 1); a tied last hole is split by those tied (each
+  player outside pays `stake × worth ÷ tied`, to the cent; everyone tied = nothing); riding skins at a finalize are void;
+  `atLeast` = known carries while an earlier hole waits ("Skin $4+ · waiting on hole 4"). `settleUp` / `money` from
+  betblitz.js. Test `tests/skins042.test.mjs` (SPEC §1 to the dollar, the split, two tee times, a snapshot).
+  **App:** `app.isSkins()` / `app.sk()` (memo per snapshot). **Setup:** `skOf`, the `skins` branch of `gameSettings`
+  (Each hole $1 · $2 · $5, the hint, Net · Gross only when someone has a handicap), action `setup-sk`; `skins` is
+  stripped from other games' settings. **Enter** (`js/screens/skenter.js`, hooks in enter.js guarded by
+  `app.isSkins()`): the match line = pot stack (`potStack`, one coin a skin, ×N past five) + `Skin $8 · 1 carry`
+  (the newest coin drops in once on a hole a tie fed), the result once the last score lands (`Yours · +$6` green /
+  `Sean takes it · $8` / `Tied · carries to hole 7`), `· skin` after the winner in the quiet row, the locked line adds
+  `Sean · $8` / `carried`. **The turn** (`js/screens/skturn.js`, root `#sk-turn`, Bet Blitz's `.bb-turn` shell, one
+  page): won (a coin from every other player to the winner, your money counts up, coin pills, "You're up $8 · 3 skins"),
+  carries (every coin into the next hole's pot, `$4 → $8`), last-hole split; ends with `Win it` / `Lose it`; skipped
+  when the hole hasn't settled. **Board / Final / Matches** (`js/screens/skboard.js`): Bet Blitz's rows (`skRows`,
+  skins won under the name), what's riding, If it ended now / Who pays whom (`bbPays`); Matches = Won row (initial,
+  `›` carry, `½` split) + `$` row + hole rows that grow (scores + your coins, action `sk-hole`). Today's game: four
+  slides (`todaysgame.skins`). Home's summary ranks by money. Styles: the `/* 042 Skins */` block at the end of
+  `css/betblitz.css`. Smoke: `npm run test:smoke042` (24 checks, two phones; `SHOTS=1` saves screenshots). Not built
+  yet: the 035 card / recap money line (follows 040), season standings for Skins rounds, the two-tee-time states
+  checked on `sim.html` (SPEC §6 step 8; the engine handles them and is unit-tested).
+
 - **Coyote Ridge built in (Dec 4, for the Dec 5 round).** OpenGolfAPI doesn't list Coyote Ridge Golf Club (Carrollton,
   TX), so it is now a built-in course (`coyote-ridge-carrollton-tx`: pars, handicaps, Black / Blue / White / Red yardages)
   with GPS greens for holes 1–9 and 13–18 traced from satellite imagery (OSM has no greens there). Holes 10–12 have no

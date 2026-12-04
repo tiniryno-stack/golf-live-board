@@ -4,6 +4,15 @@
 
 export const RELEASES = [
   {
+    id: '2026-12-05-skins',
+    title: 'New game: Skins',
+    lines: [
+      'Everyone puts up $1 a hole. Low score alone takes it; a tie carries to the next hole.',
+      'Two to eight players, net off the low man (or gross). The app keeps the tab; it never moves money.',
+      'Pick it on the Game step.',
+    ],
+  },
+  {
     id: '2026-12-05',
     title: 'New game: Bet Blitz',
     lines: [

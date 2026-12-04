@@ -8,6 +8,7 @@
 //   alone     split point (settings.solo, 2–6)                     Yourself, no partner (the race)
 //   stroke    no game (scorecard only, any number)                 Nobody, just your score
 //   betblitz  Bet Blitz (040, exactly 4, settings.betblitz)      Yourself, for money
+//   skins     Skins (042, 2–8, settings.skins)                    Yourself, for money
 //   legacy    anything else (old shapes): today's screens
 
 import { isRider } from './riderview.js';
@@ -18,6 +19,7 @@ export function playFor(snap) {
   const st = snap?.settings || {};
   const g = snap?.game;
   if (st.betblitz && (snap?.players || []).length === 4) return 'betblitz';
+  if (st.skins && (snap?.players || []).length >= 2 && (snap?.players || []).length <= 8) return 'skins'; // 042
   if (st.ryder || g?.sides) return 'ryder';
   if (!g) return 'stroke';
   if (g.type === 'splitPoint') return 'alone';
@@ -30,7 +32,7 @@ export function playFor(snap) {
 /** What the Game step and the top bar call a round (031 §2.3). */
 export function gameName(snap) {
   const v = playFor(snap);
-  return v === 'betblitz' ? 'Bet Blitz' : v === 'ryder' ? 'Team Ryder Cup' : v === 'alone' ? 'Everyone alone' : v === 'stroke' ? 'Stroke play' : '2v2';
+  return v === 'betblitz' ? 'Bet Blitz' : v === 'skins' ? 'Skins' : v === 'ryder' ? 'Team Ryder Cup' : v === 'alone' ? 'Everyone alone' : v === 'stroke' ? 'Stroke play' : '2v2';
 }
 
 export const ordinal = (n) => `${n}${['th', 'st', 'nd', 'rd'][(n % 100 >= 11 && n % 100 <= 13) || n % 10 > 3 ? 0 : n % 10]}`;
@@ -91,6 +93,7 @@ export function gameChoices(n) {
   if (n === 6) games.push({ id: 'carts', name: '2v2', tag: 'three carts', desc: 'Three carts of two. A new cart every 6 holes.' });
   if (n === 8) games.push({ id: 'carts', name: '2v2', desc: 'Carts of two. Each cart plays a cart.' });
   if (n === 16) games.push({ id: 'ryder', name: 'Team Ryder Cup', desc: 'Two sides. Cart vs cart, 1 point a match.' });
+  if (n >= 2 && n <= 8) games.push({ id: 'skins', name: 'Skins', desc: '$1 a hole each. Low score alone takes it. Ties carry.' }); // 042
   if (n >= 2 && n <= 6) games.push({ id: 'match', name: 'Everyone alone', desc: 'A point a hole to the low net score.' });
   if (n >= 1) games.push({ id: 'scorecard', name: 'Stroke play', desc: 'Just the scorecard.' });
   return { shape, games };
@@ -191,6 +194,7 @@ export function gameBlurb(snap) {
     alone: 'Everyone for themselves. A point a hole to the low net score; a tie splits it. Most points after 18 wins.',
     stroke: `Everyone plays their own ball. Lowest ${snap?.hasStrokes ? 'net ' : ''}total wins.`,
     ryder: 'Two sides, cart against cart. Each match is a point to your side.',
+    skins: `Everyone puts up $${Number(st.skins?.stake) || 1} on every hole. Low ${st.skins?.net === false ? '' : 'net '}score alone takes it; a tie carries to the next hole. The app keeps the tab; it never moves money.`,
     betblitz: 'Every hole after the warm-up you play one of the other three at a line, and bet $1 on the other matchup. The app keeps the tab; it never moves money.',
   }[v] || '';
   return { name, text };

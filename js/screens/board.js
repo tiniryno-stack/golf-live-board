@@ -17,6 +17,7 @@ import { riderState, isRider } from '../riderview.js';
 import { playFor } from '../playfor.js';
 import { board031 } from './play031.js';
 import { bbBoard } from './bbboard.js';
+import { skBoard } from './skboard.js';
 import { ppName, personOf } from './passport.js';
 
 const ordinal = (n) => `${n}${['th', 'st', 'nd', 'rd'][(n % 100 >= 11 && n % 100 <= 13) || n % 10 > 3 ? 0 : n % 10]}`;
@@ -340,6 +341,7 @@ export default {
     // 031 §2.1: the Board follows who you play for (playFor, pure). Old shapes fall through to today's Board.
     const view031 = playFor(snap);
     if (view031 === 'betblitz') { const bb = bbBoard(app); if (bb) return bb; } // 040: money rows from the Even line
+    if (view031 === 'skins') { const sk = skBoard(app); if (sk) return sk; } // 042: Bet Blitz's rows, skins under the name
     if (view031 !== 'legacy') {
       const final031 = snap.roundComplete ? finalCard(app)
         : app.isFinal() ? `<div class="final-note locked">${icon('lock', 14)} The organizer finalized the round · scores locked</div>` : '';

@@ -24,6 +24,8 @@ import { gps } from '../gps.js';
 import { FLAGS } from '../flags.js';
 import { bbCarts, bbMatchLine, bbLabelBits, bbQuietTag, bbFoot, bbTicking, bbActions } from './bbenter.js';
 import { showTurn } from './bbturn.js';
+import { skMatchLine, skLockedBit, skQuietTag } from './skenter.js';
+import { showSkTurn } from './skturn.js';
 
 /** "+2 thru 4" / "All square" from this team's side of its current matchup. */
 export function matchStatus(snap, m, teamId) {
@@ -547,7 +549,7 @@ function ceQuiet(app, c, h, { m = null, fold = false } = {}) {
   if (c.players.length >= 4) {
     const order = [...c.players.filter((p) => p.gross[h - 1] == null), ...c.players.filter((p) => p.gross[h - 1] != null)];
     who = `<span class="ce-who-p"><span class="ellipsis">${esc(order.slice(0, 2).map((p) => p.name).join(', '))}</span><span class="ce-plus">+${order.length - 2}</span></span>`;
-  } else who = c.players.map((p) => `<span class="ce-who-p"><span class="ellipsis" data-k="n-${esc(p.id)}">${esc(p.name)}</span>${app.isBB?.() ? bbQuietTag(app, p, h) : ''}${smallMark(p.gross[h - 1], par, 30)}</span>`).join('');
+  } else who = c.players.map((p) => `<span class="ce-who-p"><span class="ellipsis" data-k="n-${esc(p.id)}">${esc(p.name)}</span>${app.isBB?.() ? bbQuietTag(app, p, h) : app.isSkins?.() ? skQuietTag(app, p, h) : ''}${smallMark(p.gross[h - 1], par, 30)}</span>`).join('');
   const key = fold ? 'q-mine' : `q-${esc(c.teamId || 'rest')}`;
   const pids = esc(c.players.map((p) => p.id).join(' '));
   return `<button class="ce-line ${fold ? 'ce-fold' : 'ce-q'}" data-act="${fold ? 'ce-close' : 'ce-theirs'}" data-t="${esc(c.teamId || '')}" data-k="${key}" data-pids="${pids}" aria-label="${fold ? 'Back to your scores' : `Enter scores for ${esc(c.players.map((p) => p.name).join(' and '))}`}">
@@ -613,10 +615,12 @@ function ryderEnterView(app, h, { gcard, carts, locked, ahead, pos, limitPos, la
   if (ahead) matchLine = '<div class="ce-match"><span>Up next</span></div>';
   else if (locked) {
     const s = m ? ceStanding(m, pos) : null;
-    matchLine = `<div class="ce-match"><span class="ellipsis">Played · locked${s ? ` · <b class="ce-st${s.you ? ' you' : ''}">${esc(s.text)}</b> after ${h}` : ''}</span><button class="ce-edit" data-act="hole-unlock">Edit</button></div>`;
+    const skb = app.isSkins?.() ? skLockedBit(app, h) : ''; // 042: "Played · locked · Sean · $8"
+    matchLine = `<div class="ce-match"><span class="ellipsis">Played · locked${s ? ` · <b class="ce-st${s.you ? ' you' : ''}">${esc(s.text)}</b> after ${h}` : ''}${skb ? ` · ${skb}` : ''}</span><button class="ce-edit" data-act="hole-unlock">Edit</button></div>`;
   } else {
     let line = '';
     if (app.isBB?.()) line = bbMatchLine(app, h); // 040: "+190 vs Sean · win $2.90 · risk $1.53"
+    else if (app.isSkins?.()) line = skMatchLine(app, h); // 042: the pot stack + "Skin $8 · 1 carry", then the result
     else if (m) {
       const s = ceStanding(m);
       const roll = pt?.dir ? `<span class="ce-roll${pt.dir === 'dn' ? ' dn' : ''}">${pt.dir === 'dn' ? `<span>${esc(pt.to)}</span><span>${esc(pt.from)}</span>` : `<span>${esc(pt.from)}</span><span>${esc(pt.to)}</span>`}</span>`
@@ -1292,10 +1296,12 @@ function nextHole(app) {
   if (pos >= HOLES) {
     app.go(app.tabHash('board'));
     if (app.isBB?.()) showTurn(app, h, null); // 040: what the last hole paid
+    else if (app.isSkins?.()) showSkTurn(app, h, null); // 042: who took the last skin
     return;
   }
   const nh = holeAt(st, pos + 1);
   if (app.isBB?.()) { goHole(app, nh, h); showTurn(app, h, nh); return; } // 040: the turn, three pages, over 034's slide
+  if (app.isSkins?.()) { goHole(app, nh, h); showSkTurn(app, h, nh); return; } // 042: the turn, one page (skipped if the hole hasn't settled)
   const myTeam = app.myTeam();
   const crossing = snap.game && rotationIndexFor(st, h) !== rotationIndexFor(st, nh);
   const switchKey = `glb.switch.${app.code}.${nh}`; // once per swap, even if you step back and come forward again

@@ -18,6 +18,7 @@ import { homeModel, topKey, walletFit, poseOne, rubber, settleTo, STEP, WORDS } 
 import { shortDay } from '../locker.js';
 import { whatsNew } from '../whatsnew.js';
 import { standings as bbStandings, money } from '../betblitz.js';
+import { standings as skStandings } from '../skins.js';
 import { fmtPts, fmtToPar, playerLeaderboard } from '../scoring.js';
 
 /** iPhone or iPad in Safari (iPadOS says it's a Mac, but has touch). Tests set `__GLB_IOS`. */
@@ -98,6 +99,14 @@ export function roundSummary(app) {
     value = row ? money(row.result, { signed: true }) || '$0' : '';
     points = value;
     line = rank ? `${ordinal(rank)} · ${value}` : '';
+  } else if (app.isSkins?.() && app.sk()) {
+    // 042 Skins: place by money, as Bet Blitz ("2nd · +$4")
+    const R = app.sk();
+    const row = skStandings(R).find((r) => r.id === me.id);
+    rank = row?.rank || null;
+    value = row ? money(row.result, { signed: true }) || '$0' : '';
+    points = value;
+    line = rank ? `${ordinal(rank)} · ${value}` : '';
   } else {
     const mode = snap.hasStrokes ? 'net' : 'gross';
     const list = playerLeaderboard(snap, mode);
@@ -112,7 +121,7 @@ export function roundSummary(app) {
       const mate = snap.teamById.get(app.myTeam())?.playerIds.filter((id) => id !== me.id).map((id) => snap.playerById.get(id)?.name)[0];
       res = mate ? `Won with ${mate}` : 'Won';
     }
-    if (!g && rank && me.thru && !app.isBB?.()) res += snap.hasStrokes ? ` · net ${me.netTotal}` : ` · ${me.grossTotal}`;
+    if (!g && rank && me.thru && !app.isBB?.() && !app.isSkins?.()) res += snap.hasStrokes ? ` · net ${me.netTotal}` : ` · ${me.grossTotal}`;
     out.result = { line: res, value };
   } else {
     out.live = { hole: app.nextHole(), line, points, card: liveCard(app, snap, me, rank) };

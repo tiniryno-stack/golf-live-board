@@ -43,6 +43,7 @@ export const GAMES = [
     desc6: '3 carts of 2. A new cart every 6 holes.',
   },
   { id: 'betblitz', name: 'Bet Blitz', count: 'EXACTLY 4', min: 4, max: 4, desc: 'Every hole, a matchup at a line. Bet on the other one.' },
+  { id: 'skins', name: 'Skins', count: '2–8 PLAYERS', min: 2, max: 8, desc: '$1 a hole each. Low score alone takes it. Ties carry.' }, // 042
   {
     id: 'ryder', name: 'Team Ryder Cup', count: 'EXACTLY 16', min: 16, max: 16,
     desc: 'Two sides. Cart vs cart, 1 point a match.',

@@ -204,3 +204,33 @@ html.rm .bb-turn * { animation-duration: 1ms !important; }
 .bb-vsrow .mu { font-weight: 500; color: var(--text-muted); }
 .bb-vsrow.small { font-size: 13px; color: var(--text-muted); }
 .bb-coins { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* 042 Skins: the only new styles (values from docs/design/features/042-skins/prototype.html's 042 block).
+   Pot stack = one coin per skin riding; the carry cell; coins to the number. Tokens only. */
+.sk-pot { display: inline-flex; align-items: center; flex: none; }
+.sk-pot i { width: 16px; height: 16px; border-radius: 50%; background: var(--surface-3); box-shadow: inset 0 0 0 1.5px var(--text-muted), 0 0 0 2px var(--bg); display: block; }
+.sk-pot i + i { margin-left: -6px; }
+.sk-pot b { font: 600 12px/16px var(--font-mono); color: var(--text-muted); margin-left: 4px; }
+.sk-pot.big i { width: 24px; height: 24px; }
+.sk-pot.big i + i { margin-left: -9px; }
+.sk-pot i.drop { animation: bb-drop .75s cubic-bezier(.3, 1.5, .5, 1) both; }
+.sk-turn .sk-pot i.drop { animation-delay: calc(var(--pd, 4200ms) - var(--el, 0ms)); }
+.bb-hcell .sk-pot i, .bb-hrow .sk-pot i { box-shadow: inset 0 0 0 1.5px var(--text-muted), 0 0 0 2px var(--surface-1); }
+.ce-match .sk-worth { display: inline-flex; align-items: center; gap: 10px; min-width: 0; font-weight: 500; }
+.ce-match .sk-y { color: var(--cart-you-text); font-weight: 600; }
+.bb-scc.sk-c { box-shadow: none; color: var(--text-muted); font-size: 15px; }
+.bb-scn.sk-w { font-size: 12px; }
+.bb-hrow.sk-hrow { grid-template-columns: 28px auto minmax(0, 1fr) auto; }
+.bb-hrow .av.sk-cav { background: none; color: var(--text-muted); font-size: 20px; }
+.bb-hrow .av.sk-me { background: var(--cart-you); color: var(--bg); }
+.bb-hrow .ln .sk-s { font: 500 13px/18px var(--font-sans); color: var(--text-muted); margin-left: 6px; }
+.bb-hrow .m.mu, .bb-hrow .m.soft { color: var(--text-muted); }
+.bb-vsrow.sk-all { flex-wrap: wrap; gap: 8px 14px; }
+.sk-sc { display: inline-flex; align-items: center; gap: 6px; }
+.sk-sc .mk { --mk-bg: var(--surface-1); }
+.sk-sec { margin-top: 14px; }
+.sk-ride { display: flex; align-items: center; gap: 10px; }
+.sk-ride .bb-kicker { margin: 0; }
+.sk-ride b { font-size: 17px; }
+.sk-target { position: absolute; transform: translateX(-50%); }
+.sk-turn .bb-coins { margin-top: 4px; }

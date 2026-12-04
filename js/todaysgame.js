@@ -361,6 +361,31 @@ function betBlitz(snap, Y) {
   ];
 }
 
+// ───────────────────────────────────────────── 042 Skins (SPEC §3.7): four slides at Bet Blitz's pace.
+const NUM = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
+function skins(snap, Y) {
+  const k = snap.settings.skins || {};
+  const stake = [1, 2, 5].includes(Number(k.stake)) ? Number(k.stake) : 1;
+  const ids = snap.players.map((p) => p.id);
+  const n = ids.length;
+  const me = ids.includes(Y.me) ? Y.me : ids[0];
+  const ms = Math.round(MS.meet * BB_PACE);
+  const one = (pid, val, label = '') => ({ you: pid === Y.me, names: [chip(Y, pid)], val, ...(label ? { label } : {}) });
+  const show = [me, ...ids.filter((x) => x !== me)].slice(0, 6);
+  const net = k.net !== false && snap.hasStrokes;
+  const opp = show[1] || me;
+  return [
+    { h: `Everyone’s in for $${stake} a hole.`, s: `${NUM[n] || n} of you: every hole is worth $${n * stake}.`, scene: 'meet', ms,
+      args: { kind: 'list', groups: show.map((p) => one(p, `$${stake}`)) } },
+    { h: 'Low score alone takes it.', s: `Beat everyone on the hole and each of them pays ${Y.playing ? 'you' : Y.You} $${stake}.${net ? ' Net: strokes off the low man.' : ''}`, scene: 'meet', ms,
+      args: { kind: 'list', groups: show.map((p) => one(p, p === me ? `+$${stake * (n - 1)}` : `−$${stake}`)) } },
+    { h: 'Tie for low? It carries.', s: 'Nobody wins it. The next hole is worth more, until someone takes one alone.', scene: 'meet', ms,
+      args: { kind: 'list', groups: [4, 5, 6].map((h, i) => ({ you: false, names: [{ name: `Hole ${h}`, you: false }], val: `$${n * stake * (i + 1)}` })) } },
+    { h: 'Who pays whom.', s: 'After 18 the app adds it up. It keeps the tab; it never moves money.', scene: 'meet', ms,
+      args: { kind: 'pairs', groups: [one(opp, `−$${stake * 4}`, `pays ${Y.name(me)}`), one(me, `+$${stake * 4}`)] } },
+  ];
+}
+
 // ───────────────────────────────────────────── Team Ryder Cup
 
 function ryder(snap, Y) {
@@ -402,7 +427,7 @@ function ryder(snap, Y) {
 
 // ───────────────────────────────────────────── the model
 
-const SHORT = { ryder: 'Ryder Cup', alone: 'Alone', stroke: 'Stroke play', betblitz: 'Bet Blitz' };
+const SHORT = { ryder: 'Ryder Cup', alone: 'Alone', stroke: 'Stroke play', betblitz: 'Bet Blitz', skins: 'Skins' };
 
 /** The slides for this round, or null when it has no 032 slides (old shapes, Plus/Minus): keep the text card. */
 export function todaysGame(snap, meId) {
@@ -423,6 +448,7 @@ export function todaysGame(snap, meId) {
   else if (v === 'stroke') slides = stroke(snap, Y);
   else if (v === 'ryder') slides = ryder(snap, Y);
   else if (v === 'betblitz') slides = betBlitz(snap, Y);
+  else if (v === 'skins') slides = skins(snap, Y);
   if (!slides) return null;
   const kicker = pairsGame && ts !== 'bestBall' ? `2v2 · ${SCORE_NAME[ts]}` : `Today’s game · ${SHORT[v] || '2v2'}`;
   return { kicker, game: v, slides };

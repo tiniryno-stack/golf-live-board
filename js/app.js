@@ -25,6 +25,7 @@ import { gps } from './gps.js';
 import { loadGeo } from './geoload.js';
 import { FLAGS } from './flags.js';
 import * as bbsync from './bbsync.js';
+import { isSkins as skinsRound, fromSnap as skinsFromSnap } from './skins.js';
 import { initLoader, showLoader, updateLoader, loaderReady, hideLoaderNow } from './loader.js';
 import { joinPlan, appHandoff } from './identity.js';
 import { lobbyState, lobbyView as pickLobbyView, spotGiven, clock12, wallClock, parseTime, hasHandicaps, revealCtx } from './lobby.js';
@@ -82,6 +83,14 @@ app.isBB = () => !!app.event?.settings?.betblitz && (app.snapshot?.players || []
 app.bb = () => (app.isBB() ? bbsync.round(app.snapshot) : null);
 app.bbAct = (hole, kind, on = null) => { if (app.me) bbsync.act(app.me, hole, kind, on); };
 app.bbNote = () => channel?.send({ kind: 'bb' });
+// 042 Skins: the round's money, derived from scores + settings only (memo per snapshot).
+app.isSkins = () => !app.isBB() && skinsRound(app.snapshot);
+let skMemo = { snap: null, R: null };
+app.sk = () => {
+  if (!app.isSkins()) return null;
+  if (skMemo.snap !== app.snapshot) skMemo = { snap: app.snapshot, R: skinsFromSnap(app.snapshot) };
+  return skMemo.R;
+};
 app.myPlayer = () => (app.me && app.snapshot ? app.snapshot.playerById.get(app.me) || null : null);
 app.myName = () => app.myPlayer()?.name || null;
 /** Your cart — or in 2v2, the pairing you're in on a hole (default: the hole you're on). */
