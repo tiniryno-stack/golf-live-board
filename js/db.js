@@ -4,7 +4,7 @@
 
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.js';
 import { migratedOwner } from './identity.js';
-import { homeCard, keepQueued, parseTime } from './lobby.js';
+import { homeCard, keepQueued, parseTime, lobbyState } from './lobby.js';
 
 // ───────────────────────────────────────────── local storage (never throws)
 
@@ -253,7 +253,10 @@ export const recent = {
  */
 export async function refreshLobbies(nowMs = Date.now()) {
   const today = new Date(nowMs - 86400000).toISOString().slice(0, 10);
-  const mine = recent.all().filter((r) => r.lobby && (!r.played_on || r.played_on >= today));
+  // Dec 4: also today's rounds that lost their card when scoring opened but were never entered on this phone (no
+  // `live` yet), so they come back on Home as the live card instead of only a row under Rounds → Other rounds.
+  const mine = recent.all().filter((r) => (r.lobby && (!r.played_on || r.played_on >= today))
+    || (!r.lobby && !r.live && !r.done && !r.practice && r.played_on && r.played_on >= today));
   if (!mine.length) return 0;
   const rows = (await select(sb().from('events').select('code,name,played_on,course,roster,settings').in('code', mine.map((r) => r.code)))) || [];
   const o = owner.get();
@@ -265,6 +268,10 @@ export async function refreshLobbies(nowMs = Date.now()) {
     const card = homeCard(ev, { pid: list[i].lobbyPid || null, personId: o?.personId || null }, nowMs);
     const next = { ...list[i], played_on: ev.played_on || list[i].played_on, lobby: card || undefined };
     if (!card) delete next.lobby;
+    // Scoring is open: show it on Home as live ("Back in ›") until the round's own summary takes over.
+    let st = null;
+    try { st = lobbyState(ev, nowMs); } catch { /* an old shape */ }
+    if (!card && st?.open && !st.past && st.stage !== 'off' && !next.live && !next.done) { next.live = { hole: null, line: '' }; next.seen = nowMs; }
     if (JSON.stringify(next) !== JSON.stringify(list[i])) { list[i] = next; n++; }
   }
   if (n) local.set('glb.recent', list);
