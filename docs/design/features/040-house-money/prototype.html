@@ -470,6 +470,9 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 .frow .eq{font-size:17px;line-height:22px;white-space:nowrap}
 .frow .cns{gap:6px}
 .eq.you{color:var(--cart-you-text)}
+.bcol{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.bk3{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:6px}
+.pop2{animation:popIn .45s var(--ease-grow) calc(var(--dl) - var(--el,0ms)) both}
 .endcard{position:absolute;inset:0;z-index:12;background:var(--scrim);display:grid;place-items:center;padding:24px}
 .endcard div{background:var(--surface-1);border-radius:var(--radius-2xl);padding:20px;display:flex;flex-direction:column;gap:12px;width:100%}
 .endcard p{margin:0;color:var(--text-muted)}
@@ -534,7 +537,7 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
     <li><b>Amber for "called out"</b> on the leader's own card label: a what's-at-stake warning. Never for money lost.</li>
     <li><b>Compact yardage card</b> (68px, already in the app) on every Bet Blitz hole, to make room for the ticket.</li>
     <li><b>Your matchup is your card group</b>: your card and your opponent's; the other matchup is the quiet row.</li>
-    <li><b>The turn</b> is a full-screen card in two pages, like Switch it up. Page 1 shows the money moving: a coin flies between the players for every dollar that moved, and your total counts up as they land. About 8 to 12 seconds a page; press and hold to pause, tap to skip ahead.</li>
+    <li><b>The turn</b> is a full-screen card in three pages, like Switch it up: what the hole paid, the bets are in (who backs you, who backs him), what is riding on the next hole. Page 1 shows the money moving: a coin flies between the players for every dollar that moved, and your total counts up as they land. About 8 to 12 seconds a page; press and hold to pause, tap to skip ahead.</li>
     <li><b>Money coming to you is green</b> (Andrew, Dec 4): coins landing on you, your winning amounts and your total when it's up. It's yours, so it's cart-you. Money going out stays plain text, never red.</li>
   </ul>
   <h2>Open rules (BRIEF §6), drawn as proposals</h2>
@@ -805,17 +808,29 @@ function fullTurn(st) {
     cardB = `<div class="flow late" style="--dl:2600ms"><span class="lab">Your bet · $1 on ${N[mb[0]]} ${fl(H[n].L[mb[0]])}</span>${frow(`${N[mb[0]]} wins`, [[q, bWin]], 2900)}${frow(`${N[q]} wins`, [[q, bLose]], 3500)}</div>`;
   } else cardB = `<div class="flow late" style="--dl:2600ms"><span class="lab">Your bet · passed</span></div>`;
   const best = r2(winC.reduce((x, c) => x + c[1], 0) + bWin), worst = r2(loseC.reduce((x, c) => x + c[1], 0) + bLose);
-  const p2 = `${head(`Hole ${n} · up next`)}<h1>You play ${N[o]}.</h1>
-    <div class="vs2" style="margin-top:12px"><div class="tile me"><span class="n">You</span><span class="l you" style="font-size:32px;line-height:36px">${fl(L)}</span></div><span class="mu" style="text-align:center;margin-top:30px">v</span><div class="tile"><span class="n">${N[o]}</span><span class="l" style="font-size:32px;line-height:36px">${fl(H[n].L[o])}</span></div></div>
+  const big = `<div class="vs2" style="margin-top:12px"><div class="tile me"><span class="n">You</span><span class="l you" style="font-size:32px;line-height:36px">${fl(L)}</span></div><span class="mu" style="text-align:center;margin-top:30px">v</span><div class="tile"><span class="n">${N[o]}</span><span class="l" style="font-size:32px;line-height:36px">${fl(H[n].L[o])}</span></div></div>`;
+  const onP = (p) => ALL.filter(x => { const b = betOf(st, n, x); return b && b !== 'pass' && b[0] === p; });
+  const pros = st.hidden ? [] : onP(me), cons = against;
+  const verdict = st.hidden ? `You play ${N[o]}.` : pros.length === 2 ? 'They\u2019re both on you.' : cons.length === 2 ? 'Both bet against you.' : pros.length && cons.length ? `${N[pros[0]]}\u2019s with you. ${N[cons[0]]}\u2019s not.` : pros.length ? `${N[pros[0]]}\u2019s on you.` : cons.length ? `${N[cons[0]]}\u2019s against you.` : 'No bets on your match.';
+  const bchip = (x, d, mine) => `<span class="cn cs pop2${mine ? ' in' : ''}" style="--dl:${d}ms"><i>${x === me ? 'Y' : N[x][0]}</i>${x === me ? 'You' : N[x]} $1</span>`;
+  const col = (title, xs, d0, mine) => `<div class="bcol"><span class="lab${mine ? ' you' : ''}">${title}</span>${st.hidden ? '<span class="mu" style="font-size:13px">hidden</span>' : xs.map((x, k) => bchip(x, d0 + k * 900, mine)).join('') || `<span class="mu late" style="--dl:${d0}ms;font-size:13px">nobody</span>`}</div>`;
+  const [ox, oy] = other(n, me);
+  const p2 = `${head(`Hole ${n} · the bets are in`)}<h1 class="late" style="--dl:${st.hidden ? 0 : 2600}ms">${verdict}</h1>
+    ${big}
+    <div class="vs2" style="margin-top:12px">${col('Backing you', pros, 900, true)}<span></span>${col(`Backing ${N[o]}`, cons, 1500, false)}</div>
+    <div class="flow late" style="--dl:3400ms;margin-top:18px"><span class="lab">The other match</span>
+      <div class="vs2" style="margin-top:8px"><div><b>${N[ox]}</b> <span class="mono mu">${fl(H[n].L[ox])}</span><div class="bk3">${st.hidden ? '' : onP(ox).map(x => bchip(x, 3700, x === me)).join('')}</div></div><span></span><div><b>${N[oy]}</b> <span class="mono mu">${fl(H[n].L[oy])}</span><div class="bk3">${st.hidden ? '' : onP(oy).map(x => bchip(x, 3900, x === me)).join('')}</div></div></div></div>`;
+  const p3 = `${head(`Hole ${n} · what\u2019s riding on it`)}<h1>You play ${N[o]}.</h1>
+    ${big}
     ${cardA}${cardB}
     <div class="pills late" style="--dl:4300ms;margin-top:10px"><div class="win"><span class="lab you">Best case</span><b>${fs(best)}</b></div><div><span class="lab">Worst case</span><b>${fs(worst)}</b></div></div>`;
-  const D1 = (st.D1 || 8000), D2 = (st.D2 || 7500);
-  return `<div class="full${st.fpaused ? ' paused' : ''}" data-k="full" style="--el:${st.fe || 0}ms"><div class="prog"><i class="${page ? 'dn' : 'run'}" style="--d:${D1}ms"><b></b></i><i class="${page ? 'run' : ''}" style="--d:${D2}ms"><b data-k="bar${page}"></b></i></div>
-    <div class="reveal" style="display:flex;flex-direction:column;flex:1" data-a="fullnext" data-k="fullp${page}">${page ? p2 : p1}</div><button class="btn" data-a="fullclose">Play hole ${n}</button></div>`;
+  const D = [st.D1 || 8000, st.D2 || 7000, st.D3 || 8000];
+  return `<div class="full${st.fpaused ? ' paused' : ''}" data-k="full" style="--el:${st.fe || 0}ms"><div class="prog">${D.map((d, k) => `<i class="${k < page ? 'dn' : k === page ? 'run' : ''}" style="--d:${d}ms"><b></b></i>`).join('')}</div>
+    <div class="reveal" style="display:flex;flex-direction:column;flex:1" data-a="fullnext" data-k="fullp${page}">${[p1, p2, p3][page]}</div><button class="btn" data-a="fullclose">Play hole ${n}</button></div>`;
 }
 function ftStart(st, f) {
   st.full = true; st.fullPage = 0; st.fe = 0; st.fpaused = false; st.ftotal = 0; st.flanded = 0;
-  const n = coinsOf(st).length; st.D1 = LAND0 + n * LANDGAP + 4500; st.D2 = 7500;
+  const n = coinsOf(st).length; st.D1 = LAND0 + n * LANDGAP + 4500; st.D2 = 7500; st.D3 = 8000;
   clearInterval(st.fti); st.fti = setInterval(() => { if (st.fpaused) return; st.fe += 50; ftTick(st, f); }, 50);
 }
 function ftClose(st) { clearInterval(st.fti); st.full = false; if (st.h === 5) st.end = true; }
@@ -828,7 +843,8 @@ function ftTick(st, f) {
       const el = ph.querySelector('#tt-total'); if (el) { el.textContent = fs(st.ftotal) || '$0'; el.classList.toggle('you', st.ftotal > 0); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
     }
     if (st.fe >= st.D1) { st.fullPage = 1; st.fe = 0; draw(f); }
-  } else if (st.fe >= st.D2) { ftClose(st); draw(f); }
+  } else if (st.fullPage === 1 && st.fe >= st.D2) { st.fullPage = 2; st.fe = 0; draw(f); }
+  else if (st.fullPage === 2 && st.fe >= st.D3) { ftClose(st); draw(f); }
 }
 
 /* ───────── frame states + behaviour for the playable Enter loop ───────── */
@@ -877,7 +893,7 @@ function loopAct(st, f, a, el) {
   else if (a === 'pass') { placeBet(st, f, 'pass'); st.sheet = null; }
   else if (a === 'unbet') { delete st.bets[st.h + 1]; }
   else if (a === 'details') st.sheet = 'details';
-  else if (a === 'fullnext') { if (st.held) { st.held = false; return false; } if (!st.fullPage) { st.fullPage = 1; st.fe = 0; } }
+  else if (a === 'fullnext') { if (st.held) { st.held = false; return false; } if (st.fullPage < 2) { st.fullPage++; st.fe = 0; } }
   else if (a === 'fullclose') { ftClose(st); }
   else if (a === 'next') {
     if (left(st)) return;
@@ -1057,7 +1073,8 @@ const F = [
   { g:'The turn: full screen', gp:'Tap Next hole. Page 1 is how the hole paid, page 2 is who you play next and who bet on whom. Tap to skip ahead; Play hole 3 closes it. Switch whose phone it is under the frame.' },
   { id:'turn', name:'5 · The turn', tags:['★'], note:'Starts with the last score in and your bet placed.', init:() => turnInit('andrew'), render:loopRender, act:(st, a, el, f) => loopAct(st, f, a, el),
     fx:[['v:andrew', 'You: won as underdog'], ['v:sean', 'Sean: lost as favorite'], ['v:chuck', 'Chuck: a tie'], ['v:hidden', 'Bets hidden'], ['restart', 'Again']] },
-  { id:'turnP2', name:'5b · The turn, page 2', note:'Who you play next, the money on it, and who bet on whom.', init:() => { const s = turnInit('andrew'); s.turnD = turnData(s); enterHole(s, 3); s.full = true; s.fullPage = 1; s.fe = 60000; return s; }, render:loopRender, act:() => false },
+  { id:'turnP2', name:'5b · The turn, page 2: the bets are in', note:'Who you play next, big, then who backed you and who backed him, one at a time. The other match below, with your own bet in green.', init:() => { const s = turnInit('andrew'); s.turnD = turnData(s); enterHole(s, 3); s.full = true; s.fullPage = 1; s.fe = 60000; return s; }, render:loopRender, act:() => false },
+  { id:'turnP3', name:'5c · The turn, page 3: what\u2019s riding on it', note:'Your matchup and your bet as equal cards, coins per player, then best and worst case.', init:() => { const s = turnInit('andrew'); s.turnD = turnData(s); enterHole(s, 3); s.full = true; s.fullPage = 2; s.fe = 60000; return s; }, render:loopRender, act:() => false },
 
   { g:'Back nine: the call-out', gp:'Hole 12 from the mock: Chuck is alone in last, $17.50 behind Andrew. Lines for 12 open during hole 11.' },
   { id:'co-chuck', name:'6 · Chuck can call out the leader', tags:['★'], note:'Chuck’s phone, hole 11. The call-out comes first, in the same spot, then his bet. One extra tap, only on holes he’s eligible.', init:() => { const s = newLoop('B', 'C'); enterHole(s, 11); s.sc = { A:5, S:6 }; s.callout = 'open'; return s; }, render:loopRender,
