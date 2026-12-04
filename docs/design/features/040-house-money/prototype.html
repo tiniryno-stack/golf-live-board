@@ -183,7 +183,9 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 .side .t .mono{font-size:15px}
 .side .w{font-size:13px;line-height:18px;color:var(--text-muted);white-space:nowrap}
 .side.sel{background:var(--text);color:var(--bg)}.side.sel .w{color:var(--bg);opacity:.75}
-.side.lit{box-shadow:inset 0 0 0 1.5px var(--cart-you),var(--glow-you)}
+.side.lit{background:var(--tint-you);box-shadow:inset 0 0 0 1.5px var(--cart-you),var(--glow-you)}
+.side.lit .t .mono{color:var(--cart-you-text)}
+.warnt{color:var(--warn);font-weight:600}
 /* tab bar */
 .tabbar{position:absolute;left:16px;right:16px;bottom:24px;height:68px;border-radius:34px;padding:6px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow-dock);z-index:4}
 .tabbar span{display:grid;place-items:center;border-radius:28px;color:var(--text-muted)}
@@ -191,6 +193,7 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 .tabbar svg.i{width:22px;height:22px}
 /* overlays */
 .ov{position:absolute;inset:0;z-index:10}
+.still,.still>.scrim,.still>.sheet{animation:none!important}
 .scrim{position:absolute;inset:0;background:var(--scrim);animation:fadeIn .2s both}
 .sheet{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow:auto;background:var(--surface-1);border-radius:28px 28px 0 0;box-shadow:var(--shadow-sheet);padding:8px 16px 24px;animation:sheetUp .3s var(--ease-grow) both}
 @keyframes sheetUp{from{transform:translateY(100%)}}
@@ -369,45 +372,43 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
   <h1>House Money, on the phone</h1>
   <div class="intro">
     <div>
-      <p>Every hole: your matchup plays at a line, and you bet up to $1 on the other one. These are true-size iPhone 16 frames (393 × 659) in the app's dark theme. <b>Frames marked ★ are tappable</b>: tap scores, the bet, Next hole. All money is settled by the brief's rules from <b>model/mock.mjs</b>'s two holes, so every screen adds up.</p>
+      <p>Every hole: your matchup plays at a line, and you bet up to $1 on the other one. These are true-size iPhone 16 frames (393 × 659) in the app's dark theme. <b>Frames marked ★ are tappable</b>: tap scores, a green side, Next hole. All money is settled by the brief's rules from <b>model/mock.mjs</b>'s two holes, so every screen adds up.</p>
       <p>Players: <b>Andrew</b> (this phone, green), Sean, Mike, Chuck. $20 buy-in. Numbers past hole 4 are examples.</p>
     </div>
     <div>
-      <div class="lbl" style="margin-bottom:8px">What I need from you</div>
+      <div class="lbl" style="margin-bottom:8px">Round 2 (Dec 4): your picks are in</div>
       <ol class="asks">
-        <li><b>Where the bet lives on Enter:</b> A beside Next hole, B in Next hole's spot until you bet, or C at the turn. I'd go A.</li>
-        <li><b>The turn:</b> 1 a toast, 2 the result in the yardage card's place, or 3 a full-screen card. I'd go 2.</li>
-        <li><b>Money has no color.</b> Up and down read from the + and −, and a bar from the middle. Green only marks you. OK?</li>
-        <li><b>The house's cut shows as its own line</b> (Board, Matches): golf + bets + house = what you're up. Show it, or hide it?</li>
-        <li>Name, call-out word, and the open rules at the bottom of the page.</li>
+        <li><b>Enter: B.</b> Until you bet or pass, the two sides take Next hole's spot, lit green. Pass is small, on the right.</li>
+        <li><b>The turn: full screen.</b> Page 1 is how the hole paid (with the scores), page 2 is who you play next.</li>
+        <li><b>The call-out</b> now uses the same green spot, one step before the bet.</li>
+        <li><b>Still to decide:</b> the bet is a flat $1 now (the 50c / 25c choice went with the sheet). OK?</li>
       </ol>
     </div>
   </div>
 </header>
 <nav class="ctrls"><div class="in">
-  <span class="lbl">Turn in the Enter frames</span>
-  <div class="seg" id="turnSeg"><button data-t="1">1 · Toast</button><button data-t="2" aria-pressed="true">2 · Yardage card</button><button data-t="3">3 · Full screen</button></div>
   <div class="jump" id="jump"></div>
 </div></nav>
 <main class="stage" id="stage"></main>
 <section class="notes">
   <h2>New patterns to flag (no new colors, sizes or type styles)</h2>
   <ul>
-    <li><b>Money has no color.</b> Red is double bogey and amber is a warning, so a loss can't be either. A dollar figure is <b>text</b>; its sign (+ / −) says which way it went, and on the Board a bar grows left or right from a center line. Your own row, value and line use <b>cart-you</b> because they're yours, not because they're up.</li>
-    <li><b>The line</b> is mono, signed, exact: <span class="lbl" style="color:inherit">+220</span>. Wherever it appears, the money sits beside it in words: "$2 to win $4.40". A line that moved since that pairing last played shows "was +187" in muted text. No arrows, no reason.</li>
-    <li><b>The bet button</b> (option A) is a secondary button that shares the foot with Next hole (136px + the rest). Its last call is the screen's one lit thing (glow-you), since it's yours and live.</li>
-    <li><b>Amber for the call-out only on the leader's phone:</b> "Chuck called you out" is a what's-at-stake warning, which the system already gives amber (warn / warn-bg). Never for money lost.</li>
-    <li><b>Compact yardage card</b> (68px, already in the app) on holes where Enter needs the room: option B and C always, option A on a called-out hole.</li>
-    <li><b>Your matchup is your card group.</b> Enter shows your card and your opponent's, the other matchup is the quiet row (034 conventions unchanged).</li>
+    <li><b>The bet ticket</b> takes Next hole's spot (two 60px buttons) until you bet or pass, with a status line above it. It's lit like your live tile (tint-you, a cart-you outline, glow-you): the screen's one lit thing. Next hole comes back once you've bet, passed, or the lines closed.</li>
+    <li><b>Money has no color.</b> Red is double bogey and amber is a warning, so a loss can't be either. A figure's sign (+ / −) says which way it went; on the Board a bar grows left or right from the middle. Your own numbers are green because they're yours.</li>
+    <li><b>The line</b> is mono, signed, exact (+220), always with the money beside it: "$2 to win $4.40". A line that moved since that pairing last played says "was +187". Never why.</li>
+    <li><b>Amber for "called out"</b> on the leader's own card label: a what's-at-stake warning. Never for money lost.</li>
+    <li><b>Compact yardage card</b> (68px, already in the app) on every House Money hole, to make room for the ticket.</li>
+    <li><b>Your matchup is your card group</b>: your card and your opponent's; the other matchup is the quiet row.</li>
+    <li><b>The turn</b> is a full-screen card in two pages, like Switch it up: it goes on its own after 7 seconds, or tap.</li>
   </ul>
   <h2>Open rules (BRIEF §6), drawn as proposals</h2>
   <ul>
     <li><b>Name.</b> "House Money" everywhere for now. Blocks copy only.</li>
     <li><b>Broke with no rebuy left</b> (drawn): he keeps posting scores, his matchups don't count (his opponent's money is back), no bets.</li>
-    <li><b>Short stacks</b> (drawn small): the turn says "all he had" when a winner collects less than the line.</li>
+    <li><b>Short stacks:</b> not drawn yet; see the chat.</li>
     <li><b>Call-out: a choice each hole</b> (drawn), one tap in the bet sheet. Automatic would drop that tap.</li>
     <li>Season standings, points instead of dollars, starting on 10: none of these change a screen here.</li>
-    <li><b>Hole vs value:</b> a hole's items add up at face value (+$3.90 on hole 2), but you go up $3.69, because the house paid out 70c that hole and everyone's stack shrinks a little. The Board shows that as a "House" item. Your call whether players see it.</li>
+    <li><b>The house's share:</b> hidden from the rows now. The Board's house box says how much winning bets have cost the pot.</li>
   </ul>
 </section>
 
@@ -519,7 +520,7 @@ function cardsHtml(st, h) {
   const lab = (p) => {
     const strokes = hh.st[p] ? ` · ${hh.st[p]} stroke${hh.st[p] > 1 ? 's' : ''}` : '';
     const ln = h > 1 && p !== me && !st.pending ? ` <span class="ln">${fl(hh.L[p])}</span>` : '';
-    const bk = st.pending ? '' : backers(st, h, p);
+    const bk = st.calledOut && p === me ? '<span class="warnt">Chuck called you out · $3.47</span>' : st.pending ? '' : backers(st, h, p);
     return `<div class="pg-l"><span class="nm">${esc(N[p])}${strokes}${ln}</span><span class="bk${st.revealNow ? ' reveal' : ''}">${bk}</span></div>`;
   };
   return `<div class="cards">${[me, o].map(p => `<div class="pg">${lab(p)}<div class="pc${p === me ? " rail" : ""}">${padsHtml(st, p, h)}</div></div>`).join('')}</div>`;
@@ -548,9 +549,15 @@ function footA(st) {
 }
 function footB(st) {
   const n = st.h + 1, s = betState(st), b = st.bets[n], [x, y] = other(n, st.me), L = H[n].L;
+  if (st.broke) return `<div class="foot"><div class="status"><span>Out of money · <b>no bets</b></span></div>${nextBtn(st)}</div>`;
+  const prev = (p) => H[n - 3] && H[n - 3].L && H[n - 3].L[p] !== L[p] ? ` · was ${fl(H[n - 3].L[p])}` : '';
+  if (st.callout === 'open') {
+    return `<div class="foot"><div class="status"><span class="you nw" style="font-weight:600">Call out the leader</span><span>· hole ${n}</span></div><div class="ticket"><button class="side lit" data-a="call"><span class="t">Call out Andrew</span><span class="w">$1 wins $3.47</span></button><button class="side" data-a="nocall"><span class="t">Not this hole</span><span class="w">Bet as usual</span></button></div></div>`;
+  }
   if (s === 'open' || s === 'last') {
-    const head = s === 'last' ? `<span class="you nw" style="font-weight:600">Last call ${cd(st)}</span><span>· hole ${n} bet</span>` : `<span class="nw">Hole ${n} bet · <b>${N[x]}</b> v <b>${N[y]}</b></span>`;
-    return `<div class="foot"><div class="status">${head}<button class="lk" data-a="pass">Pass</button></div><div class="ticket">${[x, y].map(p => `<button class="side${s === 'last' ? ' lit' : ''}" data-a="bet" data-p="${p}"><span class="t">${N[p]} <span class="mono">${fl(L[p])}</span></span><span class="w">$1 wins ${fm(lineWin(L[p], 1))}</span></button>`).join('')}</div></div>`;
+    const co = st.callout === 'made' ? `<span class="nw"><b>Andrew’s called out</b> · hole ${n} bet</span>` : '';
+    const head = s === 'last' ? `<span class="you nw" style="font-weight:600">Last call ${cd(st)}</span><span>· hole ${n} bet</span>` : co || `<span class="nw">Hole ${n} bet · <b>${N[x]}</b> v <b>${N[y]}</b></span>`;
+    return `<div class="foot"><div class="status">${head}<button class="lk" data-a="pass">Pass</button></div><div class="ticket">${[x, y].map(p => `<button class="side lit" data-a="bet" data-p="${p}"><span class="t">${N[p]} <span class="mono">${fl(L[p])}</span></span><span class="w">$1 wins ${fm(lineWin(L[p], 1))}${prev(p)}</span></button>`).join('')}</div></div>`;
   }
   const txt = s === 'placed' ? `<span>Hole ${n} bet: <b>${fm(b[1])} on ${N[b[0]]}</b> to win ${fm(lineWin(L[b[0]], b[1]))}</span>` : s === 'passed' ? `<span>Hole ${n}: <b>you passed</b></span>` : `<span>Hole ${n}: <b>no bet</b></span>`;
   return `<div class="foot"><div class="status">${st.phase === 'closed' ? I.lock.replace('class="i"', 'class="i" style="width:16px;height:16px"') : ''}${txt}${st.phase === 'closed' ? '' : '<button class="lk" data-a="unbet">Change</button>'}</div>${nextBtn(st)}</div>`;
@@ -566,14 +573,14 @@ function footC(st) {
   return `<div class="foot"><div class="status">${txt}${st.phase === 'closed' ? '' : `<button class="lk" data-a="sheet">${s === 'open' || s === 'last' ? 'Bet' : 'Change'}</button>`}</div>${nextBtn(st)}</div>`;
 }
 function enterScreen(st) {
-  const h = st.h, opt = st.opt, compact = opt !== 'A' || !!st.calledOut;
+  const h = st.h, opt = st.opt, compact = opt !== 'A';
   const res = st.turn2 ? turnCard(st) : '';
-  const slide = `<div class="sl${st.slideIn ? ' in' : ''}">${yardage(h, compact, res)}${cardsHtml(st, h)}</div>`;
+  const slide = `<div class="sl${st.slideIn ? ' in' : ''}" data-k="sl${st.h}">${yardage(h, compact, res)}${cardsHtml(st, h)}</div>`;
   const out = st.oldSlide ? `<div class="sl out">${st.oldSlide}</div>` : '';
-  const foot = h >= 5 ? `<div class="foot">${nextBtn(st)}</div>` : opt === 'A' ? footA(st) : opt === 'B' ? footB(st) : footC(st);
+  const foot = h === 5 ? `<div class="foot">${nextBtn(st)}</div>` : opt === 'A' ? footA(st) : opt === 'B' ? footB(st) : footC(st);
   return `<div class="scr">
     <div class="ce-head"><div class="ce-hole"><span class="ce-hn">Hole ${h}</span><span class="ce-hp">Par ${H[h].par}</span></div><div class="ce-nav"><button class="ib">${I.l}</button><button class="ib">${I.r}</button><button class="ib">${I.dots}</button></div></div>
-    ${subLine(st, h)}${st.calledOut ? `<div class="callout">${I.warn}<span>Chuck called you out · lose to him and you pay $3.47</span></div>` : ''}
+    ${subLine(st, h)}
     <div class="slwrap">${out}${slide}</div>${quietRow(st, h)}<div class="flex"></div>${foot}</div>${tabbar(0)}`;
 }
 /* the bet sheet (A, C) */
@@ -583,7 +590,7 @@ function betSheet(st) {
   const s = betState(st);
   const tile = (p) => { const pv = prev(p); return `<button class="bs${b && b !== 'pass' && b[0] === p ? ' sel' : ''}" data-a="bet" data-p="${p}"><span class="n">${N[p]}</span><span class="l">${fl(L[p])}</span><span class="w">${fm(amt)} wins ${fm(lineWin(L[p], amt))}</span>${pv != null && pv !== L[p] ? `<span class="was">was ${fl(pv)}</span>` : ''}</button>`; };
   const co = st.callout === 'open' || st.callout === 'made' ? `<div class="sh-sec"><span class="lab">Call out the leader · hole ${n}</span><div class="cob"><p>You're last, <b>$17.50</b> behind Andrew. Put up <b>$1</b>: beat him on hole ${n} and he pays you <b>$3.47</b>. Lose and he keeps your dollar.</p>${st.callout === 'made' ? `<button class="btn s" data-a="uncall">${I.ck.replace('class="i"', 'class="i" style="margin-right:6px"')}Andrew's called out · Undo</button>` : `<button class="btn" data-a="call">Call out Andrew · $1</button>`}</div></div>` : '';
-  return `<div class="ov"><div class="scrim" data-a="close"></div><div class="sheet"><div class="grab"></div>
+  return `<div class="ov" data-k="betsheet"><div class="scrim" data-a="close"></div><div class="sheet"><div class="grab"></div>
     <div class="sh-head"><h2>${s === 'last' ? `Last call · ${cd(st)}` : `Hole ${n} bet`}</h2><button class="done" data-a="close">Done</button></div>
     ${co}${co ? `<div class="sh-sec"><span class="lab">Your bet · ${N[x]} v ${N[y]}</span>` : `<p class="sh-p">${N[x]} v ${N[y]}. Lines close when hole ${st.h}'s scores are in.</p><div>`}
     <div class="sides2">${tile(x)}${tile(y)}</div>
@@ -603,7 +610,8 @@ function turnData(st) {
   const myBet = betOf(st, h, me);
   if (!myBet || myBet === 'pass') items.splice(1, 0, { k:'b', t: myBet === 'pass' ? 'You passed' : 'No bet', a:0, none:true });
   const total = r2(items.reduce((t, i) => t + i.a, 0));
-  return { h, items, total, val: r.val[me], up: r2(r.val[me] - 20), prevVal: prevR ? prevR.val[me] : 20 };
+  const o = opp(h, me), net = r.per[h].net;
+  return { h, items, total, val: r.val[me], up: r2(r.val[me] - 20), o, mine: net(me), theirs: net(o), gm: st.sc[me], go: st.sc[o], strokes: [H[h].st[me], H[h].st[o]] };
 }
 const shortItem = (i) => i.k === 'b' ? (i.back ? 'bet back' : `bet ${amtTxt(i)}`) : i.k === 'd' ? `${i.t.replace(' doubted you', '')} doubted ${amtTxt(i)}` : `${i.t} ${amtTxt(i)}`;
 const amtTxt = (i) => i.back ? 'back' : i.none ? '–' : fs(i.a);
@@ -615,21 +623,22 @@ function turnCard(st) {
 }
 function detailsSheet(st) {
   const t = st.turnD;
-  return `<div class="ov"><div class="scrim" data-a="close"></div><div class="sheet"><div class="grab"></div><div class="sh-head"><h2>Hole ${t.h} paid</h2><button class="done" data-a="close">Done</button></div>
+  return `<div class="ov" data-k="details"><div class="scrim" data-a="close"></div><div class="sheet"><div class="grab"></div><div class="sh-head"><h2>Hole ${t.h} paid</h2><button class="done" data-a="close">Done</button></div>
     <div class="lst">${t.items.map(i => `<div class="r"><span class="t">${esc(i.t)}</span><span class="a${i.back || i.none ? ' mu' : ''}">${amtTxt(i)}</span></div>`).join('')}<div class="r tot"><span class="t">You're at ${fv(t.val)}<small>${t.up >= 0 ? 'Up' : 'Down'} ${fm(t.up)} on the day</small></span><span class="a">${fs(t.total)}</span></div></div></div></div>`;
 }
 function fullTurn(st) {
   const t = st.turnD, n = st.h, me = st.me, page = st.fullPage || 0;
   const o = opp(n, me), L = H[n].L[me];
-  const p1 = `<span class="lab k">Hole ${t.h} · paid</span><h1>${t.items[0].a > 0 ? `You beat ${N[opp(t.h, me)]}.` : t.items[0].a < 0 ? `${N[opp(t.h, me)]} beat you.` : `You tied ${N[opp(t.h, me)]}.`}</h1>
+  const p1 = `<span class="lab k">Hole ${t.h} · what it paid</span><h1>${t.items[0].a > 0 ? `You beat ${N[opp(t.h, me)]}.` : t.items[0].a < 0 ? `${N[opp(t.h, me)]} beat you.` : `You tied ${N[opp(t.h, me)]}.`}</h1>
+    <p>${t.gm === t.mine && t.go === t.theirs ? `Your <b>${t.mine}</b> to ${N[t.o]}’s <b>${t.theirs}</b>.` : `Your <b>${t.mine}</b> to ${N[t.o]}’s <b>${t.theirs}</b>, net. ${t.strokes[1] > t.strokes[0] ? `${N[t.o]} shot ${t.go} with ${t.strokes[1] - t.strokes[0] === 1 ? 'a stroke' : (t.strokes[1] - t.strokes[0]) + ' strokes'}.` : `You shot ${t.gm} with ${t.strokes[0] - t.strokes[1] === 1 ? 'a stroke' : (t.strokes[0] - t.strokes[1]) + ' strokes'}.`}`}</p>
     <div class="xl">${fs(t.total)}</div><div class="lst">${t.items.map(i => `<div class="r"><span class="t">${esc(i.t)}</span><span class="a${i.back || i.none ? ' mu' : ''}">${amtTxt(i)}</span></div>`).join('')}</div>
     <p style="margin-top:14px">You're at <b>${fv(t.val)}</b> · ${t.up >= 0 ? 'up' : 'down'} ${fm(t.up)}</p>`;
   const mb = betOf(st, n, me);
   const p2 = `<span class="lab k">Hole ${n} · up next</span><h1>You play ${N[o]}.</h1><div class="xl you">${fl(L)}</div>
     <p><b>${risk(L)}</b></p>${st.hidden ? `<p>Bets stay hidden until hole ${n} is scored.</p>` : `<p>${backers(st, n, me).replace(/<\/?span>/g, '')}. ${backers(st, n, o).replace(/<\/?span>/g, '').replace('him', N[o])}.</p>`}
     <p>${mb && mb !== 'pass' ? `Your ${fm(mb[1])} is on <b>${N[mb[0]]}</b>.` : 'No bet from you this hole.'}</p>`;
-  return `<div class="full"><div class="prog"><i class="${page ? 'dn' : 'run'}" style="--d:3200ms"><b></b></i><i class="${page ? 'run' : ''}" style="--d:3800ms"><b></b></i></div>
-    <div class="reveal" style="display:flex;flex-direction:column;flex:1" data-a="fullnext">${page ? p2 : p1}</div><button class="btn" data-a="fullclose">Play hole ${n}</button></div>`;
+  return `<div class="full" data-k="full"><div class="prog"><i class="${page ? 'dn' : 'run'}" style="--d:3200ms"><b></b></i><i class="${page ? 'run' : ''}" style="--d:3800ms"><b></b></i></div>
+    <div class="reveal" style="display:flex;flex-direction:column;flex:1" data-a="fullnext" data-k="fullp${page}">${page ? p2 : p1}</div><button class="btn" data-a="fullclose">Play hole ${n}</button></div>`;
 }
 
 /* ───────── frame states + behaviour for the playable Enter loop ───────── */
@@ -687,7 +696,7 @@ function loopAct(st, f, a, el) {
     if (left(st)) return;
     if (st.h >= 5) { st.end = true; }
     else if (st.phase === 'last' || (st.phase === 'open' && !st.bets[st.h + 1])) { st.sheet = 'bet'; if (st.phase === 'open') checkClose(st, f); }
-    else return playTurn(st, f, f.turn || TURN);
+    else return playTurn(st, f, '3');
   }
   else if (a === 'restart') { clearInterval(st.timer); Object.assign(st, newLoop(st.opt, st.me), { end:false }); }
   else if (a === 'sim') { ALL.forEach(p => { if (st.sc[p] == null) st.sc[p] = H[st.h].sc[p]; }); checkClose(st, f); }
@@ -695,11 +704,11 @@ function loopAct(st, f, a, el) {
 function loopRender(st) {
   let o = enterScreen(st);
   if (st.toast) { const t = st.turnD; o += `<button class="toast big${st.toast === 'go' ? ' go' : ''}" data-a="details"><span class="tx"><b>Hole ${t.h} · <span class="mono">${fs(t.total)}</span></b><span>You're at ${fv(t.val)} · ${t.up >= 0 ? 'up' : 'down'} ${fm(t.up)}</span></span><span class="lk">Details</span></button>`; }
-  if (st.toastMsg) o += `<div class="toast">${I.ck}<span>${esc(st.toastMsg)}</span></div>`;
+  if (st.toastMsg) o += `<div class="toast" data-k="tmsg">${I.ck}<span>${esc(st.toastMsg)}</span></div>`;
   if (st.sheet === 'bet') o += betSheet(st);
   if (st.sheet === 'details') o += detailsSheet(st);
   if (st.full) o += fullTurn(st);
-  if (st.end) o += `<div class="endcard"><div><b style="font-size:17px">End of the loop</b><p>Holes 2 to 4 played. Everything past here is in the other frames.</p><button class="btn" data-a="restart">Start again on hole 2</button></div></div>`;
+  if (st.end) o += `<div class="endcard" data-k="end"><div><b style="font-size:17px">End of the loop</b><p>Holes 2 to 4 played. Everything past here is in the other frames.</p><button class="btn" data-a="restart">Start again on hole 2</button></div></div>`;
   return o;
 }
 
@@ -740,7 +749,7 @@ function boardRows(R, me, opts = {}) {
   return order.map((p, i) => {
     const inn = R.inn ? R.inn[p] : 20, up = r2(R.val[p] - inn), w = Math.abs(up) / max * 50;
     const house = r2(up - R.golf[p] - R.bt[p]);
-    const sub = opts.final ? `${fv(R.val[p])} back on ${fm(inn)} in` : `Golf <b>${fs(R.golf[p])}</b> · Bets <b>${fs(R.bt[p])}</b> · House <b>${fs(house)}</b>`;
+    const sub = opts.final ? `${fv(R.val[p])} back on ${fm(inn)} in` : `Golf <b>${fs(R.golf[p])}</b> · Bets <b>${fs(R.bt[p])}</b>`;
     return `<button class="brow${p === me ? ' me' : ''}" data-a="player" data-p="${p}"><span class="pos">${i + 1}</span><span class="nm">${p === me ? 'You' : N[p]}</span><span class="val">${opts.final ? fs(up) : fv(R.val[p])}<small class="${up > 0 ? 'up' : ''}">${opts.final ? '' : fs(up)}</small></span><span class="bar"><i style="${up >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`}"></i></span><span class="split2">${sub}</span></button>`;
   }).join('');
 }
@@ -749,7 +758,7 @@ function boardScreen(st) {
   return `<div class="scr scroll">${topbar()}<span class="lab kick">Board · thru 3 · 15 to play</span>
     <div class="hero"><h1>You're 2nd</h1><small>up ${fm(r2(R.val.A - 20))} · ${fm(r2(R.val.M - R.val.A))} behind Mike</small></div>
     <div class="sec">${boardRows(R, 'A')}</div>
-    <div class="sec"><span class="lab">The house</span><div class="house"><b>Down ${fm(R.houseDown)}</b><span>Bettors are ahead of the house, so every stack is worth ${(R.houseDown / R.tot * 100).toFixed(1)}% less. That's the House line above.</span></div></div>
+    <div class="sec"><span class="lab">The house</span><div class="house"><b>Down ${fm(R.houseDown)}</b><span>Winning bets have paid out ${fm(R.houseDown)} more than losing bets brought in. The pot is only the buy-ins, so that comes out of everyone a little (${(R.houseDown / R.tot * 100).toFixed(1)}% each).</span></div></div>
     <div style="height:110px;flex:none"></div></div>${tabbar(2)}${st.toast ? `<div class="toast">${I.arr}<span>Opens ${esc(st.toast)}'s round card (the one the app has)</span></div>` : ''}`;
 }
 const FIN = { val:{ A:32.40, S:22.81, M:18.88, C:9.91 }, inn:{ A:20, S:20, M:20, C:24 }, golf:{}, bt:{} };
@@ -827,8 +836,8 @@ function slidesScreen(st) {
     <div class="tg-scene" data-a="adv">${scene(i)}</div><div class="reveal" key="${i}"><h1>${s.h}</h1><p>${s.p}</p></div><button class="btn" data-a="noop">Let's play</button></div>`;
 }
 function rebuyScreen(st) {
-  const base = enterScreen({ opt:'A', me:'C', h:9, sc:{}, bets:{}, phase:'open', t:30, broke:true });
-  return base.replace('Hole 9', 'Hole 9') + (st.done ? `<div class="toast">${I.ck}<span>You're back in · $20 on your tab</span></div>` : `<div class="ov"><div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="sh-head"><h2>You're out of money</h2></div>
+  const base = enterScreen({ opt:'B', me:'C', h:9, sc:{}, bets:{}, phase:'open', t:30, broke:true });
+  return base.replace('Hole 9', 'Hole 9') + (st.done ? `<div class="toast">${I.ck}<span>You're back in · $20 on your tab</span></div>` : `<div class="ov" data-k="rebuy"><div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="sh-head"><h2>You're out of money</h2></div>
     <p class="sh-p">Hole 8 took your last $2.40. Buy back in for <b style="color:var(--text)">$20</b> and keep playing. You can do this once.</p>
     <button class="btn" data-a="rebuy">Buy back in · $20</button><button class="btn s" data-a="sitout">Not now</button>
     <p class="sh-p" style="margin:12px 0 0;font-size:13px;line-height:18px">Not now: your scores still count, your matchups don't, and you can't bet. Your one rebuy stays until the round ends.</p></div></div>`);
@@ -849,29 +858,27 @@ const F = [
   { id:'slides', name:'2 · Today’s game', tags:['★'], note:'032’s player, six slides. Tap the scene to skip ahead.', init:(f) => ({ i:0 }), render:slidesScreen, start:(st, f) => slideTimer(st, f),
     act:(st, a, el, f) => { if (a === 'adv') { st.i = (st.i + 1) % SLIDES.length; slideTimer(st, f); } if (a === 'replay') { st.i = 0; slideTimer(st, f); } } },
 
-  { g:'Enter: where the bet lives', gp:'Hole 2 from the mock: you’re +220 against Sean, and the bet for hole 3 (Sean v Chuck) is open. Tap your scores and Sean’s, bet, then Next hole: the turn plays (pick its style at the top), and the loop runs to hole 4. "Last score from another phone" shows the last call.' },
-  { id:'warmup', name:'3 · Warm-up hole', note:'Nothing counts. Your first matchup is named; the first bet (hole 2: Mike v Chuck) is open. Option A shown.', init:() => ({ opt:'A', me:'A', h:1, sc:{ M:5, C:6 }, bets:{}, phase:'open', t:30, amt:1 }), render:loopRender, act:(st, a, el, f) => { if (a === 'next') return; loopAct(st, f, a, el); } },
-  { id:'enterA', name:'4A · Bet beside Next hole', tags:['★', 'my pick'], note:'A button shares the foot with Next hole; it opens the bet sheet (two taps). Last call lights it. Costs no height: Enter stays exactly 034.', init:() => newLoop('A'), render:loopRender, act:(st, a, el, f) => loopAct(st, f, a, el), fx:[['sim', 'Last score from another phone'], ['restart', 'Reset']] },
-  { id:'enterB', name:'4B · Bet in Next hole’s spot', tags:['★'], note:'Until you bet or pass, the foot is the two sides: one tap. Then Next hole comes back with your bet above it. Needs the compact yardage card.', init:() => newLoop('B'), render:loopRender, act:(st, a, el, f) => loopAct(st, f, a, el), fx:[['sim', 'Last score from another phone'], ['restart', 'Reset']] },
-  { id:'enterC', name:'4C · Bet at the turn', tags:['★'], note:'The bet sheet opens on its own after each turn, when the next lines open. On Enter it’s one line above Next hole.', init:() => newLoop('C'), render:loopRender, act:(st, a, el, f) => loopAct(st, f, a, el), fx:[['sim', 'Last score from another phone'], ['restart', 'Reset']] },
-  { id:'sheetA', name:'4 · The bet sheet, picking', note:'Both sides, the line, what $1 wins. 50c and 25c for the careful. Pass is a choice too. A line that moved shows "was" (here hole 5: Mike v Chuck again).', init:() => { const s = newLoop('A'); enterHole(s, 4); s.sheet = 'bet'; return s; }, render:loopRender, act:(st, a, el, f) => loopAct(st, f, a, el) },
-  { id:'lastA', name:'4 · Last call', note:'The last score just landed on Sean’s phone. You haven’t bet: 30 seconds, or until everyone has bet or passed. Next hole on your phone opens the sheet first.', init:(f) => { const s = newLoop('A'); s.sc = { A:3, S:5, M:5, C:7 }; s.phase = 'open'; return s; }, start:(st, f) => { checkClose(st, f); draw(f); }, render:loopRender, act:(st, a, el, f) => loopAct(st, f, a, el), fx:[['restart', 'Reset']] },
+  { g:'Enter: the bet takes Next hole’s spot', gp:'Hole 2 from the mock: you’re +220 against Sean, and the bet for hole 3 (Sean v Chuck) is open. Until you bet or pass, the two sides sit where Next hole goes. Tap your score and Sean’s, a side, then Next hole: the full-screen turn plays and the loop runs to hole 4.' },
+  { id:'warmup', name:'3 · Warm-up hole', note:'Nothing counts. Your first matchup is named; the first bet (hole 2: Mike v Chuck) is already open.', init:() => ({ opt:'B', me:'A', h:1, sc:{ M:5, C:6 }, bets:{}, phase:'open', t:30, amt:1 }), render:loopRender, act:(st, a, el, f) => { if (a === 'next') return; loopAct(st, f, a, el); } },
+  { id:'enterB', name:'4 · A front-nine hole', tags:['★'], note:'The two sides are lit green: yours, live, the one thing to tap. One tap bets $1; Pass is small on the right. Then Next hole comes back with your bet above it.', init:() => newLoop('B'), render:loopRender, act:(st, a, el, f) => loopAct(st, f, a, el), fx:[['sim', 'Last score from another phone'], ['restart', 'Reset']] },
+  { id:'moved', name:'4b · A line that moved', note:'Hole 4. Mike v Chuck again on hole 5: last time Mike was +187, now he’s the favorite. "was" says so, never why.', init:() => { const s = newLoop('B'); enterHole(s, 4); return s; }, render:loopRender, act:(st, a, el, f) => loopAct(st, f, a, el), fx:[['restart', 'Reset']] },
+  { id:'placed', name:'4c · Bet placed', note:'Next hole is back. The bet sits above it until the lines close, with Change.', init:() => { const s = newLoop('B'); s.bets[3] = ['S', 1]; return s; }, render:loopRender, act:(st, a, el, f) => loopAct(st, f, a, el), fx:[['restart', 'Reset']] },
+  { id:'lastB', name:'4d · Last call', tags:['★'], note:'The last score just landed from Sean’s phone and you haven’t bet: 30 seconds, or less if everyone else is in. After that it’s no bet and Next hole comes back.', init:() => { const s = newLoop('B'); s.sc = { A:3, S:5, M:5, C:7 }; return s; }, start:(st, f) => { checkClose(st, f); draw(f); }, render:loopRender, act:(st, a, el, f) => loopAct(st, f, a, el), fx:[['restart', 'Reset']] },
 
-  { g:'The turn: result, then the reveal', gp:'The last score is in. Each frame plays its turn style when you tap Next hole: what hole 2 paid, then hole 3’s matchup and who bet on whom. The pads for hole 3 are live the whole time. Switch whose phone it is below each frame.' },
-  ...['1', '2', '3'].map(t => ({ id:'turn' + t, turn:t, name: t === '1' ? '5.1 · A toast' : t === '2' ? '5.2 · In the yardage card’s place' : '5.3 · Full screen', tags: t === '2' ? ['★', 'my pick'] : ['★'],
-    note: t === '1' ? 'The cards slide to hole 3 at once; the result rises as a toast for 5 seconds (tap for the details). The reveal lands on the labels.' : t === '2' ? 'The result sits where the yardage card goes for 3.6 seconds, then the yardage card is back and the new line and bets blur in. Tap it for the details.' : 'Two pages, like Switch it up: what it paid, then who you play. Goes on its own after 7 seconds, or Play hole 3.',
-    init:() => turnInit('andrew'), render:loopRender, act:(st, a, el, f) => { if (a === 'restart') { Object.assign(st, turnInit(st.v)); return; } loopAct(st, f, a, el); },
-    fx:[['v:andrew', 'You: won as underdog'], ['v:sean', 'Sean: lost as favorite'], ['v:chuck', 'Chuck: a tie'], ['v:hidden', 'Bets hidden'], ['restart', 'Again']] })),
+  { g:'The turn: full screen', gp:'Tap Next hole. Page 1 is how the hole paid, page 2 is who you play next and who bet on whom. Tap to skip ahead; Play hole 3 closes it. Switch whose phone it is under the frame.' },
+  { id:'turn', name:'5 · The turn', tags:['★'], note:'Starts with the last score in and your bet placed.', init:() => turnInit('andrew'), render:loopRender, act:(st, a, el, f) => loopAct(st, f, a, el),
+    fx:[['v:andrew', 'You: won as underdog'], ['v:sean', 'Sean: lost as favorite'], ['v:chuck', 'Chuck: a tie'], ['v:hidden', 'Bets hidden'], ['restart', 'Again']] },
+  { id:'turnP2', name:'5b · The turn, page 2', note:'Who you play next, the money on it, and who bet on whom.', init:() => { const s = turnInit('andrew'); s.turnD = turnData(s); enterHole(s, 3); s.full = true; s.fullPage = 1; s.still = true; return s; }, render:loopRender },
 
   { g:'Back nine: the call-out', gp:'Hole 12 from the mock: Chuck is alone in last, $17.50 behind Andrew. Lines for 12 open during hole 11.' },
-  { id:'co-chuck', name:'6 · Chuck can call out the leader', tags:['★'], note:'Chuck’s phone, hole 11. The bet button carries a dot; the sheet puts the call-out first. Tap Call out Andrew.', init:() => { const s = newLoop('A', 'C'); enterHole(s, 11); s.sc = { A:5, S:6 }; s.callout = 'open'; s.sheet = 'bet'; return s; }, render:loopRender,
-    act:(st, a, el, f) => { if (a === 'call') { st.callout = 'made'; return; } if (a === 'uncall') { st.callout = 'open'; return; } if (a === 'next') return; loopAct(st, f, a, el); }, fx:[['restart', 'Reset']] },
-  { id:'co-andrew', name:'6b · Andrew has been called out', note:'Andrew’s phone, hole 12. One amber line: what’s at stake, before he tees off. The yardage card goes compact to make room.', init:() => { const s = newLoop('A'); enterHole(s, 12); s.calledOut = true; s.bets[13] = ['S', 1]; return s; }, render:loopRender, act:(st, a, el, f) => { if (a === 'next') return; loopAct(st, f, a, el); } },
+  { id:'co-chuck', name:'6 · Chuck can call out the leader', tags:['★'], note:'Chuck’s phone, hole 11. The call-out comes first, in the same spot, then his bet. One extra tap, only on holes he’s eligible.', init:() => { const s = newLoop('B', 'C'); enterHole(s, 11); s.sc = { A:5, S:6 }; s.callout = 'open'; return s; }, render:loopRender,
+    act:(st, a, el, f) => { if (a === 'call') { st.callout = 'made'; return; } if (a === 'nocall') { st.callout = 'no'; return; } if (a === 'next') return; loopAct(st, f, a, el); }, fx:[['restart', 'Reset']] },
+  { id:'co-andrew', name:'6b · Andrew has been called out', note:'Andrew’s phone, hole 12. The warning sits on his own card, in amber: what’s at stake, before he tees off.', init:() => { const s = newLoop('B'); enterHole(s, 12); s.calledOut = true; s.bets[13] = ['S', 1]; return s; }, render:loopRender, act:(st, a, el, f) => { if (a === 'next') return; loopAct(st, f, a, el); } },
 
   { g:'Broke', gp:'About 1 player-round in 100 goes broke.' },
   { id:'rebuy', name:'7 · Out of money: the rebuy', tags:['★'], note:'Chuck, after hole 8. One sheet, two choices.', init:() => ({}), render:rebuyScreen, act:(st, a) => { if (a === 'rebuy' || a === 'sitout') st.done = a; } },
   { id:'broke', name:'7b · Broke, no rebuy left (proposal)', note:'He keeps posting scores. His matchups don’t count (his opponent gets his money back) and he can’t bet. BRIEF §6.2: your call.', init:() => ({}), render:() => {
-      const st = { opt:'A', me:'C', h:9, sc:{}, bets:{}, phase:'open', t:30, broke:true };
+      const st = { opt:'B', me:'C', h:9, sc:{}, bets:{}, phase:'open', t:30, broke:true };
       return enterScreen(st).replace(/<div class="ce-sub[^]*?<\/div>/, `<div class="ce-sub"><span class="lab">Out of money</span><span>Hole 9 doesn’t count for you.</span></div>`).replace(/<span class="bk">[^]*?<\/span><\/span>/g, '<span class="bk"></span>'); } },
 
   { g:'Matches and the Board', gp:'After hole 3 (the mock, to the cent). You’re on hole 4.' },
@@ -884,7 +891,7 @@ const F = [
   { id:'card', name:'10b · Scorecard card + recap', note:'What 035’s card and the recap say for this game.', init:() => ({}), render:cardScreen },
 ];
 function turnInit(v) {
-  const s = newLoop('A', v === 'sean' ? 'S' : v === 'chuck' ? 'C' : 'A');
+  const s = newLoop('B', v === 'sean' ? 'S' : v === 'chuck' ? 'C' : 'A');
   s.v = v; s.hidden = v === 'hidden';
   if (v === 'chuck') { s.bets = { 3:['M', 1], 4:['M', 1] }; enterHole(s, 3); s.sc = { ...H[3].sc }; }
   else { s.sc = { ...H[2].sc }; s.bets = v === 'sean' ? { 2:['C', 1], 3:['A', 1] } : { 2:['C', 1], 3:['S', 1] }; }
@@ -902,7 +909,13 @@ stage.innerHTML = F.map(f => f.g ? `<div class="grp" id="g-${f.g.replace(/\W+/g,
    <div class="box"><div class="scaler"><div class="ph"></div></div></div></section>`).join('');
 document.getElementById('jump').innerHTML = F.filter(f => f.g).map(f => `<a href="#g-${f.g.replace(/\W+/g, '-').toLowerCase()}">${esc(f.g.split(':')[0])}</a>`).join('');
 const els = (f) => { const fr = document.getElementById('f-' + f.id); return { fr, ph: fr.querySelector('.ph') }; };
-function draw(f) { const { ph } = els(f); ph.innerHTML = f.render(f.st); }
+function draw(f) {
+  const { ph } = els(f);
+  const had = new Set([...ph.querySelectorAll('[data-k]')].map(e => e.dataset.k));
+  ph.innerHTML = f.render(f.st);
+  ph.querySelectorAll('[data-k]').forEach(e => { if (had.has(e.dataset.k) || (f.st && f.st.still)) e.classList.add('still'); });
+  if (f.st) f.st.popped = null;
+}
 FR.forEach(f => { f.st = f.init(f); draw(f); if (f.start) f.start(f.st, f); });
 stage.addEventListener('click', (e) => {
   const fr = e.target.closest('.fr'); if (!fr) return;
@@ -918,7 +931,7 @@ stage.addEventListener('click', (e) => {
   const r = f.act(f.st, t.dataset.a, t, f); if (r !== false) draw(f);
 });
 function clearAll(st) { clearInterval(st.timer); clearTimeout(st.fullT1); clearTimeout(st.fullT2); clearTimeout(st.tm); }
-document.getElementById('turnSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; TURN = b.dataset.t; document.querySelectorAll('#turnSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+
 /* fit a 393px phone into a narrower screen */
 function fit() { const w = Math.min(393, document.documentElement.clientWidth); const k = w / 393; document.querySelectorAll('.box').forEach(b => { const sc = b.querySelector('.scaler'); sc.style.transform = k < 1 ? `scale(${k})` : ''; b.style.width = k < 1 ? w + 'px' : ''; b.style.height = k < 1 ? 659 * k + 'px' : ''; }); }
 fit(); new ResizeObserver(fit).observe(document.documentElement);
