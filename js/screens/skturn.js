@@ -144,7 +144,7 @@ function page(app, R, p) {
   // coins
   const coins = [];
   let title, sub = '', kicker, extra = '';
-  const nextP = R.pos[p.k + 1] || null;
+  const nextP = R.pos.slice(p.k + 1).find((x) => x && !x.off) || null; // skip holes that don't count
   if (P.winner) {
     kicker = `Hole ${P.hole} · skin${P.worth > 1 ? ` · ${P.worth} holes` : ''}`;
     title = P.winner === me ? 'You won the skin.' : `${nm(app, P.winner)} won the skin.`;

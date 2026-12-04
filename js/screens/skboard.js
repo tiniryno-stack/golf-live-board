@@ -32,12 +32,12 @@ export function skRows(app, R) {
   return `<div class="bb-hbs"><div class="bb-axis"><span>Even</span></div>${body}</div>`;
 }
 
-const over = (app, R) => R.thru >= HOLES || app.isFinal();
+const over = (app, R) => R.done || app.isFinal();
 
 /** What is riding on the next hole: "Hole 6 · ●● · $8" (nothing when it isn't known yet). */
 function riding(app, R) {
-  const P = R.pos[R.thru + 1];
-  if (!P || P.worth == null) return '';
+  const P = R.pos[R.next];
+  if (!P || P.off || P.settled || P.worth == null) return '';
   return `<div class="sk-ride"><p class="bb-kicker">Hole ${P.hole}</p>${potStack(P.worth)}<b class="mono">$${P.pot}</b></div>`;
 }
 
@@ -87,10 +87,11 @@ export function skMatches(app) {
   const R = app.sk();
   if (!R) return null;
   const me = app.me && R.ids.includes(app.me) ? app.me : null;
-  const live = Math.min(HOLES, R.thru + 1);
+  const live = R.next;
   const cell = (k) => {
     const P = R.pos[k];
     let cls = '', t = '';
+    if (P.off) return '<span class="bb-scc mu">–</span>'; // a hole that doesn't count (warm-up)
     if (P.settled) {
       if (P.winner) { cls = P.winner === me ? 'w' : 'l'; t = ini(app, P.winner); }
       else if (P.split) { cls = P.split.length < R.n ? (P.split.includes(me) ? 'w' : 't') : 'mu'; t = P.split.length < R.n ? '½' : '–'; }
@@ -111,6 +112,7 @@ export function skMatches(app) {
   const rows = [];
   for (let k = live; k >= 1; k--) {
     const P = R.pos[k];
+    if (P.off) continue; // holes that don't count have no row
     const isLive = k === live && !P.settled;
     if (!P.settled && !isLive) continue;
     if (isLive && over(app, R)) continue;

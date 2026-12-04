@@ -17,7 +17,9 @@ export const MIN = 2, MAX = 8;
 /** The game's settings with defaults (absent on every other round). */
 export function skSettings(settings) {
   const s = settings?.skins || {};
-  return { stake: STAKES.includes(Number(s.stake)) ? Number(s.stake) : DEFAULT.stake, net: s.net !== false };
+  // off = real hole numbers that don't count (a warm-up), set by the organizer any time; the round recounts
+  const off = Array.isArray(s.off) ? [...new Set(s.off.map(Number).filter((h) => h >= 1 && h <= 18))].sort((a, b) => a - b) : [];
+  return { stake: STAKES.includes(Number(s.stake)) ? Number(s.stake) : DEFAULT.stake, net: s.net !== false, off };
 }
 export const isSkins = (snap) => {
   const n = (snap?.players || []).length;
@@ -36,22 +38,32 @@ export const isSkins = (snap) => {
  *         so far), worth, pot, each, tied, winner, carried, split, last, items: { id: [{ kind, other, amount }] },
  *         delta: { id }, resultAfter: { id } }
  */
-export function run({ ids, holes, order, score, stake = 1 }) {
+export function run({ ids, holes, order, score, stake = 1, off = [] }) {
   const n = ids.length, L = order.length;
+  const offSet = new Set((off || []).map(Number));
   const result = Object.fromEntries(ids.map((id) => [id, 0]));
   const skins = Object.fromEntries(ids.map((id) => [id, 0]));
   const pos = [null];
-  let thru = 0, prev = null, run0 = 0; // run0 = consecutive complete ties just before (for "$4+")
+  let lastCounted = 0;
+  for (let k = 1; k <= L; k++) if (!offSet.has(order[k - 1])) lastCounted = k;
+  // chainOk = every earlier counted hole has settled; carry = skins riding into the next counted hole;
+  // run0 = consecutive complete ties just before (for "$4+")
+  let thru = 0, chainOk = true, carry = 0, run0 = 0;
   for (let k = 1; k <= L; k++) {
     const hole = order[k - 1], par = holes[hole - 1]?.par ?? null;
     const sc = ids.map((id) => score[id]?.[hole - 1] ?? null);
     const complete = sc.every((v) => v != null);
-    const settledPrev = k === 1 || prev.settled;
-    const carryIn = k === 1 ? 0 : prev.settled ? (prev.carried ? prev.worth : 0) : null;
-    const worth = carryIn == null ? null : carryIn + 1;
-    const settled = complete && settledPrev;
     const items = Object.fromEntries(ids.map((id) => [id, []]));
     const delta = Object.fromEntries(ids.map((id) => [id, 0]));
+    const carryIn = chainOk ? carry : null;
+    if (offSet.has(hole)) {
+      // 042 (Dec 4): a hole that doesn't count (a warm-up): no skin, no carry; the carry passes through it.
+      pos.push({ pos: k, hole, par, off: true, complete, settled: false, carryIn, atLeast: carryIn ?? run0, worth: null, pot: null, each: null,
+        tied: [], winner: null, carried: false, split: null, last: false, items, delta, resultAfter: { ...result } });
+      continue;
+    }
+    const worth = carryIn == null ? null : carryIn + 1;
+    const settled = complete && chainOk;
     let tied = [], winner = null, carried = false, split = null;
     if (complete) {
       const low = Math.min(...sc);
@@ -67,7 +79,7 @@ export function run({ ids, holes, order, score, stake = 1 }) {
           items[id].push({ kind: 'skin', other: winner, amount: -each });
         }
         skins[winner] += worth;
-      } else if (k === L) {
+      } else if (k === lastCounted) {
         split = tied;
         if (tied.length < n) {
           const share = r2(each / tied.length);
@@ -86,19 +98,22 @@ export function run({ ids, holes, order, score, stake = 1 }) {
         result[id] = r2(result[id] + delta[id]);
       }
       thru = k;
-    }
+      carry = carried ? worth : 0;
+    } else chainOk = false;
     const atLeast = carryIn != null ? carryIn : run0;
-    const P = {
+    pos.push({
       pos: k, hole, par, complete, settled, carryIn, atLeast, worth,
       pot: worth == null ? null : n * stake * worth, each: worth == null ? null : stake * worth,
-      tied, winner, carried, split, last: k === L, items, delta, resultAfter: { ...result },
-    };
-    pos.push(P);
-    run0 = complete && tied.length > 1 ? (settledPrev && carryIn != null ? carryIn + 1 : run0 + 1) : 0;
-    prev = P;
+      tied, winner, carried, split, last: k === lastCounted, items, delta, resultAfter: { ...result },
+    });
+    run0 = complete && tied.length > 1 ? (settled ? worth : run0 + 1) : 0;
   }
-  const next = Math.min(L, thru + 1);
-  return { ids, n, stake, pos, result, skins, thru, next, carry: thru < L ? pos[thru + 1].carryIn : 0 };
+  // done = every counted hole has settled (the last one may be followed by holes that don't count)
+  const done = lastCounted > 0 && chainOk && thru === lastCounted;
+  let next = thru + 1;
+  while (next <= L && pos[next].off) next++;
+  next = Math.min(L, next);
+  return { ids, n, stake, pos, result, skins, thru, next, done, off: [...offSet], carry: thru >= lastCounted ? 0 : pos[next].carryIn };
 }
 
 /** run() fed from a scoring.compute() snapshot. */
@@ -107,7 +122,7 @@ export function fromSnap(snap) {
   const ids = snap.players.map((p) => p.id);
   const score = Object.fromEntries(snap.players.map((p) => [p.id, sk.net ? p.net : p.gross]));
   const order = snap.order || Array.from({ length: 18 }, (_, i) => i + 1);
-  return { ...run({ ids, holes: snap.holes, order, score, stake: sk.stake }), sk, order };
+  return { ...run({ ids, holes: snap.holes, order, score, stake: sk.stake, off: sk.off }), sk, order };
 }
 
 /** Rankings by money, best first: [{ id, result, skins, rank }]. */
