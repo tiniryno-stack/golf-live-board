@@ -14,13 +14,13 @@ const sole = (v, f) => { const x = f(...v); return v.filter((y) => y === x).leng
 const q = (v, p) => v[Math.floor(p * v.length)];
 
 function sim(c) {
-  c = { buyIn: 20, unit: 2, bet: 1, doubt: 0.5, net: true, catchUp: true, gap: 5, boost: 2, herd: false, from: 9, callCap: 5, cap: Infinity, layCap: Infinity, ...c };
+  c = { buyIn: 20, unit: 2, bet: 1, doubt: 0.5, net: true, catchUp: true, gap: 5, boost: 2, herd: false, from: 9, callCap: 5, money: 'chips', cap: Infinity, layCap: Infinity, ...c };
   R = rng(33);
-  const o = { fin: [], chipVal: [], gv: 0, tv: 0, golfWins: 0, late: 0, last2: 0, lead: 0, bust: 0, doubt$: 0, mean: [0, 0, 0, 0], favLay: [], calls: 0, paidOut: 0, pot: 0, othersMove: [], hit: [], tax: 0, big: 0, callWin: 0, leadHolds: 0, leadN: 0 };
+  const o = { fin: [], chipVal: [], gv: 0, tv: 0, golfWins: 0, late: 0, last2: 0, lead: 0, bust: 0, doubt$: 0, mean: [0, 0, 0, 0], favLay: [], calls: 0, paidOut: 0, pot: 0, othersMove: [], holeLoss: [], houseEnd: [], hit: [], tax: 0, big: 0, callWin: 0, leadHolds: 0, leadN: 0 };
   for (let r = 0; r < N; r++) {
     const si = shuffle([...Array(18)].map((_, i) => i + 1)), rot0 = Math.floor(R() * 3);
     const chips = [0, 0, 0, 0].map(() => c.buyIn), inFor = [...chips], golf = [0, 0, 0, 0], betPnl = [0, 0, 0, 0];
-    let leader = null, lead15 = null, last9 = null;
+    let leader = null, lead15 = null, last9 = null, house = 0;
     const worth = () => chips.map((x, i) => x - inFor[i]);
     for (let h = 1; h < 18; h++) {
       const so = st.map((s) => (c.net ? soh(s, si[h]) : 0));
@@ -34,8 +34,12 @@ function sim(c) {
           if (chips[i] < c.bet) continue;
           const side = c.herd ? fav : R() < 0.5 ? a : b, ps = side === a ? p : 1 - p;
           if (win < 0) continue;
-          if (win === side) { const pay = c.bet * (1 - ps) / ps; chips[i] += pay; betPnl[i] += pay; }
-          else { chips[i] -= c.bet; betPnl[i] -= c.bet; chips[win] += c.doubt * c.bet; o.doubt$ += c.doubt * c.bet; }
+          const opp = side === a ? b : a;
+          if (c.money === 'bookie') {           // no house: the player you bet against covers your bet
+            if (win === side) { const pay = Math.min(c.bet * (1 - ps) / ps, Math.max(0, chips[opp])); chips[i] += pay; chips[opp] -= pay; betPnl[i] += pay; golf[opp] -= pay; }
+            else { chips[i] -= c.bet; chips[win] += c.bet; betPnl[i] -= c.bet; golf[win] += c.bet; }
+          } else if (win === side) { const pay = c.bet * (1 - ps) / ps; chips[i] += pay; betPnl[i] += pay; house -= pay; }
+          else { chips[i] -= c.bet; betPnl[i] -= c.bet; chips[win] += c.doubt * c.bet; o.doubt$ += c.doubt * c.bet; house += (1 - c.doubt) * c.bet; }
         }
         if (win < 0) continue;
         // the underdog risks the unit; the favorite lays the price (capped by layCap)
@@ -48,20 +52,21 @@ function sim(c) {
         if (net[last] < net[lead]) { const pay = Math.min(toWin, Math.max(0, chips[lead])); chips[last] += pay; chips[lead] -= pay; golf[last] += pay; golf[lead] -= pay; o.hit.push(pay); o.tax += pay; o.callWin++; if (pay > 5) o.big++; }
         else if (net[last] > net[lead]) { chips[last] -= risk; chips[lead] += risk; golf[last] -= risk; golf[lead] += risk; o.tax -= risk; }
       }
+      { const w1 = worth(); for (let i = 0; i < 4; i++) o.holeLoss.push(w0[i] - w1[i]); }
       for (let i = 0; i < 4; i++) if (chips[i] < 1 && h < 17) { o.bust++; if (inFor[i] < 2 * c.buyIn) { chips[i] += c.buyIn; inFor[i] += c.buyIn; } }
       const t = worth(), ld = sole(t, Math.max);
       if (ld >= 0 && leader != null && ld !== leader) o.lead++;
       if (ld >= 0) leader = ld; if (h === 14) lead15 = leader; if (h === 8) { last9 = t.indexOf(Math.min(...t)); var lead9 = sole(t, Math.max); }
     }
     const tot = chips.reduce((a, b) => a + b, 0), pot = inFor.reduce((a, b) => a + b, 0), val = pot / tot;
-    const net$ = chips.map((x, i) => x * val - inFor[i]), order = [0, 1, 2, 3].sort((x, y) => net$[y] - net$[x]);
-    o.chipVal.push(val); o.paidOut += chips.reduce((s, x) => s + x * val, 0); o.pot += pot;
+    const net$ = c.money === 'chips' ? chips.map((x, i) => x * val - inFor[i]) : chips.map((x, i) => x - inFor[i] + (c.money === 'tab' ? house / 4 : 0)), order = [0, 1, 2, 3].sort((x, y) => net$[y] - net$[x]);
+    o.chipVal.push(val); o.houseEnd.push(house); o.paidOut += chips.reduce((s, x) => s + x * val, 0); o.pot += pot;
     if (lead9 >= 0) { o.leadN++; if (order[0] === lead9) o.leadHolds++; }
     if (order[0] !== lead15) o.late++; if (order[0] === last9 || order[1] === last9) o.last2++;
     if (golf.indexOf(Math.max(...golf)) === order[0]) o.golfWins++;
     for (let i = 0; i < 4; i++) { o.fin.push(net$[i]); o.gv += golf[i] ** 2; o.tv += net$[i] ** 2; o.mean[i] += net$[i] / N; o.othersMove.push(net$[i] - (chips[i] - inFor[i])); }
   }
-  for (const k of ['fin', 'chipVal', 'favLay', 'othersMove']) o[k].sort((a, b) => a - b);
+  for (const k of ['fin', 'chipVal', 'favLay', 'othersMove', 'holeLoss', 'houseEnd']) o[k].sort((a, b) => a - b);
   return o;
 }
 const $ = (x) => (x < 0 ? '-$' : '+$') + Math.abs(x).toFixed(0);
@@ -89,3 +94,23 @@ show3('flat: always $1 to win $2', { callCap: 2 });
 console.log('\n=== THE AGREED RULES ===');
 show('$20 buy-in, $2 matchup, $1 bets, doubters pay half, catch-up on the back nine ($5+ behind, win pays double, cap $5)', {});
 show('same, bets random but nobody uses the catch-up', { catchUp: false });
+
+console.log('\n=== THREE WAYS TO RUN THE MONEY (same rules otherwise) ===');
+function showM(label, c) {
+  const o = sim(c);
+  console.log(`\n${label}`);
+  console.log(`   usual night ${$(q(o.fin, 0.05))} to ${$(q(o.fin, 0.95))} · goes broke ${(100 * o.bust / N / 4).toFixed(1)}% · fair by golfer [${o.mean.map((x) => (x >= 0 ? '+' : '') + x.toFixed(2)).join(' ')}]`);
+  console.log(`   golf is ${(100 * Math.min(1, o.gv / o.tv)).toFixed(0)}% of the result · best golfer of the day wins the money ${(100 * o.golfWins / N).toFixed(0)}% · last at the turn → top two ${(100 * o.last2 / N).toFixed(0)}% · winner changes after 15: ${(100 * o.late / N).toFixed(0)}%`);
+  console.log(`   a player's worst holes: 1 hole in 20 costs $${q(o.holeLoss, 0.95).toFixed(2)}+, 1 in 100 costs $${q(o.holeLoss, 0.99).toFixed(2)}+, most ever $${o.holeLoss[o.holeLoss.length - 1].toFixed(2)}`);
+  if (c.money !== 'bookie') console.log(`   the house ends the round at $${q(o.houseEnd, 0.5).toFixed(2)} typically ($${q(o.houseEnd, 0.05).toFixed(2)} to $${q(o.houseEnd, 0.95).toFixed(2)}), so each player's share is $${(q(o.houseEnd, 0.5) / 4).toFixed(2)} ($${(q(o.houseEnd, 0.05) / 4).toFixed(2)} to $${(q(o.houseEnd, 0.95) / 4).toFixed(2)})`);
+}
+showM('A. chips: the pot is split by chip count (the brief)', { money: 'chips' });
+showM('B. the tab: plain dollars, the house result is split four ways at the end', { money: 'tab' });
+showM('B2. the tab, doubters pay nothing (a losing bet goes to the house whole)', { money: 'tab', doubt: 0 });
+showM('C. no house: the player you bet against covers your bet, and keeps it if you lose', { money: 'bookie' });
+
+console.log('\n=== NO HOUSE, sized down ===');
+showM('C. no house, $2 matchup, $1 bets', { money: 'bookie' });
+showM('C1. no house, $1.50 matchup, $1 bets', { money: 'bookie', unit: 1.5 });
+showM('C2. no house, $1 matchup, $1 bets', { money: 'bookie', unit: 1 });
+showM('C3. no house, $1 matchup, $1 bets, $30 buy-in', { money: 'bookie', unit: 1, buyIn: 30 });
