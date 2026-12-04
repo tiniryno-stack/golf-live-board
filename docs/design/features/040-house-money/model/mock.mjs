@@ -39,8 +39,9 @@ console.log('\n=== LATER: HOLE 12 (par 4, handicap hole 16), a catch-up call-out
   console.log(`line: Chuck ${am(p)} v Andrew ${am(1 - p)}. Chuck puts up ${$(risk)} of new money. A normal win would pay ${$(dog ? (1 - p) / p : 1)}; the catch-up doubles it to ${$(win)} (cap $5).`);
   console.log(`  Chuck wins the hole → Andrew pays him ${$(win)} · Andrew wins → he keeps Chuck's ${$(risk)} · tie → back`); }
 // the end
-console.log('\n=== THE END: turning chips into money ===');
-{ const c = [31.4, 22.1, 18.3, 9.6], inFor = [20, 20, 20, 24], pot = inFor.reduce((a, b) => a + b, 0), tot = c.reduce((a, b) => a + b, 0);
-  console.log(`say the chips end: ${names.map((x, i) => `${x} ${c[i].toFixed(2)}`).join(' · ')} = ${tot.toFixed(2)} chips`);
-  console.log(`money in the pot: 4 × $20 + Chuck's $4 of catch-up money = ${$(pot)}. Each chip is worth ${$(pot / tot)}.`);
-  console.log(names.map((x, i) => `${x}: ${$(c[i] * pot / tot)} back on ${$(inFor[i])} in = ${(c[i] * pot / tot - inFor[i] >= 0 ? '+' : '') + (c[i] * pot / tot - inFor[i]).toFixed(2)}`).join('\n')); }
+console.log('\n=== THE END: the house is the four of you, split evenly ===');
+{ const c = [35.2, 25.6, 22.4, 12.8], inFor = [20, 20, 20, 24], pot = inFor.reduce((a, b) => a + b, 0), tot = c.reduce((a, b) => a + b, 0), hs = pot - tot, fin = c.map((x, i) => x - inFor[i] + hs / 4);
+  console.log(`say the stacks end: ${names.map((x, i) => `${x} ${$(c[i])}`).join(' · ')} = ${$(tot)}`);
+  console.log(`money put in: 4 × $20 + Chuck's $4 of catch-up money = ${$(pot)}. The stacks hold ${$(tot)}, so the house is ${$(hs)}: ${$(hs / 4)} each. (A typical round: the house $12 down.)`);
+  console.log(names.map((x, i) => `${x}: ${$(c[i])} stack − ${$(inFor[i])} in ${hs < 0 ? '−' : '+'} ${$(Math.abs(hs / 4))} for the house = ${(fin[i] >= 0 ? '+' : '') + fin[i].toFixed(2)}`).join('\n'));
+  console.log('who pays whom: Chuck → Andrew $12.20 · Chuck → Sean $2.00 · Mike → Sean $0.60'); }

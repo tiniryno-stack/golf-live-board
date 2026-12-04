@@ -30,7 +30,7 @@ plus normal luck, rounded.
 | Matchup $2, bets capped at $1 | Golf is 89% of the result; the best golfer of the day wins the money 81%. At $1 / $2 the luckiest bettor wins it 67%. |
 | Lines close before the hole | A bettor who waits for tee shots took +$18 a round from the group. Closed first: zero. |
 | The line learns from real rounds | A golfer 3 strokes better than his typed handicap made +$4 a round; watching only the round in progress barely helped. |
-| The group is the house, pot split by chips | Paid out always equals paid in. A chip ends worth $0.79 to $0.98 (lowest seen $0.64). |
+| The group is the house, its result split evenly | Andrew's pick (Dec 4) over the first brief's pot split by chip count, which made a stack dollar worth about 87c at the end. Same game on every number; the house ends about $12 down, $3 each. See the money table below. |
 | Doubters pay half | Neutral: about $3 a round to each player, no exploit, same fairness and drama. Kept for the feeling. |
 | Catch-up: back nine, alone in last, $5+ behind, $1 of new money, a win pays double, cap $5 | Last at the turn → top two: 18% to 26%. Winner changes after 15: 24% to 33%. Best golfer still wins 77%. New money alone, without the better payout, did nothing (21%). Back nine only gives the same lift as every hole with 9 call-outs instead of 15. The $5 cap changes nothing measurable. |
 | Throwing to reach last doesn't pay | Honest: even money, wins the day 24%. Slipping into last: −$2.43, 19%. Diving early: −$6.77, 11%. True even with a triple payout. |
@@ -62,11 +62,11 @@ but keeps only half of each losing dollar, so it ends about $12 down every round
 
 | | Usual night | Broke | Best golfer wins | What players see at the end |
 |---|---|---|---|---|
-| Chips, pot split by chip count (the brief) | −$17 to +$16 | 1.2% | 77% | a chip worth about 87c |
-| The tab: dollars, the house's result split four ways | −$18 to +$18 | 1.2% | 77% | "the house is down $12: $3 each", every round |
-| The tab, doubters pay nothing | −$17 to +$16 | 1.5% | 78% | the house about even (each ±$3) |
+| Chips, pot split by chip count (the first brief) | −$17 to +$16 | 1.2% | 77% | a chip worth about 87c |
+| **The house split evenly: dollars, a quarter of its result each (Andrew's pick, the rule now)** | −$18 to +$18 | 1.2% | 77% | "the house is down $12: $3 each" (usual range $2 to $24 down) |
+| Split evenly, doubters pay nothing | −$17 to +$16 | 1.5% | 78% | the house about even (each ±$3) |
 | No house, $2 matchup, $1 bets | −$23 to +$22 | 8.4% | 84% | nothing |
-| **No house, $1 matchup, $1 bets** | −$16 to +$16 | 1.4% | 77% | nothing |
+| No house, $1 matchup, $1 bets (proposed) | −$16 to +$16 | 1.4% | 77% | nothing |
 
 No house = the player you bet against covers your bet and keeps your dollar if you lose. With the matchup at $1 it
 matches the house game on every number and needs no chips, pot split or end-of-round adjustment. Proposed to Andrew.
