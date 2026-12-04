@@ -413,7 +413,7 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
   <h1>House Money, on the phone</h1>
   <div class="intro">
     <div>
-      <p>Every hole: your matchup plays at a line, and you bet up to $1 on the other one. These are true-size iPhone 16 frames (393 × 659) in the app's dark theme. <b>Frames marked ★ are tappable</b>: tap scores, a green side, Next hole. All money is settled by the brief's rules from <b>model/mock.mjs</b>'s two holes, so every screen adds up.</p>
+      <p>Every hole: your matchup plays at a line, and you bet $1 on the other one. These are true-size iPhone 16 frames (393 × 659) in the app's dark theme. <b>Frames marked ★ are tappable</b>: tap scores, a green side, Next hole. Holes 2 and 3 use <b>model/mock.mjs</b>'s scores, lines and bets, settled by the no-house rules, so every screen adds up.</p>
       <p>Players: <b>Andrew</b> (this phone, green), Sean, Mike, Chuck. $20 buy-in. Numbers past hole 4 are examples.</p>
     </div>
     <div>
@@ -423,7 +423,7 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
         <li><b>The turn: full screen.</b> Page 1 is how the hole paid (with the scores), page 2 is who you play next.</li>
         <li><b>The call-out</b> now uses the same green spot, one step before the bet.</li>
         <li><b>Bets are a flat $1</b> (Andrew, Dec 4).</li>
-        <li><b>New: how the money moves</b>, just below. Step through hole 2, every dollar.</li>
+        <li><b>No house</b> (Dec 4): $1 matchups, your $1 bet is against a player. See how the money moves, just below.</li>
       </ol>
     </div>
   </div>
@@ -433,23 +433,21 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 </div></nav>
 <section class="money" id="money">
   <h2>How the money moves</h2>
-  <p>Every number in the app is a real dollar. You start at $20. <b>The house is the four of you</b>: it pays winning bets and collects losing ones, and whatever it ends up winning or losing is split four ways at the end, one line on the final screen. Step through a hole, every dollar.</p>
+  <p>No house. You start with $20, and every dollar that moves goes from one player to another, at the line. Nothing is adjusted at the end. Step through hole 2, every dollar.</p>
   <div class="rules3">
-    <div><b>1 · Matchups: player to player</b><span>The loser's stack pays the winner's stack, at the line. Nothing else moves.</span></div>
-    <div><b>2 · Bets: against the house</b><span>The house is the four of you together. A winning bet is paid by the house; a losing dollar goes half to the player you bet against, half to the house.</span></div>
-    <div><b>3 · The end: split the house four ways</b><span>The house almost always ends down, about $12 a round (usually $2 to $24), so each of you pays a quarter: about $3. That's the only adjustment, once, at the end. It can leave a player a few dollars past what he put in.</span></div>
+    <div><b>1 · Your matchup: $1 at the line</b><span>Underdog at +220: risk $1 to win $2.20. Favorite at −220: risk $2.20 to win $1. The loser pays the winner.</span></div>
+    <div><b>2 · Your bet: $1 against a player</b><span>Your $1 on Andrew is a bet against Sean. If Andrew wins, Sean pays you at the line. If Sean wins, he keeps your dollar.</span></div>
+    <div><b>3 · The end: who pays whom</b><span>Everyone's up or down by exactly what moved. The app lists who pays whom. That's it.</span></div>
   </div>
-  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:16px"><div class="seg" id="mSet"><button data-s="h2" aria-pressed="true">A normal hole (hole 2)</button><button data-s="bad">A bad hole for the house</button></div><span id="mNote" style="color:var(--pg-muted);font-size:14px"></span></div>
-  <p style="color:var(--pg-muted);margin:12px 0 0;max-width:80ch;font-size:14px">Nothing is ever watered down: a $1 bet is $1, a $4.40 win is $4.40. But the house usually ends a round about $12 down (a losing bet only gives it half a dollar; a winning one costs it the full line), so expect about $3 each at the end.</p>
   <div class="mgrid" style="margin-top:14px">
     <div class="stacks">
-      <div class="cols" id="mCols"></div>
-      <div class="names"><span>Andrew</span><span>Sean</span><span>Mike</span><span>Chuck</span><span>House</span></div>
+      <div class="cols" id="mCols" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
+      <div class="names" style="grid-template-columns:repeat(4,minmax(0,1fr))"><span>Andrew</span><span>Sean</span><span>Mike</span><span style="color:inherit">Chuck</span></div>
       <div class="what" id="mWhat"></div>
       <div class="potrow" id="mPot"></div>
       <div class="stepbar"><button id="mPrev">Back</button><button id="mNext" class="p">Next</button><span class="n" id="mN"></span></div>
     </div>
-    <div class="ledger"><table><thead><tr><th>What happened</th><th>Andrew</th><th>Sean</th><th>Mike</th><th>Chuck</th><th>House</th></tr></thead><tbody id="mRows"></tbody></table></div>
+    <div class="ledger"><table><thead><tr><th>What happened</th><th>Andrew</th><th>Sean</th><th>Mike</th><th>Chuck</th></tr></thead><tbody id="mRows"></tbody></table></div>
   </div>
 </section>
 <main class="stage" id="stage"></main>
@@ -458,7 +456,7 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
   <ul>
     <li><b>The bet ticket</b> takes Next hole's spot (two 60px buttons) until you bet or pass, with a status line above it. It's lit like your live tile (tint-you, a cart-you outline, glow-you): the screen's one lit thing. Next hole comes back once you've bet, passed, or the lines closed.</li>
     <li><b>Money has no color.</b> Red is double bogey and amber is a warning, so a loss can't be either. A figure's sign (+ / −) says which way it went; on the Board a bar grows left or right from the middle. Your own numbers are green because they're yours.</li>
-    <li><b>The line</b> is mono, signed, exact (+220), always with the money beside it: "$2 to win $4.40". A line that moved since that pairing last played says "was +187". Never why.</li>
+    <li><b>The line</b> is mono, signed, exact (+220), always with the money beside it: "$1 to win $2.20". A line that moved since that pairing last played says "was +187". Never why.</li>
     <li><b>Amber for "called out"</b> on the leader's own card label: a what's-at-stake warning. Never for money lost.</li>
     <li><b>Compact yardage card</b> (68px, already in the app) on every House Money hole, to make room for the ticket.</li>
     <li><b>Your matchup is your card group</b>: your card and your opponent's; the other matchup is the quiet row.</li>
@@ -471,7 +469,7 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
     <li><b>Short stacks:</b> not drawn yet; see the chat.</li>
     <li><b>Call-out: a choice each hole</b> (drawn), one tap in the bet sheet. Automatic would drop that tap.</li>
     <li>Season standings, points instead of dollars, starting on 10: none of these change a screen here.</li>
-    <li><b>The house is the four of you, split evenly</b> (Andrew, Dec 4; replaces BRIEF §1.5's split by chip count). Every number is a real dollar all round; the house's result is one line at the end, a quarter each (typically about $3 each, since the house runs about $12 down a round). The model session's BRIEF §1.8 (no house at all) is the other way to get there.</li>
+    <li><b>No house</b> (Andrew, Dec 4; BRIEF §1.8). Matchups are $1 at the line; your $1 bet is against the player in that matchup: he pays you at the line, or keeps your dollar. Every dollar on screen came from a named player, and nothing is adjusted at the end.</li>
   </ul>
 </section>
 
@@ -502,7 +500,7 @@ function settle(h, sc, bets) {
   for (const [a, b] of pairs(h)) {
     const na = net(a), nb = net(b), win = na < nb ? a : nb < na ? b : null;
     if (win) {
-      const lose = win === a ? b : a, L = hh.L[win], amt = L > 0 ? r2(2 * L / 100) : 2;
+      const lose = win === a ? b : a, L = hh.L[win], amt = L > 0 ? r2(L / 100) : 1;
       d[win].g += amt; d[lose].g -= amt;
       items[win].push({ k:'m', t:`Beat ${N[lose]} at ${fl(L)}`, a:amt });
       items[lose].push({ k:'m', t:`Lost to ${N[win]} at ${fl(hh.L[lose])}`, a:-amt });
@@ -512,8 +510,8 @@ function settle(h, sc, bets) {
       const [p, amt] = bt; if (p !== a && p !== b) continue;
       const q = p === a ? b : a;
       if (!win) { items[x].push({ k:'b', t:`Your ${fm(amt)} on ${N[p]}`, a:0, back:true }); continue; }
-      if (win === p) { const w = lineWin(hh.L[p], amt); d[x].b += w; house -= w; items[x].push({ k:'b', t:`Your ${fm(amt)} on ${N[p]}`, a:w }); }
-      else { d[x].b -= amt; d[q].b += amt / 2; house += amt / 2; items[x].push({ k:'b', t:`Your ${fm(amt)} on ${N[p]}`, a:-amt }); items[q].push({ k:'d', t:`${N[x]} doubted you`, a:amt / 2 }); }
+      if (win === p) { const w = lineWin(hh.L[p], amt); d[x].b += w; d[q].b -= w; items[x].push({ k:'b', t:`Your ${fm(amt)} on ${N[p]}`, a:w }); items[q].push({ k:'d', t:`${N[x]} bet against you`, a:-w }); }
+      else { d[x].b -= amt; d[q].b += amt; items[x].push({ k:'b', t:`Your ${fm(amt)} on ${N[p]}`, a:-amt }); items[q].push({ k:'d', t:`${N[x]} bet against you`, a:amt }); }
     }
   }
   return { d, items, house, net };
@@ -536,7 +534,7 @@ const fl = (L) => (L > 0 ? '+' : M) + Math.abs(L);
 function fm(x) { const a = Math.abs(x); if (a > 0 && a < 1) return Math.round(a * 100) + 'c'; return '$' + (Math.abs(a - Math.round(a)) < 1e-9 ? String(Math.round(a)) : a.toFixed(2)); }
 const fs = (x) => (x > 0 ? '+' : x < 0 ? M : '') + fm(x);
 const fv = (x) => '$' + x.toFixed(2);
-const risk = (L) => L > 0 ? `${fm(2)} to win ${fm(2 * L / 100)}` : `${fm(2 * -L / 100)} to win ${fm(2)}`;
+const risk = (L) => L > 0 ? `${fm(1)} to win ${fm(L / 100)}` : `${fm(-L / 100)} to win ${fm(1)}`;
 const opp = (h, p) => { for (const [a, b] of pairs(h)) { if (a === p) return b; if (b === p) return a; } };
 const other = (h, p) => pairs(h).find(m => !m.includes(p));
 const pron = (p, me) => p === me ? 'you' : 'him';
@@ -620,7 +618,7 @@ function footB(st) {
   if (s === 'open' || s === 'last') {
     const co = st.callout === 'made' ? `<span class="nw"><b>Andrew’s called out</b> · hole ${n} bet</span>` : '';
     const head = s === 'last' ? `<span class="you nw" style="font-weight:600">Last call ${cd(st)}</span><span>· hole ${n} bet</span>` : co || `<span class="nw">Hole ${n} bet · <b>${N[x]}</b> v <b>${N[y]}</b></span>`;
-    return `<div class="foot"><div class="status">${head}<button class="lk" data-a="pass">Pass</button></div><div class="ticket">${[x, y].map(p => `<button class="side lit" data-a="bet" data-p="${p}"><span class="t">${N[p]} <span class="mono">${fl(L[p])}</span></span><span class="w">$1 wins ${fm(lineWin(L[p], 1))}${prev(p)}</span></button>`).join('')}</div></div>`;
+    return `<div class="foot"><div class="status">${head}<button class="lk" data-a="pass">Pass</button></div><div class="ticket">${[x, y].map(p => `<button class="side lit" data-a="bet" data-p="${p}"><span class="t">${N[p]} <span class="mono">${fl(L[p])}</span></span><span class="w">$1 wins ${fm(lineWin(L[p], 1))}${prev(p) || ` from ${N[p === x ? y : x]}`}</span></button>`).join('')}</div></div>`;
   }
   const txt = s === 'placed' ? `<span>Hole ${n} bet: <b>${fm(b[1])} on ${N[b[0]]}</b> to win ${fm(lineWin(L[b[0]], b[1]))}</span>` : s === 'passed' ? `<span>Hole ${n}: <b>you passed</b></span>` : `<span>Hole ${n}: <b>no bet</b></span>`;
   return `<div class="foot"><div class="status">${st.phase === 'closed' ? I.lock.replace('class="i"', 'class="i" style="width:16px;height:16px"') : ''}${txt}${st.phase === 'closed' ? '' : '<button class="lk" data-a="unbet">Change</button>'}</div>${nextBtn(st)}</div>`;
@@ -659,7 +657,7 @@ function betSheet(st) {
     <div class="sides2">${tile(x)}${tile(y)}</div>
     <div style="margin-top:10px" class="segc">${[1, 0.5, 0.25].map(a => `<button class="${a === amt ? 'on' : ''}" data-a="amt" data-v="${a}">${fm(a)}</button>`).join('')}</div>
     <button class="ghost" data-a="pass">${b === 'pass' ? 'Passed' : 'Pass this hole'}</button></div>
-    <p class="sh-p" style="margin:4px 0 0;font-size:13px;line-height:18px">Win and the house pays you at the line. Lose and half goes to the player you bet against.</p>
+    <p class="sh-p" style="margin:4px 0 0;font-size:13px;line-height:18px">Win and the player you bet against pays you at the line. Lose and he keeps your dollar.</p>
   </div></div>`;
 }
 
@@ -676,7 +674,7 @@ function turnData(st) {
   const o = opp(h, me), net = r.per[h].net;
   return { h, items, total, val: r.val[me], up: r2(r.val[me] - 20), o, mine: net(me), theirs: net(o), gm: st.sc[me], go: st.sc[o], strokes: [H[h].st[me], H[h].st[o]] };
 }
-const shortItem = (i) => i.k === 'b' ? (i.back ? 'bet back' : `bet ${amtTxt(i)}`) : i.k === 'd' ? `${i.t.replace(' doubted you', '')} doubted ${amtTxt(i)}` : `${i.t} ${amtTxt(i)}`;
+const shortItem = (i) => i.k === 'b' ? (i.back ? 'bet back' : `bet ${amtTxt(i)}`) : i.k === 'd' ? `${i.t.replace(' bet against you', '')}\u2019s bet ${amtTxt(i)}` : `${i.t} ${amtTxt(i)}`;
 const amtTxt = (i) => i.back ? 'back' : i.none ? '–' : fs(i.a);
 function turnCard(st) {
   const t = st.turnD; if (!t) return '';
@@ -821,25 +819,25 @@ function boardScreen(st) {
   return `<div class="scr scroll">${topbar()}<span class="lab kick">Board · thru 3 · 15 to play</span>
     <div class="hero"><h1>You're 2nd</h1><small>up ${fm(r2(R.val.A - 20))} · ${fm(r2(R.val.M - R.val.A))} behind Mike</small></div>
     <div class="sec">${boardRows(R, 'A')}</div>
-    <div class="sec"><span class="lab">The house</span><div class="house"><b>Down ${fm(R.houseDown)} so far</b><span>The house is the four of you, and it pays for winning bets. It keeps growing through the round: most rounds it ends about $12 down, $3 each, settled once at the end.</span></div></div>
+
     <div style="height:110px;flex:none"></div></div>${tabbar(2)}${st.toast ? `<div class="toast">${I.arr}<span>Opens ${esc(st.toast)}'s round card (the one the app has)</span></div>` : ''}`;
 }
-const FIN = { val:{ A:32.20, S:22.60, M:19.40, C:9.80 }, inn:{ A:20, S:20, M:20, C:24 }, golf:{}, bt:{} };
+const FIN = { val:{ A:32.40, S:22.60, M:19.40, C:9.60 }, inn:{ A:20, S:20, M:20, C:24 }, golf:{}, bt:{} };
 function finalScreen() {
-  const pays = [['C', 'A', 12.20], ['C', 'S', 2.00], ['M', 'S', 0.60]];
+  const pays = [['C', 'A', 12.40], ['C', 'S', 2.00], ['M', 'S', 0.60]];
   return `<div class="scr scroll">${topbar(`<button class="ib">${I.share}</button>`)}<span class="lab kick">Final · House Money · Twin Creeks</span>
-    <div class="hero" style="margin-top:8px"><h1>You won the day</h1></div><div class="xl you" style="margin:8px 0 4px">+$12.20</div><span class="mu" style="font-size:15px">$32.20 back on your $20</span>
+    <div class="hero" style="margin-top:8px"><h1>You won the day</h1></div><div class="xl you" style="margin:8px 0 4px">+$12.40</div><span class="mu" style="font-size:15px">$32.40 back on your $20</span>
     <div class="sec">${boardRows(FIN, 'A', { final:true })}</div>
     <div class="sec"><span class="lab">Who pays whom</span><div>${pays.map(([a, b, m]) => `<div class="pay"><span>${N[a]}</span><span class="arr">${I.arr}</span><span>${b === 'A' ? 'You' : N[b]}</span><span class="m">${fv(m)}</span></div>`).join('')}</div>
-    <p class="mu" style="font-size:13px;line-height:18px;margin:8px 0 0">Your stack ended at $35.20. The house ended $12.00 down, so each of you pays $3.00 of it; that's already in these numbers. Chuck put in $4 of call-outs on top of his $20. The app keeps the tab; it never moves money.</p></div>
+    <p class="mu" style="font-size:13px;line-height:18px;margin:8px 0 0">Every dollar here came from another player during the round; nothing is adjusted at the end. Chuck put in $4 of call-outs on top of his $20. The app keeps the tab; it never moves money. (Example ending: the model session will regenerate it.)</p></div>
     <div class="sec"><button class="btn s">Round recap</button></div><div style="height:110px;flex:none"></div></div>${tabbar(2)}`;
 }
 function cardScreen() {
   return `<div class="scr noTab"><div class="tb"><button class="bk">${I.l}Rounds</button></div><span class="lab kick">Your card · Dec 6</span><div class="hero"><h1>House Money</h1></div>
     <div class="lcard" style="margin-top:14px"><div class="top"><span class="lab" style="color:var(--text)">Twin Creeks · House Money</span><span class="lab">1st of 4</span></div>
-      <div><div class="mono big you">+$12.20</div><span class="mu" style="font-size:13px">78 · net 78 · beat Sean, Mike, Chuck</span></div>
+      <div><div class="mono big you">+$12.40</div><span class="mu" style="font-size:13px">78 · net 78 · beat Sean, Mike, Chuck</span></div>
       <div class="sc">${[4, 3, 4, 3, 5, 4, 4, 5, 3].map(s => `<span>${s}</span>`).join('')}</div></div>
-    <div class="sec"><span class="lab">The recap line</span><div class="house" style="gap:6px"><span style="font-size:15px;line-height:20px;color:var(--text)">House Money at Twin Creeks. Andrew +$12.20, Sean +$2.60, Mike ${M}60c, Chuck ${M}$14.20. Chuck called Andrew out four times and won one.</span></div></div>
+    <div class="sec"><span class="lab">The recap line</span><div class="house" style="gap:6px"><span style="font-size:15px;line-height:20px;color:var(--text)">House Money at Twin Creeks. Andrew +$12.40, Sean +$2.60, Mike ${M}60c, Chuck ${M}$14.40. Chuck called Andrew out four times and won one.</span></div></div>
     <p class="mu" style="font-size:13px;line-height:18px;margin:12px 0 0">035's card keeps its layout: the money takes the place of the match result. The recap's leaderboard image ranks by money, with the same line under it.</p></div>`;
 }
 function watchScreen() {
@@ -855,7 +853,7 @@ function setupScreen(st) {
   const g = games.map(([n, d]) => {
     const sel = n === 'House Money';
     const set = sel ? `<div class="set"><span class="lab">Buy-in</span><div class="segc">${[10, 20, 50, 100].map(v => `<button class="${v === buy ? 'on' : ''}" data-a="buy" data-v="${v}">$${v}</button>`).join('')}</div>
-      <span class="hint">${fm(buy / 10)} a matchup, bets up to ${fm(buy / 20)}, one rebuy.</span>
+      <span class="hint">${fm(buy / 20)} matchups and ${fm(buy / 20)} bets, at the line. One rebuy.</span>
       <span class="lab">Bets</span><div class="segc"><button class="${st.after ? '' : 'on'}" data-a="when" data-v="0">Shown before</button><button class="${st.after ? 'on' : ''}" data-a="when" data-v="1">After the hole</button></div>
       <span class="hint">${st.after ? 'Bets stay hidden until the hole is scored.' : 'Everyone sees who bet on whom before they tee off.'}</span>
       ${st.miss ? `<div class="warnrow"><span><b>Chuck has no handicap.</b> The lines need one.</span><button data-a="fix">Add</button></div>` : ''}</div>` : '';
@@ -868,29 +866,29 @@ function setupScreen(st) {
 /* Today's game */
 const SLIDES = [
   { h:'Everyone puts in $20.', p:'One rebuy if you run out. Hole 1 is a warm-up: nothing counts.', d:4200 },
-  { h:'Every hole, a matchup at a line.', p:'You play the other three in turn. The underdog risks $2 to win more. The favorite risks more to win $2.', d:5200 },
-  { h:'Bet $1 on the other matchup.', p:'Pick a side before the hole. Win and the house pays you at the line.', d:4400 },
-  { h:'Everyone sees the bets. Doubters pay.', p:'Bet against someone and lose: half your dollar goes to him.', d:4800 },
+  { h:'Every hole, a matchup at a line.', p:'You play the other three in turn. The underdog risks $1 to win more. The favorite risks more to win $1.', d:5200 },
+  { h:'Bet $1 on the other matchup.', p:'Pick a side before the hole. You\u2019re betting against the other player: if you\u2019re right, he pays you at the line.', d:4400 },
+  { h:'Everyone sees the bets.', p:'Bet against someone and lose: he keeps your dollar. No house. Every dollar comes from a player.', d:4800 },
   { h:'Last on the back nine? Call out the leader.', p:'Put up $1. Beat him on the hole and he pays double the line, up to $5.', d:4800 },
-  { h:'The house is the four of you.', p:'Whatever bets won or lost overall is split four ways at the end. The app keeps the tab; it never moves money.', d:4400 },
+  { h:'Who\u2019s up, who\u2019s down.', p:'Nothing to work out at the end: the app shows who pays whom. It keeps the tab; it never moves money.', d:4400 },
 ];
 function scene(i) {
   const chip = (p, x, y, extra = '', cls = '') => `<span class="chip an ${p === 'A' ? 'me' : ''} ${cls}" style="left:${x}px;top:${y}px;${extra}"><i>${N[p][0]}</i>${p === 'A' ? 'You' : N[p]}</span>`;
   if (i === 0) return ALL.map((p, k) => `<span class="chip an ${p === 'A' ? 'me' : ''}" style="left:${k % 2 ? 200 : 24}px;top:${k < 2 ? 28 : 84}px;animation:fadeUp .4s ${k * .12}s both"><i>${N[p][0]}</i>${p === 'A' ? 'You' : N[p]} <span class="mono">$20</span></span>`).join('') +
     `<div class="tile an" style="left:50%;margin-left:-80px;top:160px;width:160px;align-items:center;animation:popIn .4s 1.2s both"><span class="w">The pot</span><span class="l">$80</span><span class="w">Hole 1: warm-up</span></div>`;
-  if (i === 1) return `<div class="tile me an" style="left:20px;top:26px;width:150px;animation:fadeUp .4s both"><span class="n">You</span><span class="l you">+220</span><span class="w">$2 to win $4.40</span></div><span class="mu an" style="position:absolute;left:174px;top:58px;width:28px;text-align:center;animation:fadeIn .3s .3s both">v</span>
-    <div class="tile an" style="left:203px;top:26px;width:150px;animation:fadeUp .4s .2s both"><span class="n">Sean</span><span class="l">${M}220</span><span class="w">$4.40 to win $2</span></div>
+  if (i === 1) return `<div class="tile me an" style="left:20px;top:26px;width:150px;animation:fadeUp .4s both"><span class="n">You</span><span class="l you">+220</span><span class="w">$1 to win $2.20</span></div><span class="mu an" style="position:absolute;left:174px;top:58px;width:28px;text-align:center;animation:fadeIn .3s .3s both">v</span>
+    <div class="tile an" style="left:203px;top:26px;width:150px;animation:fadeUp .4s .2s both"><span class="n">Sean</span><span class="l">${M}220</span><span class="w">$2.20 to win $1</span></div>
     <div class="an" style="position:absolute;left:20px;right:20px;top:160px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;animation:fadeUp .4s 1.4s both">${['Sean', 'Mike', 'Chuck'].map((n, k) => `<div class="rc an" style="height:72px;animation:popIn .3s ${1.8 + k * .5}s both"><small>Hole ${k + 2}</small>vs ${n}</div>`).join('')}</div>`;
   if (i === 2) return `<div class="tile an" style="left:20px;top:40px;width:150px;animation:fadeUp .4s both"><span class="n">Mike</span><span class="l">+187</span><span class="w">$1 wins $1.87</span></div><div class="tile an" style="left:203px;top:40px;width:150px;animation:fadeUp .4s .15s both"><span class="n">Chuck</span><span class="l">${M}187</span><span class="w">$1 wins 53c</span></div>
-    <span class="coin an" style="left:174px;top:200px;animation:popIn .3s .8s both,slideTo .6s 1.4s forwards;--tx:-110px;--ty:-104px">$1</span><span class="mu an" style="position:absolute;left:0;right:0;top:220px;text-align:center;font-size:13px;animation:fadeIn .3s 2.2s both">Your $1 on Mike · he wins, you win $1.87</span>`;
+    <span class="coin an" style="left:174px;top:200px;animation:popIn .3s .8s both,slideTo .6s 1.4s forwards;--tx:-110px;--ty:-104px">$1</span><span class="mu an" style="position:absolute;left:0;right:0;top:220px;text-align:center;font-size:13px;animation:fadeIn .3s 2.2s both">Your $1 on Mike · he wins, Chuck pays you $1.87</span>`;
   if (i === 3) return `<div class="tile me an" style="left:20px;top:24px;width:150px;animation:fadeUp .4s both"><span class="n">You</span><span class="l you">+220</span><span class="w">beat Sean</span></div><div class="tile an" style="left:203px;top:24px;width:150px;animation:fadeUp .4s both;opacity:.6"><span class="n">Sean</span><span class="l">${M}220</span><span class="w">lost</span></div>
     ${chip('C', 140, 140, 'animation:fadeUp .4s .5s both')}<span class="mu an" style="position:absolute;left:0;right:0;top:186px;text-align:center;font-size:13px;animation:fadeIn .3s .7s both">Chuck had $1 on Sean</span>
-    <span class="coin an" style="left:118px;top:214px;width:40px;height:40px;animation:popIn .3s 1.6s both,slideTo .6s 2.2s forwards;--tx:-48px;--ty:-110px">50c</span><span class="coin an" style="left:214px;top:214px;width:40px;height:40px;background:var(--surface-3);color:var(--text);animation:popIn .3s 1.6s both,slideTo .6s 2.2s forwards;--tx:60px;--ty:20px">50c</span><span class="mu an" style="position:absolute;right:20px;top:258px;font-size:13px;animation:fadeIn .3s 2.6s both">the house</span>`;
+    <span class="coin an" style="left:166px;top:214px;width:44px;height:44px;animation:popIn .3s 1.6s both,slideTo .6s 2.2s forwards;--tx:-96px;--ty:-112px">$1</span><span class="mu an" style="position:absolute;left:0;right:0;top:266px;text-align:center;font-size:13px;animation:fadeIn .3s 2.6s both">Chuck doubted you: his $1 is yours</span>`;
   if (i === 4) return `<div class="tile an" style="left:20px;top:30px;width:150px;animation:fadeUp .4s both"><span class="n">Chuck · last</span><span class="l">${M}$8.10</span><span class="w">+174 v Andrew</span></div><div class="tile an" style="left:203px;top:30px;width:150px;animation:fadeUp .4s .15s both"><span class="n">Andrew · leads</span><span class="l">+$9.40</span><span class="w">${M}174</span></div>
     <div class="an" style="position:absolute;left:20px;right:20px;top:150px;border-radius:16px;background:var(--surface-2);padding:14px;animation:popIn .4s 1.2s both"><span class="lab" style="color:var(--text)">Hole 12 · call-out</span><div style="font-size:15px;margin-top:6px;color:var(--text-muted)">Chuck puts up <b style="color:var(--text)">$1</b>. Beats Andrew: Andrew pays <b style="color:var(--text)">$3.47</b>.</div></div>`;
-  const v = [['A', 32.20, 12.20], ['S', 22.60, 2.60], ['M', 19.40, -0.60], ['C', 9.80, -14.20]];
-  return `<div style="position:absolute;left:20px;right:20px;top:28px;display:flex;flex-direction:column;gap:10px">${v.map(([p, val, up], k) => `<div style="display:grid;grid-template-columns:58px 1fr 70px;align-items:center;gap:10px;font-weight:600"><span class="${p === 'A' ? 'you' : ''}">${p === 'A' ? 'You' : N[p]}</span><span style="height:22px;border-radius:6px;display:block;background:${p === 'A' ? 'var(--cart-you)' : 'var(--surface-3)'};width:${val / 32.20 * 100}%;animation:growW .9s ${k * .15}s var(--ease-grow) both"></span><span class="mono" style="text-align:right">${fs(up)}</span></div>`).join('')}</div>
-    <span class="mu an" style="position:absolute;left:0;right:0;top:220px;text-align:center;font-size:13px;animation:fadeIn .3s 1.4s both">House down $12: $3 each · Chuck pays you $12.20</span>`;
+  const v = [['A', 32.40, 12.40], ['S', 22.60, 2.60], ['M', 19.40, -0.60], ['C', 9.60, -14.40]];
+  return `<div style="position:absolute;left:20px;right:20px;top:28px;display:flex;flex-direction:column;gap:10px">${v.map(([p, val, up], k) => `<div style="display:grid;grid-template-columns:58px 1fr 70px;align-items:center;gap:10px;font-weight:600"><span class="${p === 'A' ? 'you' : ''}">${p === 'A' ? 'You' : N[p]}</span><span style="height:22px;border-radius:6px;display:block;background:${p === 'A' ? 'var(--cart-you)' : 'var(--surface-3)'};width:${val / 32.40 * 100}%;animation:growW .9s ${k * .15}s var(--ease-grow) both"></span><span class="mono" style="text-align:right">${fs(up)}</span></div>`).join('')}</div>
+    <span class="mu an" style="position:absolute;left:0;right:0;top:220px;text-align:center;font-size:13px;animation:fadeIn .3s 1.4s both">Chuck pays you $12.40 · nothing else to settle</span>`;
 }
 function slidesScreen(st) {
   const i = st.i || 0, s = SLIDES[i];
@@ -946,7 +944,7 @@ const F = [
 
   { g:'Matches and the Board', gp:'After hole 3 (the mock, to the cent). You’re on hole 4.' },
   { id:'matches', name:'8 · Matches', tags:['★'], note:'Who you play on each hole, then every hole: the line, what it paid. Tap a played hole for both matchups and every bet. Hole 5’s line is already open and moved.', init:() => ({ open:2 }), render:matchesScreen, act:(st, a, el) => { if (a === 'open') st.open = st.open === +el.dataset.h ? null : +el.dataset.h; } },
-  { id:'board', name:'9 · Board', tags:['★'], note:'Money now, up or down, and where it came from: golf, bets and the house. Tap a player for their round card.', init:() => ({}), render:boardScreen, act:(st, a, el, f) => { if (a === 'player') { st.toast = el.dataset.p === 'A' ? 'your' : N[el.dataset.p]; setTimeout(() => { st.toast = null; draw(f); }, 1800); } } },
+  { id:'board', name:'9 · Board', tags:['★'], note:'Money now, up or down, and where it came from: golf and bets. Tap a player for their round card.', init:() => ({}), render:boardScreen, act:(st, a, el, f) => { if (a === 'player') { st.toast = el.dataset.p === 'A' ? 'your' : N[el.dataset.p]; setTimeout(() => { st.toast = null; draw(f); }, 1800); } } },
   { id:'watch', name:'11 · Watching', note:'A spectator: the live hole’s two matchups, lines and bets, then the standings. No bet slip.', init:() => ({}), render:watchScreen },
 
   { g:'The end', gp:'The mock’s ending: 81.40 in stacks, $84 in the pot.' },
@@ -996,54 +994,35 @@ stage.addEventListener('click', (e) => {
 function clearAll(st) { clearInterval(st.timer); clearTimeout(st.fullT1); clearTimeout(st.fullT2); clearTimeout(st.tm); }
 
 
-/* ───────── the money sketch: hole 2 of model/mock.mjs, and a bad hole for the house ───────── */
-const MSETS = {
-  h2: { note:'Hole 2 from the model. A normal hole: the house ends 70c down.', steps:[
-    { t:'Start', s:'Everyone is in for $20.', d:[0,0,0,0,0] },
-    { t:'Andrew beats Sean at +220', s:'Matchup: Sean was the favorite, so his stack pays Andrew $4.40. Player to player.', d:[4.40,-4.40,0,0,0] },
-    { t:'Mike beats Chuck at +187', s:'Matchup: Chuck’s stack pays Mike $3.74.', d:[0,0,3.74,-3.74,0] },
-    { t:'Mike’s $1 on Andrew wins', s:'Bet won at +220: the house adds $2.20 to Mike’s stack. The house goes $2.20 down.', d:[0,0,2.20,0,-2.20] },
-    { t:'Chuck’s $1 on Sean loses', s:'Chuck doubted Andrew: 50c to Andrew, 50c to the house.', d:[0.50,0,0,-1,0.50] },
-    { t:'Andrew’s $1 on Chuck loses', s:'He doubted Mike: 50c to Mike, 50c to the house.', d:[-1,0,0.50,0,0.50] },
-    { t:'Sean’s $1 on Chuck loses', s:'Also doubted Mike: 50c to Mike, 50c to the house.', d:[0,-1,0.50,0,0.50] },
-  ]},
-  bad: { note:'Same lines, but both underdogs win and all four bets were on them. About the worst one hole can do to the house.', steps:[
-    { t:'Start', s:'Everyone is in for $20.', d:[0,0,0,0,0] },
-    { t:'Andrew beats Sean at +220', s:'Matchup: Sean’s stack pays Andrew $4.40. Player to player, as always.', d:[4.40,-4.40,0,0,0] },
-    { t:'Mike beats Chuck at +187', s:'Matchup: Chuck’s stack pays Mike $3.74.', d:[0,0,3.74,-3.74,0] },
-    { t:'Mike’s $1 on Andrew wins', s:'The house adds $2.20 to Mike’s stack.', d:[0,0,2.20,0,-2.20] },
-    { t:'Chuck’s $1 on Andrew wins', s:'The house adds $2.20 to Chuck’s stack.', d:[0,0,0,2.20,-2.20] },
-    { t:'Andrew’s $1 on Mike wins', s:'The house adds $1.87 to Andrew’s stack.', d:[1.87,0,0,0,-1.87] },
-    { t:'Sean’s $1 on Mike wins', s:'The house adds $1.87 to Sean’s stack. Nobody lost a bet, so nothing came in: the house is $8.14 down on one hole.', d:[0,1.87,0,0,-1.87] },
-  ]},
-};
-let mset = 'h2', mi = 0;
-const MSx = () => { const st = MSETS[mset].steps; return [...st, { t:'If the round ended here', end:true, d:[0,0,0,0,0] }]; };
-const mcum = (k) => { const S = MSx(), v = [20,20,20,20,0]; for (let i = 1; i <= Math.min(k, S.length - 2); i++) S[i].d.forEach((x, j) => v[j] = r2(v[j] + x)); return v; };
+/* ───────── the money sketch: hole 2, no house ───────── */
+const MS = [
+  { t:'Start', s:'Everyone is in for $20.', d:[0,0,0,0] },
+  { t:'Andrew beats Sean at +220', s:'Matchup: Andrew was the underdog, so Sean pays him $2.20.', d:[2.20,-2.20,0,0] },
+  { t:'Mike beats Chuck at +187', s:'Matchup: Chuck pays Mike $1.87.', d:[0,0,1.87,-1.87] },
+  { t:'Mike’s $1 on Andrew wins', s:'Mike bet against Sean and was right: Sean pays him at Andrew’s line, $2.20.', d:[0,-2.20,2.20,0] },
+  { t:'Chuck’s $1 on Sean loses', s:'Chuck bet against Andrew and was wrong: Andrew keeps his dollar.', d:[1,0,0,-1] },
+  { t:'Andrew’s $1 on Chuck loses', s:'Andrew bet against Mike and was wrong: Mike keeps his dollar.', d:[-1,0,1,0] },
+  { t:'Sean’s $1 on Chuck loses', s:'Sean bet against Mike too: Mike keeps that dollar as well.', d:[0,-1,1,0] },
+  { t:'After hole 2', s:'Every dollar came from another player. The four stacks still add up to $80, and they always will. Nothing is adjusted at the end.', d:[0,0,0,0], end:true },
+];
+let mi = 0;
+const mcum = (k) => { const v = [20,20,20,20]; for (let i = 1; i <= Math.min(k, MS.length - 2); i++) MS[i].d.forEach((x, j) => v[j] = r2(v[j] + x)); return v; };
 const fmo = (x) => (x > 0 ? '+' : x < 0 ? M : '') + '$' + Math.abs(x).toFixed(2);
 function drawMoney() {
-  const S = MSx(), v = mcum(mi), st = S[mi], end = st.end, fin = mcum(S.length - 2), tot = r2(fin[0] + fin[1] + fin[2] + fin[3]);
-  const hc = Math.round(fin[4] * 100), base = Math.trunc(hc / 4), rem = hc - base * 4;
-  const shares = [0, 1, 2, 3].map(j => (base + (j < Math.abs(rem) ? Math.sign(rem) : 0)) / 100);
-  const cash = fin.slice(0, 4).map((x, j) => r2(x + shares[j]));
-  const each = `${fm(Math.abs(base) / 100)}${rem ? ` or ${fm((Math.abs(base) + 1) / 100)}` : ''}`;
-  const endS = `The house is ${fm(-fin[4])} down. It's the four of you, so each of you chips in ${each}. That's the only adjustment.` + (mset === 'bad' ? ` Andrew won $6.27 on the hole and keeps all of it; he pays his quarter of the house, like everyone.` : '');
-  document.getElementById('mCols').innerHTML = v.map((x, j) => { const h = j < 4 ? (end ? cash[j] : x) : Math.abs(x); const ch = st.d[j] !== 0 || (end && j < 4);
-    return `<div class="col${j === 4 ? ' house' : ''}${ch ? ' ch' : ''}"><span class="d">${st.d[j] ? fmo(st.d[j]) : ''}</span><span class="v">${j === 4 ? (x ? fmo(x) : '$0') : '$' + (end ? cash[j] : x).toFixed(2)}</span><span class="bar" style="height:${Math.max(2, h / 28 * 120)}px"></span></div>`; }).join('');
-  document.getElementById('mWhat').innerHTML = `<b>${st.t}</b><span>${end ? endS : st.s}</span>`;
-  document.getElementById('mPot').innerHTML = end ? `<span>Settle up: Andrew $${cash[0].toFixed(2)} · Sean $${cash[1].toFixed(2)} · Mike $${cash[2].toFixed(2)} · Chuck $${cash[3].toFixed(2)}</span>` : `<span>Everyone started at <b>$20.00</b> · the house: <b>${v[4] ? fmo(v[4]) : '$0'}</b></span>`;
-  document.getElementById('mN').textContent = `${mi + 1} / ${S.length}`;
-  document.getElementById('mNote').textContent = MSETS[mset].note;
-  document.querySelectorAll('#mSet button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === mset));
-  document.getElementById('mRows').innerHTML = S.map((x, k) => x.end
-    ? `<tr class="tot" data-k="${k - 1}"><td>Stacks after the hole</td>${fin.map((y, j) => `<td>${j < 4 ? '$' + y.toFixed(2) : fmo(y)}</td>`).join('')}</tr><tr class="tot" data-k="${k}"><td>After the house is split four ways</td>${cash.map(y => `<td>$${y.toFixed(2)}</td>`).join('')}<td>–</td></tr>`
-    : `<tr data-k="${k}"><td>${x.t}</td>${x.d.map((y, j) => `<td class="${y ? 'x' : ''}">${k === 0 ? (j < 4 ? '$20' : '$0') : y ? fmo(y) : ''}</td>`).join('')}</tr>`).join('');
+  const v = mcum(mi), st = MS[mi];
+  document.getElementById('mCols').innerHTML = v.map((x, j) => `<div class="col${st.d[j] ? ' ch' : ''}"><span class="d">${st.d[j] ? fmo(st.d[j]) : ''}</span><span class="v">$${x.toFixed(2)}</span><span class="bar" style="height:${Math.max(2, x / 28 * 120)}px"></span></div>`).join('');
+  document.getElementById('mWhat').innerHTML = `<b>${st.t}</b><span>${st.s}</span>`;
+  document.getElementById('mPot').innerHTML = `<span>The four stacks add up to <b>$${r2(v[0] + v[1] + v[2] + v[3]).toFixed(2)}</b></span>`;
+  document.getElementById('mN').textContent = `${mi + 1} / ${MS.length}`;
   document.querySelectorAll('#mRows tr').forEach((r) => r.classList.toggle('on', +r.dataset.k === mi));
 }
+const fin = mcum(MS.length - 2);
+document.getElementById('mRows').innerHTML = MS.map((x, k) => x.end
+  ? `<tr class="tot" data-k="${k}"><td>After hole 2</td>${fin.map(y => `<td>$${y.toFixed(2)}</td>`).join('')}</tr>`
+  : `<tr data-k="${k}"><td>${x.t}</td>${x.d.map(y => `<td class="${y ? 'x' : ''}">${k === 0 ? '$20' : y ? fmo(y) : ''}</td>`).join('')}</tr>`).join('');
 document.getElementById('mRows').addEventListener('click', (e) => { const r = e.target.closest('tr'); if (r) { mi = +r.dataset.k; drawMoney(); } });
-document.getElementById('mPrev').onclick = () => { const n = MSx().length; mi = (mi + n - 1) % n; drawMoney(); };
-document.getElementById('mNext').onclick = () => { mi = (mi + 1) % MSx().length; drawMoney(); };
-document.getElementById('mSet').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { mset = b.dataset.s; mi = 0; drawMoney(); } });
+document.getElementById('mPrev').onclick = () => { mi = (mi + MS.length - 1) % MS.length; drawMoney(); };
+document.getElementById('mNext').onclick = () => { mi = (mi + 1) % MS.length; drawMoney(); };
 drawMoney();
 /* fit a 393px phone into a narrower screen */
 function fit() { const w = Math.min(393, document.documentElement.clientWidth); const k = w / 393; document.querySelectorAll('.box').forEach(b => { const sc = b.querySelector('.scaler'); sc.style.transform = k < 1 ? `scale(${k})` : ''; b.style.width = k < 1 ? w + 'px' : ''; b.style.height = k < 1 ? 659 * k + 'px' : ''; }); }
