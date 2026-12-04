@@ -89,6 +89,17 @@ of claiming the spot (`identity.appHandoff`, RPC `person_has_app`). Home re-sync
 at the top fixes who this phone is (`home-me`), `npm run test:smoke037` (24 checks) drives it all, and `js/whatsnew.js` holds the one-time **What's new** nudge: **add a
 `RELEASES` entry when a release is worth telling friends about** (036 + the new Home = `2026-11-26`). ARCHITECTURE.md 13a has the details.
 
+## Bet Blitz (040, Dec 5, live on `main`). Brief: `docs/design/features/040-house-money/SPEC.md` (+ BRIEF.md §1 / §7)
+
+A betting game for exactly 4 (game id `betblitz`, `settings.betblitz = { buyIn, betsShown }`, `playFor` = `'betblitz'`):
+every hole after the warm-up a matchup at a Vegas line + one flat bet on the other matchup, against the player in it.
+Pure engine `js/betblitz.js` (`run`, `fromSnap`, `settleUp`; money is derived, never stored), test
+`tests/betblitz040.test.mjs` (= `model/mock.mjs` to the cent). Data: table `bet_acts` + RPCs `bb_act` / `bb_acts_for`
+(live since Dec 4, migration `2026-12-05-bet-blitz.sql`); client sync `js/bbsync.js` (`app.bb()`, `app.bbAct`).
+Screens: `js/screens/bbenter.js` (Enter: matchup cards, match line, next-hole bet card, last call), `bbturn.js` (the
+3-page turn), `bbboard.js` (Board / Final / Matches / watching); every style in `css/betblitz.css`. Every hook in shared
+screens is behind `app.isBB()`. Smoke: `npm run test:smoke040`. ARCHITECTURE.md 13a "040" lists what's not built yet.
+
 ## What it is / where things stand
 
 - Mobile web app for Andrew's friend group: each foursome enters hole-by-hole scores on their

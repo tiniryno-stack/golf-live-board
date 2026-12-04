@@ -1247,6 +1247,35 @@ Still open: nothing blocking. Design direction (section 9) is final.
   (`homeview.sleeveCrew`, PLAN §7.4: the leader / runner-up when the headline already gives your place, else your place;
   → Crew) and **All rounds ›** (→ Rounds' list). No crew: All rounds only; no cards: no sleeve. Plates behind the front
   fade out from d = 1 to 0.7 (`poseOne`), so a card coming forward shows its real face early.
+- **040 · Bet Blitz (Dec 4–5, `docs/design/features/040-house-money/SPEC.md`).** A new game for exactly 4 (game id
+  `betblitz`, only reachable from Setup's Game step; every other game unchanged). Rounds carry
+  `settings.betblitz = { buyIn: 10|20|50|100, betsShown: 'before'|'after' }` with `game: 'none'`, `handicapMode: 'offLow'`;
+  `playFor` = `'betblitz'`. **Engine** pure `js/betblitz.js` (BRIEF §1 "no house", §7): `run()` / `fromSnap(snap, acts)`
+  derive every dollar from scores + acts: warm-up = the first hole played; rotation `ROT` (seats in roster order, every
+  hole after the warm-up, cycled); the line from rating (typed handicap ÷ 18, spread 0.75 + 0.2 m), stroke on the hole,
+  hole difficulty and today's form (t = 0.3, 2-stroke cap); exact American lines, paid from the shown line
+  (`lineWin`); matchup $1 unit, one flat bet against the player in the other matchup; short stacks capped (matchup, then
+  bets, then the call-out); one rebuy; out of money = matchups and bets void; back-nine call-out (alone last, $5+ behind
+  the leader when the lines open, double the line, cap $5); `settleUp` = fewest payments. Test
+  `tests/betblitz040.test.mjs` reproduces `model/mock.mjs` to the cent. **Data:** table `bet_acts` (one row per player,
+  hole, slot: bet/pass · callout/nocall · rebuy; no anon access) + RPCs `bb_act` (own player only, refuses a closed /
+  not-open hole, your own matchup, a second rebuy) and `bb_acts_for` (your rows, call-outs, rebuys, and the others'
+  bets once the hole's lines closed — or once it's scored with "after" — plus who has decided), helper `_bb_closed`
+  (previous hole fully scored and: 45 s after its last score, or all four decided, or the hole has a score). Migration
+  `supabase/migrations/2026-12-05-bet-blitz.sql` (**applied live Dec 4** as `bet_blitz_040`, verified with a rolled-back
+  test), mirrored in schema.sql and the mock. **Client:** `js/bbsync.js` (fetch on load / after every score / on a `bb`
+  broadcast note / every 10 s; own acts queue in `glb.bbq.CODE`, shown at once; a bet refused as closed → "no bet" toast).
+  **Screens:** Enter (`js/screens/bbenter.js`, hooks in enter.js guarded by `app.isBB()`): your card + your opponent's
+  (green rail on yours), the quiet row = the other matchup ("· your $1"), match line `+190 vs Sean · win · risk`, bettor
+  chips / the opponent's line on the labels, "called you out" in warn on the leader; the next hole's bet card takes Next
+  hole's spot (call-out first when eligible; Pass; "· was +185"); last call 30 s from the hole's last score (ends when
+  all four decided); status line + Change; out of money → Buy back in sheet (`bb-rebuy`) / "$0 Scores only from here".
+  The turn (`js/screens/bbturn.js`, own root `#bb-turn`): what it paid (coins fly, total counts up), the bets are in
+  (initials drop into tiles), what's riding (coin pills, best / worst case); hold to pause, tap skips. Board / Final /
+  Matches / Watching block in `js/screens/bbboard.js`. Today's game: six slides (`todaysgame.betBlitz`). Home's summary
+  ranks by money. Styles: `css/betblitz.css` (in index.html's CSS list). Smoke: `npm run test:smoke040` (29 checks, two
+  phones). Not built yet: the 035 card / recap money text, the short-stack note ("all he had"), season standings for
+  Bet Blitz rounds, the line learning from past rounds (the typed handicap is the rating for now).
 
 ## 13. V2 backlog (running list)
 

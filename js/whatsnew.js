@@ -4,6 +4,15 @@
 
 export const RELEASES = [
   {
+    id: '2026-12-05',
+    title: 'New game: Bet Blitz',
+    lines: [
+      'For a foursome. Every hole after the warm-up you play one of the other three at a line, like Vegas.',
+      'Bet $1 on the other matchup, against the player in it. Pick a buy-in in Setup; the app keeps the tab.',
+      'Pick it on the Game step with exactly 4 players (everyone needs a handicap).',
+    ],
+  },
+  {
     id: '2026-11-28',
     title: 'A new Home: your rounds as a wallet',
     lines: [
