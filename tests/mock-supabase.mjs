@@ -30,6 +30,7 @@ export function createBackend() {
     crewClaims: [], seasons: [], // features 006 / 008
     course_geo: [], // GPS yardages stage 3: the course-geo function route fills it (tests may push fixture rows)
     card_opens: [], // 035: { event_id, person_id, player_id, opened_at } (written by open_card only)
+    bet_acts: [], // 040: { event_id, player_id, hole, slot, kind, on_player, updated_at } (bb_act only; read via bb_acts_for)
   };
   let auditId = 1;
   // backend.clock (ms, or null = the real clock) drives every timestamp and the 025 lobby gate.
@@ -55,6 +56,22 @@ export function createBackend() {
   const lastHole = (e, pid) =>
     Math.max(0, ...t.scores.filter((s) => s.event_id === e.id && s.player_id === pid && s.strokes != null).map((s) => s.hole));
   const no = (error, extra = {}) => ({ ok: false, error, ...extra });
+  // 040 Bet Blitz helpers (mirror _play_pos / _hole_at / _bb_closed)
+  const bbStart = (e) => (Number(e.settings?.startHole) === 10 ? 10 : 1);
+  const bbPos = (e, hole) => ((hole - bbStart(e) + 18) % 18) + 1;
+  const bbHole = (e, pos) => ((bbStart(e) - 1 + pos - 1) % 18) + 1;
+  const bbScores = (e, hole) => t.scores.filter((s) => s.event_id === e.id && s.hole === hole && s.strokes != null);
+  const bbCount = (e, hole) => bbScores(e, hole).length;
+  const bbClosed = (e, hole) => {
+    const pos = bbPos(e, hole);
+    if (pos < 2) return true;
+    const prev = bbScores(e, bbHole(e, pos - 1));
+    if (prev.length < e.roster.players.length) return false;
+    if (bbCount(e, hole) > 0) return true;
+    const last = Math.max(...prev.map((s) => Date.parse(s.updated_at)));
+    if (nowMs() > last + 45000) return true;
+    return t.bet_acts.filter((a) => a.event_id === e.id && a.hole === hole && a.slot === 'bet').length >= 4;
+  };
 
   // Mirrors the events_sync_crew trigger: people / crews / crew_members follow every roster.
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -432,8 +449,59 @@ export function createBackend() {
       t.joins = t.joins.filter((x) => x.event_id !== e.id);
       t.audit = t.audit.filter((x) => x.event_id !== e.id);
       t.card_opens = t.card_opens.filter((x) => x.event_id !== e.id); // 035: on delete cascade
+      t.bet_acts = t.bet_acts.filter((x) => x.event_id !== e.id); // 040: on delete cascade
       t.secrets.delete(e.id);
       return { ok: true };
+    },
+
+    // ── 040 Bet Blitz, mirrors supabase/migrations/2026-12-05-bet-blitz.sql
+    bb_act({ p_code, p_device_id, p_player_id, p_hole, p_kind, p_on = null }) {
+      const e = ev(p_code);
+      if (!e) return no('not_found');
+      if (!e.settings?.betblitz) return no('not_betblitz');
+      const gate = lobbyGate(e);
+      if (gate) return gate;
+      if (e.finalized_at) return no('finalized');
+      const c = claimOf(e, p_device_id);
+      if (!c) return no('not_claimed');
+      if (c.player_id !== p_player_id) return no('not_you');
+      const hole = Number(p_hole);
+      if (!(hole >= 1 && hole <= 18)) return no('bad_hole');
+      const slot = { bet: 'bet', pass: 'bet', callout: 'call', nocall: 'call', rebuy: 'rebuy' }[p_kind];
+      if (!slot) return no('bad_kind');
+      const pos = bbPos(e, hole);
+      if (slot === 'rebuy') {
+        if (t.bet_acts.some((a) => a.event_id === e.id && a.player_id === p_player_id && a.slot === 'rebuy' && a.hole !== hole)) return no('used');
+      } else {
+        if (pos < 2) return no('warmup');
+        if (pos >= 3 && bbCount(e, bbHole(e, pos - 2)) < e.roster.players.length) return no('not_open');
+        if (bbClosed(e, hole)) return no('closed', { now: now() });
+      }
+      if (p_kind === 'bet') {
+        const ids = e.roster.players.map((p) => p.id), i = ids.indexOf(p_player_id), j = ids.indexOf(p_on);
+        if (i < 0 || j < 0) return no('bad_player');
+        const rot = (pos - 2) % 3, opp = rot === 0 ? i ^ 1 : rot === 1 ? i ^ 2 : 3 - i;
+        if (j === i || j === opp) return no('own_matchup');
+      }
+      const at = now();
+      const row = t.bet_acts.find((a) => a.event_id === e.id && a.player_id === p_player_id && a.hole === hole && a.slot === slot);
+      const v = { kind: p_kind, on_player: p_kind === 'bet' ? p_on : null, updated_at: at };
+      if (row) Object.assign(row, v);
+      else t.bet_acts.push({ event_id: e.id, player_id: p_player_id, hole, slot, ...v });
+      return { ok: true, now: at };
+    },
+    bb_acts_for({ p_code, p_device_id }) {
+      const e = ev(p_code);
+      if (!e) return no('not_found');
+      const me = claimOf(e, p_device_id)?.player_id || null;
+      const after = e.settings?.betblitz?.betsShown === 'after';
+      const n = e.roster.players.length;
+      const mine = t.bet_acts.filter((a) => a.event_id === e.id);
+      const acts = mine.filter((a) => a.slot !== 'bet' || a.player_id === me || (!after && bbClosed(e, a.hole)) || (after && bbCount(e, a.hole) >= n))
+        .sort((a, b) => (a.updated_at < b.updated_at ? -1 : 1))
+        .map(({ player_id, hole, kind, on_player, updated_at }) => ({ player_id, hole, kind, on_player, updated_at }));
+      const decided = mine.filter((a) => a.slot === 'bet').map(({ player_id, hole }) => ({ player_id, hole }));
+      return { ok: true, acts, decided, now: now() };
     },
 
     // ── 035 scorecard locker, mirrors supabase/migrations/2026-11-21-card-opens.sql
