@@ -1,6 +1,6 @@
 # 040 · The model behind the rules
 
-Monte Carlo runs that chose House Money's rules (Dec 4, 2026). Plain Node, no dependencies:
+Monte Carlo runs that chose the rules of Bet Blitz (working name: House Money) (Dec 4, 2026). Plain Node, no dependencies:
 `node docs/design/features/040-house-money/model/v1.mjs`. Each prints plain-English lines.
 
 **The score model.** Calibrated on the group's real rounds in the app (36 player-rounds): +1.39 a hole on average
