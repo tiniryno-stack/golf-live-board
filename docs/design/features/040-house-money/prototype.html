@@ -396,6 +396,34 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 @keyframes toPot{to{transform:translate(var(--tx),var(--ty)) scale(.5);opacity:0}}
 @keyframes slideTo{to{transform:translate(var(--tx),var(--ty))}}
 @keyframes growW{from{width:0}}
+.tt-scene{position:relative;height:172px;flex:none;margin:6px 0 4px}
+.pl{position:absolute;width:76px;margin-left:-38px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600}
+.pl i{width:44px;height:44px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-style:normal;font-size:15px}
+.pl.me i{background:var(--tint-you);box-shadow:inset 0 0 0 1.5px var(--cart-you),var(--glow-you);color:var(--cart-you-text)}
+.pl.me{color:var(--cart-you-text)}
+.fly{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 var(--font-mono);background:var(--surface-3);color:var(--text);box-shadow:var(--shadow-float);
+  animation:flyc 760ms cubic-bezier(.4,0,.2,1) calc(var(--dl) - var(--el,0ms)) both,gone 240ms linear calc(var(--dl) + 900ms - var(--el,0ms)) forwards;z-index:2}
+.fly.in{background:var(--cart-you);color:var(--bg)}
+@keyframes flyc{0%{transform:translate(0,0) scale(.4);opacity:0}18%{transform:translate(0,0) scale(1.1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:1}}
+@keyframes gone{to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.5)}}
+.late{animation:fadeUp .35s var(--ease-grow) calc(var(--dl) - var(--el,0ms)) both}
+.full .prog i.run b{animation-delay:calc(-1 * var(--el,0ms))}
+.paused *,.paused *::before{animation-play-state:paused!important}
+.hold{font:600 12px/16px var(--font-mono);letter-spacing:1px;text-transform:uppercase;color:var(--text-muted)}
+.paused .hold{color:var(--text)}
+.full .xl.bump{animation:pop .34s ease both}
+.lst .r .a.you{color:var(--cart-you-text)}
+.amt.you{color:var(--cart-you-text)}
+.pills{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.pills div{border-radius:var(--radius-lg);background:var(--surface-1);padding:10px 14px;display:flex;flex-direction:column}
+.pills div.win{background:var(--tint-you);box-shadow:inset 0 0 0 1.5px var(--cart-you)}
+.pills b{font:700 22px/28px var(--font-mono)}
+.pills div.win b{color:var(--cart-you-text)}
+.vs2{display:grid;grid-template-columns:1fr 24px 1fr;align-items:start;gap:8px}
+.vs2 .tile{position:static}
+.bk2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:32px}
+.bk2 span{height:32px;border-radius:16px;background:var(--surface-2);display:inline-flex;align-items:center;gap:6px;padding:0 10px 0 4px;font-size:13px;font-weight:600}
+.bk2 span i{width:24px;height:24px;border-radius:50%;background:var(--surface-3);display:grid;place-items:center;font-style:normal;font-size:12px}
 .endcard{position:absolute;inset:0;z-index:12;background:var(--scrim);display:grid;place-items:center;padding:24px}
 .endcard div{background:var(--surface-1);border-radius:var(--radius-2xl);padding:20px;display:flex;flex-direction:column;gap:12px;width:100%}
 .endcard p{margin:0;color:var(--text-muted)}
@@ -460,7 +488,8 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
     <li><b>Amber for "called out"</b> on the leader's own card label: a what's-at-stake warning. Never for money lost.</li>
     <li><b>Compact yardage card</b> (68px, already in the app) on every Bet Blitz hole, to make room for the ticket.</li>
     <li><b>Your matchup is your card group</b>: your card and your opponent's; the other matchup is the quiet row.</li>
-    <li><b>The turn</b> is a full-screen card in two pages, like Switch it up: it goes on its own after 7 seconds, or tap.</li>
+    <li><b>The turn</b> is a full-screen card in two pages, like Switch it up. Page 1 shows the money moving: a coin flies between the players for every dollar that moved, and your total counts up as they land. About 8 to 12 seconds a page; press and hold to pause, tap to skip ahead.</li>
+    <li><b>Money coming to you is green</b> (Andrew, Dec 4): coins landing on you, your winning amounts and your total when it's up. It's yours, so it's cart-you. Money going out stays plain text, never red.</li>
   </ul>
   <h2>Open rules (BRIEF §6), drawn as proposals</h2>
   <ul>
@@ -502,16 +531,16 @@ function settle(h, sc, bets) {
     if (win) {
       const lose = win === a ? b : a, L = hh.L[win], amt = L > 0 ? r2(L / 100) : 1;
       d[win].g += amt; d[lose].g -= amt;
-      items[win].push({ k:'m', t:`Beat ${N[lose]} at ${fl(L)}`, a:amt });
-      items[lose].push({ k:'m', t:`Lost to ${N[win]} at ${fl(hh.L[lose])}`, a:-amt });
+      items[win].push({ k:'m', t:`Beat ${N[lose]} at ${fl(L)}`, a:amt, w:lose });
+      items[lose].push({ k:'m', t:`Lost to ${N[win]} at ${fl(hh.L[lose])}`, a:-amt, w:win });
     } else { items[a].push({ k:'m', t:`Tied ${N[b]}`, a:0, back:true }); items[b].push({ k:'m', t:`Tied ${N[a]}`, a:0, back:true }); }
     for (const x of ALL) {
       const bt = bets[x]; if (!bt || bt === 'pass') continue;
       const [p, amt] = bt; if (p !== a && p !== b) continue;
       const q = p === a ? b : a;
       if (!win) { items[x].push({ k:'b', t:`Your ${fm(amt)} on ${N[p]}`, a:0, back:true }); continue; }
-      if (win === p) { const w = lineWin(hh.L[p], amt); d[x].b += w; d[q].g -= w; items[x].push({ k:'b', t:`Your ${fm(amt)} on ${N[p]}`, a:w }); items[q].push({ k:'d', t:`${N[x]} bet against you`, a:-w }); }
-      else { d[x].b -= amt; d[q].g += amt; items[x].push({ k:'b', t:`Your ${fm(amt)} on ${N[p]}`, a:-amt }); items[q].push({ k:'d', t:`${N[x]} bet against you`, a:amt }); }
+      if (win === p) { const w = lineWin(hh.L[p], amt); d[x].b += w; d[q].g -= w; items[x].push({ k:'b', t:`Your ${fm(amt)} on ${N[p]}`, a:w, w:q }); items[q].push({ k:'d', t:`${N[x]} bet against you`, a:-w, w:x }); }
+      else { d[x].b -= amt; d[q].g += amt; items[x].push({ k:'b', t:`Your ${fm(amt)} on ${N[p]}`, a:-amt, w:q }); items[q].push({ k:'d', t:`${N[x]} bet against you`, a:amt, w:x }); }
     }
   }
   return { d, items, house, net };
@@ -693,19 +722,60 @@ function detailsSheet(st) {
   return `<div class="ov" data-k="details"><div class="scrim" data-a="close"></div><div class="sheet"><div class="grab"></div><div class="sh-head"><h2>Hole ${t.h} paid</h2><button class="done" data-a="close">Done</button></div>
     <div class="lst">${t.items.map(i => `<div class="r"><span class="t">${esc(i.t)}</span><span class="a${i.back || i.none ? ' mu' : ''}">${amtTxt(i)}</span></div>`).join('')}<div class="r tot"><span class="t">You're at ${fv(t.val)}<small>${t.up >= 0 ? 'Up' : 'Down'} ${fm(t.up)} on the day</small></span><span class="a">${fs(t.total)}</span></div></div></div></div>`;
 }
+const TT_POS = (me) => { const others = ALL.filter(p => p !== me), pos = {}; others.forEach((p, k) => pos[p] = [50 + k * 126, 26]); pos[me] = [176, 120]; return pos; };
+function coinsOf(st) { const t = st.turnD, me = st.me; return t.items.filter(i => i.a && !i.back && !i.none && i.w).map(i => ({ from: i.a > 0 ? i.w : me, to: i.a > 0 ? me : i.w, a: i.a })); }
+const LAND0 = 900, LANDGAP = 1000, FLY = 760;
+function worthNums(st, h, me) {
+  const o = opp(h, me), L = H[h].L[me];
+  let win = L > 0 ? L / 100 : 1, lose = L > 0 ? 1 : -L / 100;
+  if (!st.hidden) ALL.forEach(x => { const b = betOf(st, h, x); if (b && b !== 'pass' && b[0] === o) { win += b[1]; lose += lineWin(H[h].L[o], b[1]); } });
+  return { win: r2(win), lose: r2(lose) };
+}
 function fullTurn(st) {
   const t = st.turnD, n = st.h, me = st.me, page = st.fullPage || 0;
-  const o = opp(n, me), L = H[n].L[me];
-  const p1 = `<span class="lab k">Hole ${t.h} · what it paid</span><h1>${t.items[0].a > 0 ? `You beat ${N[opp(t.h, me)]}.` : t.items[0].a < 0 ? `${N[opp(t.h, me)]} beat you.` : `You tied ${N[opp(t.h, me)]}.`}</h1>
-    <p>${t.gm === t.mine && t.go === t.theirs ? `Your <b>${t.mine}</b> to ${N[t.o]}’s <b>${t.theirs}</b>.` : `Your <b>${t.mine}</b> to ${N[t.o]}’s <b>${t.theirs}</b>, net. ${t.strokes[1] > t.strokes[0] ? `${N[t.o]} shot ${t.go} with ${t.strokes[1] - t.strokes[0] === 1 ? 'a stroke' : (t.strokes[1] - t.strokes[0]) + ' strokes'}.` : `You shot ${t.gm} with ${t.strokes[0] - t.strokes[1] === 1 ? 'a stroke' : (t.strokes[0] - t.strokes[1]) + ' strokes'}.`}`}</p>
-    <div class="xl">${fs(t.total)}</div><div class="lst">${t.items.map(i => `<div class="r"><span class="t">${esc(i.t)}</span><span class="a${i.back || i.none ? ' mu' : ''}">${amtTxt(i)}</span></div>`).join('')}</div>
-    <p style="margin-top:14px">You're at <b>${fv(t.val)}</b> · ${t.up >= 0 ? 'up' : 'down'} ${fm(t.up)}</p>`;
-  const mb = betOf(st, n, me);
-  const p2 = `<span class="lab k">Hole ${n} · up next</span><h1>You play ${N[o]}.</h1><div class="xl you">${fl(L)}</div>
-    <p>This hole: <b>${worth(st, n, me)}</b></p>${st.hidden ? `<p>Bets stay hidden until hole ${n} is scored.</p>` : `<p>${backers(st, n, me).replace(/<\/?span>/g, '')}. ${backers(st, n, o).replace(/<\/?span>/g, '').replace('him', N[o])}.</p>`}
-    <p>${mb && mb !== 'pass' ? `Your ${fm(mb[1])} is on <b>${N[mb[0]]}</b>.` : 'No bet from you this hole.'}</p>`;
-  return `<div class="full" data-k="full"><div class="prog"><i class="${page ? 'dn' : 'run'}" style="--d:3200ms"><b></b></i><i class="${page ? 'run' : ''}" style="--d:3800ms"><b></b></i></div>
+  const o = opp(n, me), L = H[n].L[me], pos = TT_POS(me), cs = coinsOf(st);
+  const chips = ALL.map(p => `<span class="pl${p === me ? ' me' : ''}" style="left:${pos[p][0]}px;top:${pos[p][1] - 22}px"><i>${N[p][0]}</i>${p === me ? 'You' : N[p]}</span>`).join('');
+  const coins = cs.map((c, k) => { const [x0, y0] = pos[c.from], [x1, y1] = pos[c.to]; return `<span class="fly${c.a > 0 ? ' in' : ''}" style="left:${x0}px;top:${y0}px;--dx:${x1 - x0}px;--dy:${y1 - y0}px;--dl:${LAND0 - FLY + k * LANDGAP}ms">${fm(c.a)}</span>`; }).join('');
+  let k = 0;
+  const rows = t.items.map(i => { const dl = i.a && !i.back && !i.none && i.w ? LAND0 + (k++) * LANDGAP : LAND0; return `<div class="r late" style="--dl:${dl}ms"><span class="t">${esc(i.t)}</span><span class="a${i.back || i.none ? ' mu' : i.a > 0 ? ' you' : ''}">${amtTxt(i)}</span></div>`; }).join('');
+  const shown = st.ftotal == null ? t.total : st.ftotal;
+  const head = (txt) => `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="lab">${txt}</span><span class="hold">${st.fpaused ? 'Paused' : 'Hold to pause'}</span></div>`;
+  const p1 = `${head(`Hole ${t.h} · what it paid`)}<h1>${t.items[0].a > 0 ? `You beat ${N[opp(t.h, me)]}.` : t.items[0].a < 0 ? `${N[opp(t.h, me)]} beat you.` : `You tied ${N[opp(t.h, me)]}.`}</h1>
+    <p>Your ${t.mine} to ${N[t.o]}’s ${t.theirs}${t.gm === t.mine && t.go === t.theirs ? '' : ', net'}.</p>
+    <div class="tt-scene">${chips}${coins}</div>
+    <div class="xl${shown > 0 ? ' you' : ''}" id="tt-total" style="margin:4px 0 10px">${fs(shown) || '$0'}</div>
+    <div class="lst">${rows}</div>
+    <p class="late" style="--dl:${LAND0 + Math.max(0, cs.length - 1) * LANDGAP + 300}ms;margin-top:12px">You're at <b>${fv(t.val)}</b> · ${t.up >= 0 ? 'up' : 'down'} ${fm(t.up)}</p>`;
+  const mb = betOf(st, n, me), w = worthNums(st, n, me);
+  const on = (p) => ALL.filter(x => { const b = betOf(st, n, x); return b && b !== 'pass' && b[0] === p; });
+  const chipsOn = (p, d0) => st.hidden ? `<span style="background:none;padding:0;color:var(--text-muted);font-weight:500">Bets show after the hole</span>` : on(p).map((x, j) => `<span class="late" style="--dl:${d0 + j * 400}ms"><i>${N[x][0]}</i>${x === me ? 'You' : N[x]} $1</span>`).join('') || `<span class="late" style="--dl:${d0}ms;background:none;color:var(--text-muted);font-weight:500">No bets</span>`;
+  const p2 = `${head(`Hole ${n} · up next`)}<h1>You play ${N[o]}.</h1>
+    <div class="vs2" style="margin-top:14px"><div><div class="tile me"><span class="n">You</span><span class="l you">${fl(L)}</span></div><div class="bk2">${chipsOn(me, 900)}</div></div>
+      <span class="mu" style="text-align:center;margin-top:24px">v</span>
+      <div><div class="tile"><span class="n">${N[o]}</span><span class="l">${fl(H[n].L[o])}</span></div><div class="bk2">${chipsOn(o, 1300)}</div></div></div>
+    <span class="lab late" style="--dl:2000ms;margin:18px 0 8px;display:block">This hole</span>
+    <div class="pills late" style="--dl:2100ms"><div class="win"><span class="lab you">Win</span><b>${fm(w.win)}</b></div><div><span class="lab">Risk</span><b>${fm(w.lose)}</b></div></div>
+    <p class="late" style="--dl:2800ms;margin-top:14px">${mb && mb !== 'pass' ? `Your $1 is on <b>${N[mb[0]]}</b> ${fl(H[n].L[mb[0]])}.` : 'No bet from you this hole.'}</p>`;
+  const D1 = (st.D1 || 8000), D2 = (st.D2 || 7500);
+  return `<div class="full${st.fpaused ? ' paused' : ''}" data-k="full" style="--el:${st.fe || 0}ms"><div class="prog"><i class="${page ? 'dn' : 'run'}" style="--d:${D1}ms"><b></b></i><i class="${page ? 'run' : ''}" style="--d:${D2}ms"><b data-k="bar${page}"></b></i></div>
     <div class="reveal" style="display:flex;flex-direction:column;flex:1" data-a="fullnext" data-k="fullp${page}">${page ? p2 : p1}</div><button class="btn" data-a="fullclose">Play hole ${n}</button></div>`;
+}
+function ftStart(st, f) {
+  st.full = true; st.fullPage = 0; st.fe = 0; st.fpaused = false; st.ftotal = 0; st.flanded = 0;
+  const n = coinsOf(st).length; st.D1 = LAND0 + n * LANDGAP + 4500; st.D2 = 7500;
+  clearInterval(st.fti); st.fti = setInterval(() => { if (st.fpaused) return; st.fe += 50; ftTick(st, f); }, 50);
+}
+function ftClose(st) { clearInterval(st.fti); st.full = false; if (st.h === 5) st.end = true; }
+function ftTick(st, f) {
+  const ph = els(f).ph;
+  if (st.fullPage === 0) {
+    const cs = coinsOf(st);
+    while (st.flanded < cs.length && st.fe >= LAND0 + st.flanded * LANDGAP) {
+      st.ftotal = r2(st.ftotal + cs[st.flanded].a); st.flanded++;
+      const el = ph.querySelector('#tt-total'); if (el) { el.textContent = fs(st.ftotal) || '$0'; el.classList.toggle('you', st.ftotal > 0); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+    }
+    if (st.fe >= st.D1) { st.fullPage = 1; st.fe = 0; draw(f); }
+  } else if (st.fe >= st.D2) { ftClose(st); draw(f); }
 }
 
 /* ───────── frame states + behaviour for the playable Enter loop ───────── */
@@ -740,11 +810,8 @@ function playTurn(st, f, style) {
     setTimeout(() => { st.turn2 = null; st.pending = false; st.revealNow = true; draw(f); }, 3860);
     setTimeout(() => { st.revealNow = false; draw(f); }, 4400);
   } else {
-    st.full = true; st.fullPage = 0;
-    st.fullT1 = setTimeout(() => { st.fullPage = 1; draw(f); }, 3200);
-    st.fullT2 = setTimeout(() => { st.full = false; draw(f); }, 7000);
+    ftStart(st, f);
   }
-  if (st.h >= 5) setTimeout(() => { st.end = true; draw(f); }, style === '3' ? 7300 : 4800);
   if (st.opt === 'C') setTimeout(() => { if (!st.full && st.h < 5) { st.sheet = 'bet'; draw(f); } }, style === '3' ? 7100 : style === '2' ? 4400 : 2600);
   draw(f);
 }
@@ -757,8 +824,8 @@ function loopAct(st, f, a, el) {
   else if (a === 'pass') { placeBet(st, f, 'pass'); st.sheet = null; }
   else if (a === 'unbet') { delete st.bets[st.h + 1]; }
   else if (a === 'details') st.sheet = 'details';
-  else if (a === 'fullnext') { if (!st.fullPage) { clearTimeout(st.fullT1); st.fullPage = 1; } }
-  else if (a === 'fullclose') { clearTimeout(st.fullT1); clearTimeout(st.fullT2); st.full = false; }
+  else if (a === 'fullnext') { if (st.held) { st.held = false; return false; } if (!st.fullPage) { st.fullPage = 1; st.fe = 0; } }
+  else if (a === 'fullclose') { ftClose(st); }
   else if (a === 'next') {
     if (left(st)) return;
     if (st.h >= 5) { st.end = true; }
@@ -801,7 +868,7 @@ function matchesScreen(st) {
     if (h === 5) return `<div class="hl fut"><button class="hr" data-a="noop"><span class="hn mu">5</span><span class="mid"><b>vs Sean <span class="mono">${fl(L)}</span></b><small>was ${fl(H[2].L.A)} on hole 2 · ${risk(L)}</small></span><span class="amt mu">Open</span></button></div>`;
     const r = res(h), m = r.m;
     const sub = [...R3.per[h].items[me]].sort(byKind).slice(1).map(shortItem).join(' · ');
-    return `<div class="hl"><button class="hr" data-a="open" data-h="${h}"><span class="hn">${h}</span><span class="mid"><b>vs ${N[o]} <span class="mono mu">${fl(L)}</span></b><small>${m.a > 0 ? 'Won' : m.a < 0 ? 'Lost' : 'Tied'} ${amtTxt(m)} · ${sub}</small></span><span class="amt">${fs(r.tot)}</span></button>${open === h ? detail(h) : ''}</div>`;
+    return `<div class="hl"><button class="hr" data-a="open" data-h="${h}"><span class="hn">${h}</span><span class="mid"><b>vs ${N[o]} <span class="mono mu">${fl(L)}</span></b><small>${m.a > 0 ? 'Won' : m.a < 0 ? 'Lost' : 'Tied'} ${amtTxt(m)} · ${sub}</small></span><span class="amt${r.tot > 0 ? ' you' : ''}">${fs(r.tot)}</span></button>${open === h ? detail(h) : ''}</div>`;
   };
   return `<div class="scr scroll">${topbar()}<span class="lab kick">Your matchups · thru 3</span>
     <div class="hero"><h1>Won 1, lost 1</h1><small>at the lines</small></div>
@@ -878,29 +945,34 @@ const SLIDES = [
   { h:'Last on the back nine? Call out the leader.', p:'Put up $1. Beat him on the hole and he pays double the line, up to $5.', d:4800 },
   { h:'Who\u2019s up, who\u2019s down.', p:'Nothing to work out at the end: the app shows who pays whom. It keeps the tab; it never moves money.', d:4400 },
 ];
+const coinAt = (x0, y0, x1, y1, label, dl, mine) => `<span class="fly${mine ? ' in' : ''}" style="left:${x0}px;top:${y0}px;--dx:${x1 - x0}px;--dy:${y1 - y0}px;--dl:${dl}ms">${label}</span>`;
+const pchip = (p, x, y, dl, extra = '') => `<span class="pl${p === 'A' ? ' me' : ''} late" style="left:${x}px;top:${y}px;--dl:${dl}ms">${extra}<i>${N[p][0]}</i>${p === 'A' ? 'You' : N[p]}</span>`;
+const cap = (txt, dl, top = 238) => `<span class="mu late" style="position:absolute;left:12px;right:12px;top:${top}px;text-align:center;font-size:13px;--dl:${dl}ms">${txt}</span>`;
 function scene(i) {
-  const chip = (p, x, y, extra = '', cls = '') => `<span class="chip an ${p === 'A' ? 'me' : ''} ${cls}" style="left:${x}px;top:${y}px;${extra}"><i>${N[p][0]}</i>${p === 'A' ? 'You' : N[p]}</span>`;
-  if (i === 0) return ALL.map((p, k) => `<span class="chip an ${p === 'A' ? 'me' : ''}" style="left:${k % 2 ? 200 : 24}px;top:${k < 2 ? 28 : 84}px;animation:fadeUp .4s ${k * .12}s both"><i>${N[p][0]}</i>${p === 'A' ? 'You' : N[p]} <span class="mono">$20</span></span>`).join('') +
-    `<div class="tile an" style="left:50%;margin-left:-80px;top:160px;width:160px;align-items:center;animation:popIn .4s 1.2s both"><span class="w">The pot</span><span class="l">$80</span><span class="w">Hole 1: warm-up</span></div>`;
-  if (i === 1) return `<div class="tile me an" style="left:20px;top:26px;width:150px;animation:fadeUp .4s both"><span class="n">You</span><span class="l you">+190</span><span class="w">$1 to win $1.90</span></div><span class="mu an" style="position:absolute;left:174px;top:58px;width:28px;text-align:center;animation:fadeIn .3s .3s both">v</span>
-    <div class="tile an" style="left:203px;top:26px;width:150px;animation:fadeUp .4s .2s both"><span class="n">Sean</span><span class="l">${M}190</span><span class="w">$1.90 to win $1</span></div>
-    <div class="an" style="position:absolute;left:20px;right:20px;top:160px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;animation:fadeUp .4s 1.4s both">${['Sean', 'Mike', 'Chuck'].map((n, k) => `<div class="rc an" style="height:72px;animation:popIn .3s ${1.8 + k * .5}s both"><small>Hole ${k + 2}</small>vs ${n}</div>`).join('')}</div>`;
-  if (i === 2) return `<div class="tile an" style="left:20px;top:40px;width:150px;animation:fadeUp .4s both"><span class="n">Mike</span><span class="l">+185</span><span class="w">$1 wins $1.85</span></div><div class="tile an" style="left:203px;top:40px;width:150px;animation:fadeUp .4s .15s both"><span class="n">Chuck</span><span class="l">${M}185</span><span class="w">$1 wins 54c</span></div>
-    <span class="coin an" style="left:174px;top:200px;animation:popIn .3s .8s both,slideTo .6s 1.4s forwards;--tx:-110px;--ty:-104px">$1</span><span class="mu an" style="position:absolute;left:0;right:0;top:220px;text-align:center;font-size:13px;animation:fadeIn .3s 2.2s both">Your $1 on Mike · he wins, Chuck pays you $1.85</span>`;
-  if (i === 3) return `<div class="tile me an" style="left:20px;top:24px;width:150px;animation:fadeUp .4s both"><span class="n">You</span><span class="l you">+190</span><span class="w">beat Sean</span></div><div class="tile an" style="left:203px;top:24px;width:150px;animation:fadeUp .4s both;opacity:.6"><span class="n">Sean</span><span class="l">${M}190</span><span class="w">lost</span></div>
-    ${chip('C', 140, 140, 'animation:fadeUp .4s .5s both')}<span class="mu an" style="position:absolute;left:0;right:0;top:186px;text-align:center;font-size:13px;animation:fadeIn .3s .7s both">Chuck had $1 on Sean</span>
-    <span class="coin an" style="left:166px;top:214px;width:44px;height:44px;animation:popIn .3s 1.6s both,slideTo .6s 2.2s forwards;--tx:-96px;--ty:-112px">$1</span><span class="mu an" style="position:absolute;left:0;right:0;top:266px;text-align:center;font-size:13px;animation:fadeIn .3s 2.6s both">Chuck doubted you: his $1 is yours</span>`;
-  if (i === 4) return `<div class="tile an" style="left:20px;top:30px;width:150px;animation:fadeUp .4s both"><span class="n">Chuck · last</span><span class="l">${M}$8.10</span><span class="w">+179 v Andrew</span></div><div class="tile an" style="left:203px;top:30px;width:150px;animation:fadeUp .4s .15s both"><span class="n">Andrew · leads</span><span class="l">+$9.40</span><span class="w">${M}179</span></div>
-    <div class="an" style="position:absolute;left:20px;right:20px;top:150px;border-radius:16px;background:var(--surface-2);padding:14px;animation:popIn .4s 1.2s both"><span class="lab" style="color:var(--text)">Hole 12 · call-out</span><div style="font-size:15px;margin-top:6px;color:var(--text-muted)">Chuck puts up <b style="color:var(--text)">$1</b>. Beats Andrew: Andrew pays <b style="color:var(--text)">$3.58</b>.</div></div>`;
+  if (i === 0) return ALL.map((p, k) => pchip(p, 50 + k * 84, 34, k * 150)).join('') +
+    ALL.map((p, k) => coinAt(50 + k * 84, 56, 176, 176, '$20', 900 + k * 220, false)).join('') +
+    `<div class="tile late" style="left:50%;margin-left:-70px;top:150px;width:140px;align-items:center;--dl:800ms"><span class="w">In play</span><span class="l">$80</span></div>` + cap('Hole 1 is a warm-up', 2600, 246);
+  if (i === 1) return `<div class="tile me late" style="left:16px;top:20px;width:150px;--dl:0ms"><span class="n">You</span><span class="l you">+190</span><span class="w">$1 to win $1.90</span></div><span class="mu late" style="position:absolute;left:166px;top:52px;width:21px;text-align:center;--dl:200ms">v</span>
+    <div class="tile late" style="left:187px;top:20px;width:150px;--dl:200ms"><span class="n">Sean</span><span class="l">${M}190</span><span class="w">$1.90 to win $1</span></div>
+    ${coinAt(262, 70, 91, 70, '$1.90', 1600, true)}${cap('You win the hole: Sean pays you', 2400, 128)}
+    <div class="late" style="position:absolute;left:16px;right:16px;top:170px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;--dl:3200ms">${['Sean', 'Mike', 'Chuck'].map((n, k) => `<div class="rc late" style="height:64px;--dl:${3400 + k * 450}ms"><small>Hole ${k + 2}</small>vs ${n}</div>`).join('')}</div>`;
+  if (i === 2) return `<div class="tile late" style="left:16px;top:20px;width:150px;--dl:0ms"><span class="n">Mike</span><span class="l">+185</span><span class="w">$1 wins $1.85</span></div><div class="tile late" style="left:187px;top:20px;width:150px;--dl:150ms"><span class="n">Chuck</span><span class="l">${M}185</span><span class="w">$1 wins 54c</span></div>
+    ${pchip('A', 176, 176, 300)}${coinAt(176, 196, 91, 108, '$1', 900, false)}${cap('Your $1 on Mike, against Chuck', 1500, 130)}
+    ${coinAt(262, 70, 176, 196, '$1.85', 3000, true)}${cap('Mike wins: Chuck pays you $1.85', 3700, 250)}`;
+  if (i === 3) return `<div class="tile me late" style="left:16px;top:20px;width:150px;--dl:0ms"><span class="n">You</span><span class="l you">+190</span><span class="w">beat Sean</span></div><div class="tile late" style="left:187px;top:20px;width:150px;--dl:0ms;opacity:.6"><span class="n">Sean</span><span class="l">${M}190</span><span class="w">lost</span></div>
+    ${pchip('C', 176, 168, 500)}${cap('Chuck bet $1 on Sean, against you', 900, 226)}
+    ${coinAt(176, 190, 91, 70, '$1', 2300, true)}${cap('He was wrong: his $1 is yours', 3100, 252)}`;
+  if (i === 4) return `<div class="tile late" style="left:16px;top:20px;width:150px;--dl:0ms"><span class="n">Chuck · last</span><span class="l">${M}$8.10</span><span class="w">+179</span></div><div class="tile late" style="left:187px;top:20px;width:150px;--dl:150ms"><span class="n">Andrew · leads</span><span class="l">+$9.40</span><span class="w">${M}179</span></div>
+    ${cap('Hole 12: Chuck calls him out for $1', 900, 130)}${coinAt(262, 70, 91, 70, '$3.58', 2400, false)}${cap('Chuck wins it: double the line, $3.58', 3200, 170)}`;
   const v = [['A', 32.40, 12.40], ['S', 22.60, 2.60], ['M', 19.40, -0.60], ['C', 9.60, -14.40]];
-  return `<div style="position:absolute;left:20px;right:20px;top:28px;display:flex;flex-direction:column;gap:10px">${v.map(([p, val, up], k) => `<div style="display:grid;grid-template-columns:58px 1fr 70px;align-items:center;gap:10px;font-weight:600"><span class="${p === 'A' ? 'you' : ''}">${p === 'A' ? 'You' : N[p]}</span><span style="height:22px;border-radius:6px;display:block;background:${p === 'A' ? 'var(--cart-you)' : 'var(--surface-3)'};width:${val / 32.40 * 100}%;animation:growW .9s ${k * .15}s var(--ease-grow) both"></span><span class="mono" style="text-align:right">${fs(up)}</span></div>`).join('')}</div>
-    <span class="mu an" style="position:absolute;left:0;right:0;top:220px;text-align:center;font-size:13px;animation:fadeIn .3s 1.4s both">Chuck pays you $12.40 · nothing else to settle</span>`;
+  return `<div style="position:absolute;left:16px;right:16px;top:24px;display:flex;flex-direction:column;gap:12px">${v.map(([p, val, up], k) => `<div style="display:grid;grid-template-columns:58px 1fr 76px;align-items:center;gap:10px;font-weight:600"><span class="${p === 'A' ? 'you' : ''}">${p === 'A' ? 'You' : N[p]}</span><span style="height:22px;border-radius:6px;display:block;background:${p === 'A' ? 'var(--cart-you)' : 'var(--surface-3)'};width:${val / 32.40 * 100}%;animation:growW .9s ${k * .15}s var(--ease-grow) both"></span><span class="mono${up > 0 && p === 'A' ? ' you' : ''}" style="text-align:right">${fs(up)}</span></div>`).join('')}</div>
+    ${coinAt(80, 150, 80, 36, '$12.40', 1800, true)}${cap('Chuck pays you $12.40. That’s it.', 2700, 236)}`;
 }
 function slidesScreen(st) {
   const i = st.i || 0, s = SLIDES[i];
-  return `<div class="tg"><div class="tg-top"><span class="lab">Today's game · Bet Blitz</span><button data-a="replay">Replay</button></div>
-    <div class="prog">${SLIDES.map((x, k) => `<i class="${k < i ? 'dn' : k === i ? 'run' : ''}" style="--d:${x.d}ms"><b></b></i>`).join('')}</div>
-    <div class="tg-scene" data-a="adv">${scene(i)}</div><div class="reveal" key="${i}"><h1>${s.h}</h1><p>${s.p}</p></div><button class="btn" data-a="noop">Let's play</button></div>`;
+  return `<div class="tg${st.spaused ? ' paused' : ''}"><div class="tg-top"><span class="lab">Today's game · Bet Blitz</span><button data-a="replay">Replay</button></div>
+    <div class="prog">${SLIDES.map((x, k) => `<i class="${k < i ? 'dn' : k === i ? 'run' : ''}" style="--d:${x.d * SLOW}ms"><b></b></i>`).join('')}</div>
+    <div class="tg-scene" data-a="adv">${scene(i)}</div><div class="reveal"><h1>${s.h}</h1><p>${s.p}</p><span class="hold" style="display:block;margin-top:10px">${st.spaused ? 'Paused' : 'Hold to pause'}</span></div><button class="btn" data-a="noop">Let's play</button></div>`;
 }
 function rebuyScreen(st) {
   const base = enterScreen({ opt:'B', me:'C', h:9, sc:{}, bets:{}, phase:'open', t:30, broke:true });
@@ -923,7 +995,7 @@ const F = [
     act:(st, a, el) => { if (a === 'buy') st.buy = +el.dataset.v; if (a === 'when') st.after = el.dataset.v === '1'; } },
   { id:'setup-hcp', name:'1b · A handicap is missing', note:'The lines need everyone’s handicap. The start button says what’s missing (warn, a problem to fix).', init:() => ({ miss:true }), render:setupScreen, act:(st, a) => { if (a === 'fix') st.miss = false; } },
   { id:'slides', name:'2 · Today’s game', tags:['★'], note:'032’s player, six slides. Tap the scene to skip ahead.', init:(f) => ({ i:0 }), render:slidesScreen, start:(st, f) => slideTimer(st, f),
-    act:(st, a, el, f) => { if (a === 'adv') { st.i = (st.i + 1) % SLIDES.length; slideTimer(st, f); } if (a === 'replay') { st.i = 0; slideTimer(st, f); } } },
+    act:(st, a, el, f) => { if (a === 'adv') { if (st.held) { st.held = false; return false; } st.i = (st.i + 1) % SLIDES.length; slideTimer(st, f); } if (a === 'replay') { st.i = 0; slideTimer(st, f); } } },
 
   { g:'Enter: the bet takes Next hole’s spot', gp:'Hole 2 from the mock: you’re +190 against Sean, and the bet for hole 3 (Sean v Chuck) is open. Until you bet or pass, the two sides sit where Next hole goes. Tap your score and Sean’s, a side, then Next hole: the full-screen turn plays and the loop runs to hole 4.' },
   { id:'warmup', name:'3 · Warm-up hole', note:'Nothing counts. Your first matchup is named; the first bet (hole 2: Mike v Chuck) is already open.', init:() => ({ opt:'B', me:'A', h:1, sc:{ M:6, C:6 }, bets:{}, phase:'open', t:30, amt:1 }), render:loopRender, act:(st, a, el, f) => { if (a === 'next') return; loopAct(st, f, a, el); } },
@@ -935,7 +1007,7 @@ const F = [
   { g:'The turn: full screen', gp:'Tap Next hole. Page 1 is how the hole paid, page 2 is who you play next and who bet on whom. Tap to skip ahead; Play hole 3 closes it. Switch whose phone it is under the frame.' },
   { id:'turn', name:'5 · The turn', tags:['★'], note:'Starts with the last score in and your bet placed.', init:() => turnInit('andrew'), render:loopRender, act:(st, a, el, f) => loopAct(st, f, a, el),
     fx:[['v:andrew', 'You: won as underdog'], ['v:sean', 'Sean: lost as favorite'], ['v:chuck', 'Chuck: a tie'], ['v:hidden', 'Bets hidden'], ['restart', 'Again']] },
-  { id:'turnP2', name:'5b · The turn, page 2', note:'Who you play next, the money on it, and who bet on whom.', init:() => { const s = turnInit('andrew'); s.turnD = turnData(s); enterHole(s, 3); s.full = true; s.fullPage = 1; s.still = true; return s; }, render:loopRender },
+  { id:'turnP2', name:'5b · The turn, page 2', note:'Who you play next, the money on it, and who bet on whom.', init:() => { const s = turnInit('andrew'); s.turnD = turnData(s); enterHole(s, 3); s.full = true; s.fullPage = 1; s.fe = 60000; return s; }, render:loopRender, act:() => false },
 
   { g:'Back nine: the call-out', gp:'Hole 12 from the mock: Chuck is alone in last, $17.50 behind Andrew. Lines for 12 open during hole 11.' },
   { id:'co-chuck', name:'6 · Chuck can call out the leader', tags:['★'], note:'Chuck’s phone, hole 11. The call-out comes first, in the same spot, then his bet. One extra tap, only on holes he’s eligible.', init:() => { const s = newLoop('B', 'C'); enterHole(s, 11); s.sc = { A:5, S:6 }; s.callout = 'open'; return s; }, render:loopRender,
@@ -965,7 +1037,8 @@ function turnInit(v) {
   s.phase = 'closed';
   return s;
 }
-function slideTimer(st, f) { clearTimeout(st.tm); st.tm = setTimeout(() => { st.i = (st.i + 1) % SLIDES.length; draw(f); slideTimer(st, f); }, SLIDES[st.i].d); draw(f); }
+const SLOW = 1.6;
+function slideTimer(st, f) { clearInterval(st.tm); st.se = 0; st.tm = setInterval(() => { if (st.spaused) return; st.se += 50; if (st.se >= SLIDES[st.i].d * SLOW) { st.i = (st.i + 1) % SLIDES.length; st.se = 0; draw(f); } }, 50); draw(f); }
 
 /* ───────── render loop ───────── */
 const stage = document.getElementById('stage');
@@ -997,7 +1070,20 @@ stage.addEventListener('click', (e) => {
   const t = e.target.closest('[data-a]'); if (!t || !f.act) return;
   const r = f.act(f.st, t.dataset.a, t, f); if (r !== false) draw(f);
 });
-function clearAll(st) { clearInterval(st.timer); clearTimeout(st.fullT1); clearTimeout(st.fullT2); clearTimeout(st.tm); }
+function clearAll(st) { clearInterval(st.timer); clearInterval(st.fti); clearInterval(st.tm); }
+/* press and hold pauses the turn and Today's game */
+stage.addEventListener('pointerdown', (e) => {
+  const fr = e.target.closest('.fr'); if (!fr) return; const f = FR.find(x => 'f-' + x.id === fr.id); const st = f.st;
+  const box = e.target.closest('.full, .tg'); if (!box || e.target.closest('.btn')) return;
+  st.holdT = Date.now(); st.holdTimer = setTimeout(() => { st.fpaused = st.spaused = true; box.classList.add('paused'); const h = box.querySelector('.hold'); if (h) h.textContent = 'Paused'; }, 180);
+});
+const release = (e) => {
+  const fr = e.target.closest && e.target.closest('.fr'); if (!fr) return; const f = FR.find(x => 'f-' + x.id === fr.id); const st = f.st;
+  clearTimeout(st.holdTimer); if (!st.fpaused && !st.spaused) return;
+  st.fpaused = st.spaused = false; st.held = true; setTimeout(() => { st.held = false; }, 400);
+  const box = fr.querySelector('.paused'); if (box) { box.classList.remove('paused'); const h = box.querySelector('.hold'); if (h) h.textContent = 'Hold to pause'; }
+};
+stage.addEventListener('pointerup', release); stage.addEventListener('pointercancel', release); stage.addEventListener('pointerleave', release);
 
 
 /* ───────── the money sketch: hole 2, no house ───────── */
