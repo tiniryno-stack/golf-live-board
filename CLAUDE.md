@@ -511,6 +511,8 @@ npm run test:smoke     # STALE since Nov 5: still drives the 016 Enter and stops
   printed card into `js/courses.js`, then `NODE_USE_ENV_PROXY=1 node tools/osm-greens.mjs <course id>` (main
   OpenStreetMap API, hole-numbered greens + tees, checked against the card) → paste into `js/geodata.js`. Firewheel Lakes
   built in this way. The AI build is a fallback draft only. Mapbox + Anthropic secrets are set on the functions.
+  **Coyote Ridge (Dec 4):** not in OpenGolfAPI and no OSM greens → built-in card + greens traced from Esri satellite
+  tiles; holes 10–12 left out (routing ambiguous). NOTES.md §10 says how to finish them.
 - Other open items (Oct 22): standings rework (ELO-style across games, needs design), `FLAGS.crewHandicaps`
   off until Andrew asks, practice rounds HXPY4 / B5PGH to delete in-app, neutral recap images,
   "hasn't entered" chip (awaiting handoff), multi-course club warning, merged branches

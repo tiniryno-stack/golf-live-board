@@ -216,3 +216,19 @@ test('fingerprint matching: traced tee boxes + greens, shuffled and noisy, come 
     assert.ok(out.get(h).fit <= 12 && out.get(h).confidence >= 0.6, `hole ${h} fit ${out.get(h).fit}`);
   }
 });
+
+test('Coyote Ridge (Dec 4): built-in card adds up; 15 traced greens fit the card, 10–12 left out on purpose', async () => {
+  const { COURSES } = await import('../js/courses.js');
+  const c = COURSES.find((x) => x.id === 'coyote-ridge-carrollton-tx');
+  assert.equal(c.par.reduce((a, b) => a + b), 72);
+  assert.deepEqual([...c.strokeIndex].sort((a, b) => a - b), Array.from({ length: 18 }, (_, i) => i + 1));
+  for (const t of c.tees) assert.equal(c.yards.reduce((s, y) => s + y[t.name.toLowerCase()], 0), t.yards, t.name);
+  const geo = geoFor(c);
+  assert.deepEqual(geo.holes.map((h) => h.hole), [1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 14, 15, 16, 17, 18]);
+  for (const h of geo.holes) {
+    const y = yardages(h.tee, h.green), card = c.yards[h.hole - 1];
+    assert.ok(y.front < y.middle && y.middle < y.back && y.back - y.front < 50, `hole ${h.hole} green ${y.front}/${y.middle}/${y.back}`);
+    // straight tee → middle sits within the card's tees (doglegs on 1 and 9 run a little short)
+    assert.ok(y.middle >= card.red * 0.85 && y.middle <= card.black * 1.06, `hole ${h.hole}: ${y.middle} vs card ${card.red}–${card.black}`);
+  }
+});

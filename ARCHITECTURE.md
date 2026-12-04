@@ -1277,6 +1277,11 @@ Still open: nothing blocking. Design direction (section 9) is final.
   phones). Not built yet: the 035 card / recap money text, the short-stack note ("all he had"), season standings for
   Bet Blitz rounds, the line learning from past rounds (the typed handicap is the rating for now).
 
+- **Coyote Ridge built in (Dec 4, for the Dec 5 round).** OpenGolfAPI doesn't list Coyote Ridge Golf Club (Carrollton,
+  TX), so it is now a built-in course (`coyote-ridge-carrollton-tx`: pars, handicaps, Black / Blue / White / Red yardages)
+  with GPS greens for holes 1–9 and 13–18 traced from satellite imagery (OSM has no greens there). Holes 10–12 have no
+  green on purpose (the card hides itself). How it was done and what's approximate: `docs/design/yardages/NOTES.md` §10.
+
 ## 13. V2 backlog (running list)
 
 - **Carryovers (skins-style):** a tied point rolls onto the next hole instead of halving, so the next hole can be worth 3–4 points. Open design question: does an unresolved carry die at the end of a 6-hole rotation, or roll into the next opponent?

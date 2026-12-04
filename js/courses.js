@@ -60,4 +60,33 @@ export const COURSES = [
       { gold: 393, blue: 359, white: 331, red: 319 }, { gold: 532, blue: 482, white: 457, red: 433 }, { gold: 406, blue: 379, white: 356, red: 324 },
     ],
   },
+  // Coyote Ridge Golf Club (Carrollton, TX), Dec 4, 2026. Not in OpenGolfAPI (search finds nothing), so this is the only
+  // way to pick it in Setup. Pars + handicaps = the club's own scorecard page (coyoteridgegolfclub.com, front 9
+  // 4-5-3-5-4-4-3-4-4, back 5-3-4-4-3-5-4-4-4; handicaps odd out / even in); per-hole yardages from GolfPass / GolfLink /
+  // Golfify, every nine summing to the club's totals (7003 / 6344 / 5861 / 5096). Location: the clubhouse, 1640 W Hebron Pkwy.
+  {
+    id: 'coyote-ridge-carrollton-tx',
+    source: 'builtin',
+    name: 'Coyote Ridge Golf Club',
+    shortName: 'Coyote Ridge',
+    location: 'Carrollton, TX',
+    lat: 33.0259,
+    lng: -96.9392,
+    tees: [
+      { name: 'Black', yards: 7003, rating: 75.2, slope: 141 },
+      { name: 'Blue', yards: 6344, rating: 72.0, slope: 135 },
+      { name: 'White', yards: 5861, rating: 69.3, slope: 131 },
+      { name: 'Red', yards: 5096, rating: 71.4, slope: 123 },
+    ],
+    par: [4, 5, 3, 5, 4, 4, 3, 4, 4, 5, 3, 4, 4, 3, 5, 4, 4, 4],
+    strokeIndex: [17, 11, 5, 13, 3, 7, 9, 15, 1, 2, 4, 16, 6, 18, 10, 8, 12, 14],
+    yards: [
+      { black: 356, blue: 326, white: 305, red: 275 }, { black: 536, blue: 491, white: 470, red: 415 }, { black: 259, blue: 211, white: 175, red: 145 },
+      { black: 546, blue: 522, white: 486, red: 406 }, { black: 441, blue: 406, white: 370, red: 340 }, { black: 388, blue: 351, white: 320, red: 300 },
+      { black: 173, blue: 151, white: 135, red: 105 }, { black: 403, blue: 371, white: 350, red: 300 }, { black: 437, blue: 411, white: 380, red: 340 },
+      { black: 591, blue: 561, white: 540, red: 485 }, { black: 231, blue: 186, white: 160, red: 110 }, { black: 406, blue: 366, white: 345, red: 300 },
+      { black: 376, blue: 351, white: 330, red: 275 }, { black: 211, blue: 176, white: 150, red: 130 }, { black: 501, blue: 456, white: 410, red: 375 },
+      { black: 416, blue: 376, white: 350, red: 300 }, { black: 361, blue: 321, white: 300, red: 255 }, { black: 371, blue: 311, white: 285, red: 240 },
+    ],
+  },
 ];
