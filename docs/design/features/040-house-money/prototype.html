@@ -464,6 +464,11 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 .vsrow.small{font-size:13px;color:var(--text-muted)}
 .vsrow.small .sm{--s:26px;font-size:13px;color:var(--text-muted)}
 .coins{display:flex;flex-wrap:wrap;gap:8px}
+.frow{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:8px;margin-top:8px}
+.frow .cns{margin-top:0}
+.frow .eq{font-size:17px;line-height:22px;white-space:nowrap}
+.frow .cns{gap:6px}
+.eq.you{color:var(--cart-you-text)}
 .endcard{position:absolute;inset:0;z-index:12;background:var(--scrim);display:grid;place-items:center;padding:24px}
 .endcard div{background:var(--surface-1);border-radius:var(--radius-2xl);padding:20px;display:flex;flex-direction:column;gap:12px;width:100%}
 .endcard p{margin:0;color:var(--text-muted)}
@@ -787,19 +792,21 @@ function fullTurn(st) {
   const mb = betOf(st, n, me), w = worthNums(st, n, me);
   const on = (p) => ALL.filter(x => { const b = betOf(st, n, x); return b && b !== 'pass' && b[0] === p; });
   const chipsOn = (p, d0) => st.hidden ? `<span style="background:none;padding:0;color:var(--text-muted);font-weight:500">Bets show after the hole</span>` : on(p).map((x, j) => `<span class="late" style="--dl:${d0 + j * 400}ms"><i>${N[x][0]}</i>${x === me ? 'You' : N[x]} $1</span>`).join('') || `<span class="late" style="--dl:${d0}ms;background:none;color:var(--text-muted);font-weight:500">No bets</span>`;
+  const against = st.hidden ? [] : ALL.filter(x => { const b = betOf(st, n, x); return b && b !== 'pass' && b[0] === o; });
+  const coin = ([p, a], d) => `<span class="cn cs late${a > 0 ? ' in' : ''}" style="--dl:${d}ms"><i>${N[p][0]}</i>${fs(r2(a))}</span>`;
+  const frow = (title, cs, d0) => { const t = r2(cs.reduce((x, c) => x + c[1], 0)); return `<div class="frow"><span class="lab">${title}</span><div class="cns">${cs.map((c, k) => coin(c, d0 + k * 300)).join('')}<span class="eq late${t > 0 ? ' you' : ''}" style="--dl:${d0 + cs.length * 300}ms">${fs(t)}</span></div></div>`; };
+  const winC = [[o, L > 0 ? L / 100 : 1], ...against.map(x => [x, 1])];
+  const loseC = [[o, -(L > 0 ? 1 : -L / 100)], ...against.map(x => [x, -lineWin(H[n].L[o], 1)])];
+  const cardA = `<div class="flow late" style="--dl:700ms"><span class="lab">Your matchup · <span class="you">${fl(L)}</span> v ${N[o]}</span>${frow('You win', winC, 1000)}${frow(`${N[o]} wins`, loseC, 1900)}</div>`;
+  let cardB = '', bWin = 0, bLose = 0;
+  if (mb && mb !== 'pass') {
+    const q = other(n, me).find(x => x !== mb[0]); bWin = lineWin(H[n].L[mb[0]], 1); bLose = -1;
+    cardB = `<div class="flow late" style="--dl:2600ms"><span class="lab">Your bet · $1 on ${N[mb[0]]} ${fl(H[n].L[mb[0]])}</span>${frow(`${N[mb[0]]} wins`, [[q, bWin]], 2900)}${frow(`${N[q]} wins`, [[q, bLose]], 3500)}</div>`;
+  } else cardB = `<div class="flow late" style="--dl:2600ms"><span class="lab">Your bet · passed</span></div>`;
+  const best = r2(winC.reduce((x, c) => x + c[1], 0) + bWin), worst = r2(loseC.reduce((x, c) => x + c[1], 0) + bLose);
   const p2 = `${head(`Hole ${n} · up next`)}<h1>You play ${N[o]}.</h1>
-    <div class="vs2" style="margin-top:14px"><div><div class="tile me"><span class="n">You</span><span class="l you">${fl(L)}</span></div><div class="bk2">${chipsOn(me, 900)}</div></div>
-      <span class="mu" style="text-align:center;margin-top:24px">v</span>
-      <div><div class="tile"><span class="n">${N[o]}</span><span class="l">${fl(H[n].L[o])}</span></div><div class="bk2">${chipsOn(o, 1300)}</div></div></div>
-    ${(() => {
-      const against = st.hidden ? [] : ALL.filter(x => { const b = betOf(st, n, x); return b && b !== 'pass' && b[0] === o; });
-      const winC = [[o, L > 0 ? L / 100 : 1], ...against.map(x => [x, 1])];
-      const loseC = [[o, L > 0 ? 1 : -L / 100], ...against.map(x => [x, lineWin(H[n].L[o], 1)])];
-      const coin = ([p, a], k, inn, d0) => `<span class="cn late${inn ? ' in' : ''}" style="--dl:${d0 + k * 350}ms"><i>${N[p][0]}</i>${fm(r2(a))}</span>`;
-      const row = (title, cs, inn, d0, tot) => `<div class="flow${inn ? ' win' : ''} late" style="--dl:${d0 - 200}ms"><span class="lab${inn ? ' you' : ''}">${title}</span><div class="cns">${cs.map((c, k) => coin(c, k, inn, d0)).join('<span class="pl2">+</span>')}<span class="eq late" style="--dl:${d0 + cs.length * 350}ms">${inn ? '+' : M}${fm(tot)}</span></div></div>`;
-      return row('If you win', winC, true, 2200, w.win) + row(`If ${N[o]} wins`, loseC, false, 3400, w.lose);
-    })()}
-    <div class="mybet late" style="--dl:4400ms"><span class="lab">Your bet</span>${mb && mb !== 'pass' ? (() => { const q = other(n, me).find(x => x !== mb[0]); return `<span class="cn cs"><i>${N[mb[0]][0]}</i>${fl(H[n].L[mb[0]])}</span><span class="mu">${I.arr.replace('class="i"', 'class="i" style="width:18px;height:18px"')}</span><span class="cn cs in"><i>${N[q][0]}</i>+${fm(lineWin(H[n].L[mb[0]], 1))}</span>`; })() : '<span class="mu">Passed</span>'}</div>`;
+    ${cardA}${cardB}
+    <div class="pills late" style="--dl:4300ms;margin-top:10px"><div class="win"><span class="lab you">Best case</span><b>${fs(best)}</b></div><div><span class="lab">Worst case</span><b>${fs(worst)}</b></div></div>`;
   const D1 = (st.D1 || 8000), D2 = (st.D2 || 7500);
   return `<div class="full${st.fpaused ? ' paused' : ''}" data-k="full" style="--el:${st.fe || 0}ms"><div class="prog"><i class="${page ? 'dn' : 'run'}" style="--d:${D1}ms"><b></b></i><i class="${page ? 'run' : ''}" style="--d:${D2}ms"><b data-k="bar${page}"></b></i></div>
     <div class="reveal" style="display:flex;flex-direction:column;flex:1" data-a="fullnext" data-k="fullp${page}">${page ? p2 : p1}</div><button class="btn" data-a="fullclose">Play hole ${n}</button></div>`;
