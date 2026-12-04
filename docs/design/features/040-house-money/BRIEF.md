@@ -4,7 +4,8 @@ Status: brief for the design session (Dec 4, 2026). Rules agreed with Andrew in 
 designed or built. "House Money" is a working name: Andrew hasn't picked one.
 
 **What this is.** A new game for a foursome. Everyone plays their own ball and buys in. Every hole you
-have a head-to-head matchup priced like a Vegas line, and you bet on the other matchup. The group is the house.
+have a head-to-head matchup priced like a Vegas line, and you bet on the other matchup, against the player in it.
+There is no house: every dollar moves between two named players.
 The rules below were chosen by simulation (`model/`, results in `model/README.md`); the design session does not
 reopen them. It designs how the game looks and feels in the app, as a prototype Andrew can tweak, and then writes the
 SPEC.md the engineer builds from.
@@ -14,11 +15,12 @@ SPEC.md the engineer builds from.
 - **The line uses hole difficulty** and measures today's form against the hole. §1.3, §7. Andrew asked for this.
 - Decided on the prototype: on Enter the bet takes Next hole's spot until you bet or pass; the turn is a full-screen
   card; broke with no rebuy left = scores count, matchups void, no bets (§6.2).
-- **The house is the four of you, split evenly** (Andrew, Dec 4, on the prototype; replaces the pot split by chip
-  count). Every number is a real dollar all round. §1.5. The model's numbers hold (§1.7).
-- **Proposed, waiting on Andrew: drop the house** (§1.8). The even split still leaves a house result to share out at
-  the end, about $3 each in a typical round. A version with no house gives the same game on every number with nothing
-  to share out. Do not design it until he says yes.
+- **No house** (Andrew, Dec 4, on the prototype: "I like the no house concept, like you front that money as the
+  player"). Your bet is against the player in that matchup: he pays you at the line or keeps your dollar. The
+  matchup is $1 (was $2). Nothing is split or adjusted at the end. §1.2, §1.5, §1.7. Two earlier versions (a pot
+  split by chip count, then a house split evenly) are in §1.8 as history; nothing in the prototype should mention a
+  house, a pot or chips.
+- `model/mock.mjs` is regenerated for this rule with the new lines: use its numbers.
 
 **Deliverable.** `prototype.html` in this folder (true-size phone frames, dark, the patterns of earlier prototypes
 such as `039-home-deck/prototype-v7.html` and `034-enter-turn-sideways/prototype.html`), published as an artifact so
@@ -30,22 +32,28 @@ Dollar figures are for the default $20 buy-in. Everything scales with the buy-in
 
 ### 1.1 Before the round
 - Exactly four players, net scores (handicap strokes by the hole's stroke index, off the low man, as the app does today).
-- Everyone buys in for **$20**: that is his stack, in real dollars. Go broke: one **rebuy** for another $20.
+- Everyone buys in for **$20**: that is his stack, in real dollars, and the most he can lose. Go broke: one **rebuy** for another $20.
 - **The first hole played is the warm-up.** Nothing counts on it.
 
 ### 1.2 Every hole after the warm-up (17 holes)
 1. **Your matchup.** The four split into two matchups; the pairing rotates every hole so you face each of the other
    three in turn (three pairings, cycled). It plays automatically at the line:
-   **the underdog risks $2 and wins $2 × the line; the favorite risks $2 × the line to win $2.**
+   **the underdog risks $1 and wins $1 × the line; the favorite risks $1 × the line to win $1.**
    Lower net score wins. A tie is money back.
-2. **Your bet.** One bet of exactly **$1** on either player in the matchup you are *not* in. You bet against the
-   house at that matchup's line. Passing is allowed. You can never bet on or against yourself.
+2. **Your bet.** One bet of exactly **$1** on either player in the matchup you are *not* in, at that matchup's
+   line. **It is against the other player in that matchup, and he covers it:** bet on Andrew and you are betting
+   against Sean. Andrew wins: Sean pays you $1 × the line. Sean wins: he keeps your dollar. Passing is allowed. You
+   can never bet on or against yourself.
 3. **Timing.** The lines for hole N+1 open when hole N−1 is fully scored (so: while you play hole N) and close when
    hole N's scores are all in. The first lines (for the second hole) open during the warm-up hole.
 4. **Bets are shown** to everyone when the lines close, before the hole is played. Setting: hide them until the hole
    is scored (for groups where people throw holes out of spite). Default: shown before.
-5. **Doubters pay.** A losing bet's dollar is split: half to the player the bettor bet against, half to the house.
-   A winning bet is paid by the house. A tie returns the bet.
+5. **So a player's hole is his matchup plus the bets against him.** Up to two players can bet against him. Win and
+   he collects his matchup and every dollar bet against him; lose and he pays his matchup and each of those bets at
+   the line. A tie returns everything. (This replaces "doubters pay half": the doubted player now gets the whole
+   dollar, and it is he who pays when the doubter was right.)
+6. **Short stacks.** Nobody pays more than he has. Owed in this order: the matchup, then the bets; a winner gets
+   what is there ("+$1.50 (all he had)").
 
 ### 1.3 The lines
 - The app prices every matchup: each player's rating, who gets a stroke on that hole, and how each is scoring today.
@@ -67,58 +75,52 @@ Dollar figures are for the default $20 buy-in. Everything scales with the buy-in
   leader. A tie returns it. The leader cannot decline.
 
 ### 1.5 The end
-- **The house is the four of you.** It pays winning bets and collects the house half of losing ones. At the end its
-  result is split evenly: a quarter each (cents shared out so the round sums to zero).
-- A player's result = his stack − everything he put in (buy-in, rebuy, catch-up dollars) + his quarter of the house.
-  Stacks are real dollars all round; nothing is scaled.
-- **Expect the house to finish down.** It pays winners in full but keeps only half of a losing dollar, over 68 bets
-  a round: typically **$12 down, so $3 each** (usual range $2 to $24 down, 50c to $6 each). It is almost never up.
-  The prototype's example ending and the Board's running "the house is at" line should show that, not a house in
-  profit. One consequence: a player can finish a few dollars past his buy-in.
+- A player's result = his stack − everything he put in (buy-in, rebuy, catch-up dollars). The four results add up
+  to zero. Nothing is split, scaled or adjusted.
 - The app keeps the tab and shows who pays whom. It never moves money.
 
 ### 1.6 Scaling and settings
-- Buy-in is picked in Setup. Matchup unit = buy-in ÷ 10. The bet = buy-in ÷ 20. Catch-up stake = buy-in ÷ 20, its
+- Buy-in is picked in Setup. Matchup unit = buy-in ÷ 20. The bet = buy-in ÷ 20. Catch-up stake = buy-in ÷ 20, its
   cap = buy-in ÷ 4, its gap = buy-in ÷ 4.
 - Settings: buy-in · bets shown before / after the hole. Nothing else is adjustable.
 
-### 1.7 What the numbers say (40,000 simulated rounds, `model/v1.mjs`)
+### 1.7 What the numbers say (40,000 simulated rounds, `model/v1.mjs`, "THE RULE NOW")
 | | |
 |---|---|
-| A usual night | −$18 to +$18 |
-| Goes broke | 1.2% of player-rounds |
+| A usual night | −$16 to +$16 |
+| Goes broke | 1.4% of player-rounds |
 | Best golfer of the day wins the money | 77% |
 | Last at the turn finishes top two | 28% |
-| The winner changes after hole 15 | 33% |
+| The winner changes after hole 15 | 34% |
 | Lead changes per round | 3.8 |
-| The favorite risks, on a typical hole | $3.49 (1 hole in 10: $4.63+, most $7.62) |
-| The leader loses a catch-up call-out | about 3 a round, usually $2 |
-| The house at the end | $12 down ($2 to $24), so $3 each |
+| A typical hole moves a player by | $2 |
+| A player's worst holes | 1 in 20 costs $4.49+, 1 in 100 costs $7.06+ |
+| A player's best holes | 1 in 20 wins $4.20+, 1 in 100 wins $6.07+ |
+| The favorite risks on his matchup | $1.87 typically (1 hole in 10: $2.31+, most $3.81) |
+| Catch-up call-outs | about 9 a round; the leader loses about 3, usually $2, never more than $5 |
 
-`model/mock.mjs` prints two worked holes with every dollar that moves; use its numbers in the prototype so the
-screens add up.
+Fair for all four golfers (each within 1c of even over a round).
 
-### 1.8 Proposed, waiting on Andrew: no house
+`model/mock.mjs` prints the warm-up, two worked holes, a bad hole, a call-out and the ending, with every dollar
+that moves. The prototype uses its numbers; the engine's unit test reproduces them to the cent.
 
-Same game, simpler money. Tested in `model/v1.mjs` ("NO HOUSE"): the headline numbers match §1.7.
-- **You bet against the player, not the house.** Your $1 on Andrew is against Sean: if Andrew wins, Sean pays you
-  $1 × the line; if Sean wins, he keeps your dollar. (So doubters pay the player they doubted the whole dollar.)
-- **The matchup itself drops to $1** at the line. With up to two bets riding on it, a hole between two players is
-  worth $1 to $3 at the line: the same size as today's $2 matchup plus bets.
-- No house result to share out. Every amount on screen is real dollars that came from a
-  named player, and nothing is adjusted at the end. The buy-in is your stack: you can't lose more than it.
-- Everything else in §1 is unchanged (rotation, timing, the reveal, lines, catch-up, rebuy).
+### 1.8 History: the two house versions (not the rule)
 
-| | House, split evenly (§1.1–1.5) | No house |
-|---|---|---|
-| A usual night | −$18 to +$18 | −$16 to +$16 |
-| Goes broke | 1.2% | 1.4% |
-| Best golfer of the day wins the money | 77% | 77% |
-| Last at the turn finishes top two | 28% | 28% |
-| The winner changes after hole 15 | 33% | 34% |
-| A player's worst holes (1 in 20 / 1 in 100) | $4.49 / $6.58 | $4.49 / $7.06 |
-| End-of-round adjustment | each pays about $3 for the house | none |
-| Most a player can lose | his buy-ins plus his house quarter | his buy-ins |
+The first brief had bets against "the house", a losing bet split half to the doubted player and half to the house,
+and the pot split by chip count at the end. Andrew found it confusing ("betting on diluted money"): the house pays
+winners in full but keeps only half of a losing dollar, over 68 bets a round, so it ends about $12 down and a stack
+dollar was worth about 87c. A second version split the house's result evenly (about $3 each at the end). No house
+gives the same game with nothing to explain at the end.
+
+| | Pot split by chips | House split evenly | **No house (the rule)** |
+|---|---|---|---|
+| A usual night | −$17 to +$16 | −$18 to +$18 | −$16 to +$16 |
+| Goes broke | 1.2% | 1.2% | 1.4% |
+| Best golfer of the day wins the money | 77% | 77% | 77% |
+| Last at the turn finishes top two | 26% | 28% | 28% |
+| The winner changes after hole 15 | 33% | 33% | 34% |
+| A player's worst holes (1 in 20 / 1 in 100) | $4.49 / $6.58 | $4.49 / $6.58 | $4.49 / $7.06 |
+| End-of-round adjustment | a stack dollar worth about 87c | each pays about $3 | none |
 
 ## 2 · What stays as it is
 
@@ -143,7 +145,7 @@ On hole N a player has, in order:
 2. **Score entry**, as today.
 3. **His bet on hole N+1's other matchup**: open all hole, closes when hole N's scores are in.
 4. On the back nine, when it applies: **call out the leader** for hole N+1 (or see that he has been called out).
-5. **The turn**, when the last score goes in: what hole N paid (matchup, bet, doubters, catch-up) and his new value,
+5. **The turn**, when the last score goes in: what hole N paid (his matchup, his bet, the bets against him, catch-up) and his new value,
    then **the reveal** for hole N+1: his next matchup and who bet on whom.
 
 The budget: beyond entering scores, **about 15 seconds of phone per hole**, one decision (the bet), two taps.
@@ -168,20 +170,20 @@ True size, dark. ★ = tappable in the prototype; the rest are states to look at
 | # | Screen | Notes |
 |---|---|---|
 | 1 | Setup → game step | The game as an option for exactly 4 (`scoring.GAMES` list, GameOption), buy-in picker, bets shown before / after. Handicaps are required: say what happens when one is missing. |
-| 2 | Today's game slides | 032's player: one small scene + one headline per slide. About six: the buy-in · your matchup and the line · your bet on the other matchup · everyone sees the bets, doubters pay · the back-nine call-out · the house is the four of you. |
+| 2 | Today's game slides | 032's player: one small scene + one headline per slide. About six: the buy-in · your matchup and the line · your bet on the other matchup · you bet against the player and he covers it · everyone sees the bets · the back-nine call-out. |
 | 3 | Enter, warm-up hole | No matchup. The first bet slip is open. |
 | 4 ★ | Enter, a front-nine hole | Matchup line, who doubted / backed you, pads, the next-hole bet: not placed → picking → placed → last call → closed. |
 | 5 ★ | The turn | Hole result (won as underdog, lost as favorite, tie) → reveal for the next hole. With bets hidden (the setting): what shows instead. |
 | 6 ★ | Enter, back nine, last place | The call-out: available → made. And the leader's phone: called out, what he risks. |
 | 7 | Broke | The rebuy. And broke with no rebuy left (§6). |
 | 8 | Matches tab | This game's version: the rotation (who you face on each hole), every hole's matchups, lines and bets, your record and what each hole paid. |
-| 9 | Board tab | Standings in dollars. For each player: value now, up / down on the day, how much came from golf and how much from bets. The house's position. Tap a player → the existing round card. |
+| 9 | Board tab | Standings in dollars. For each player: value now, up / down on the day, how much came from his own holes (matchups + bets against him) and how much from his own bets. Tap a player → the existing round card. |
 | 10 | Final | Final standings, who pays whom, and what 035's scorecard card and the recap say for this game. |
 | 11 | Watching (not playing) | What a spectator sees: lines and bets, no bet slip. |
 
 ## 5 · Voice and copy
 
-- Plain English, short (design system → Voice). Say "bet", "line", "matchup", "the house", "buy back in". Not "wager",
+- Plain English, short (design system → Voice). Say "bet", "line", "matchup", "against Sean", "buy back in". Never "the house" or "the pot". Not "wager",
   "odds boost", "ledger", "chips" (players see dollars).
 - Working words to settle with Andrew: the game's name, "call out the leader", "doubted you", "warm-up hole".
 - Tee times are never "Group 1" (irrelevant here with one foursome, but don't introduce it).
@@ -202,8 +204,8 @@ True size, dark. ★ = tappable in the prototype; the rest are states to look at
 
 ## 7 · For the engineer, later (not the design session's job)
 
-- New pure module (working name `js/housemoney.js`): rotation, `line(a, b, hole, scoresSoFar)`, settle a hole, the
-  house's running result and its even split, catch-up eligibility, who pays whom. Everything is derived from scores + bets + rebuys + call-outs; nothing
+- New pure module (working name `js/housemoney.js`): rotation, `line(a, b, hole, scoresSoFar)`, settle a hole (every payment is
+  player to player, rounded to the cent, capped by the payer's stack: matchup first, then bets), catch-up eligibility, who pays whom. Everything is derived from scores + bets + rebuys + call-outs; nothing
   else is stored. One unit test file that reproduces `model/mock.mjs` to the cent.
 - The model's line (starting point, `model/line-sim.mjs`, book 6): a golfer's level `m` = expected strokes over par
   per hole, from the rating. On a hole with stroke index `si` he is expected to score `m × (1 + 0.027 × (9.5 − si))`
