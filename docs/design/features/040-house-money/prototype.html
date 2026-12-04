@@ -1,4 +1,4 @@
-<title>House Money Prototype</title>
+<title>Bet Blitz Prototype</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -409,8 +409,8 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 </style>
 
 <header class="wrap">
-  <div class="lbl">040 · House Money · design prototype · Dec 4</div>
-  <h1>House Money, on the phone</h1>
+  <div class="lbl">040 · Bet Blitz · design prototype · Dec 4</div>
+  <h1>Bet Blitz, on the phone</h1>
   <div class="intro">
     <div>
       <p>Every hole: your matchup plays at a line, and you bet $1 on the other one. These are true-size iPhone 16 frames (393 × 659) in the app's dark theme. <b>Frames marked ★ are tappable</b>: tap scores, a green side, Next hole. Holes 2 and 3 use <b>model/mock.mjs</b>'s scores, lines and bets, settled by the no-house rules, so every screen adds up.</p>
@@ -458,13 +458,13 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
     <li><b>Money has no color.</b> Red is double bogey and amber is a warning, so a loss can't be either. A figure's sign (+ / −) says which way it went; on the Board a bar grows left or right from the middle. Your own numbers are green because they're yours.</li>
     <li><b>The line</b> is mono, signed, exact (+190), always with the money beside it: "$1 to win $1.90". A line that moved since that pairing last played says "was +185". Never why.</li>
     <li><b>Amber for "called out"</b> on the leader's own card label: a what's-at-stake warning. Never for money lost.</li>
-    <li><b>Compact yardage card</b> (68px, already in the app) on every House Money hole, to make room for the ticket.</li>
+    <li><b>Compact yardage card</b> (68px, already in the app) on every Bet Blitz hole, to make room for the ticket.</li>
     <li><b>Your matchup is your card group</b>: your card and your opponent's; the other matchup is the quiet row.</li>
     <li><b>The turn</b> is a full-screen card in two pages, like Switch it up: it goes on its own after 7 seconds, or tap.</li>
   </ul>
   <h2>Open rules (BRIEF §6), drawn as proposals</h2>
   <ul>
-    <li><b>Name.</b> "House Money" everywhere for now. Blocks copy only.</li>
+    <li><b>Name: Bet Blitz</b> (Andrew, Dec 4).</li>
     <li><b>Broke with no rebuy left</b> (drawn): he keeps posting scores, his matchups don't count (his opponent's money is back), no bets.</li>
     <li><b>Short stacks:</b> not drawn yet; see the chat.</li>
     <li><b>Call-out: a choice each hole</b> (drawn), one tap in the bet sheet. Automatic would drop that tap.</li>
@@ -831,7 +831,7 @@ function boardScreen(st) {
 const FIN = { val:{ A:32.40, S:22.60, M:19.40, C:9.60 }, inn:{ A:20, S:20, M:20, C:24 }, golf:{}, bt:{} };
 function finalScreen() {
   const pays = [['C', 'A', 12.40], ['C', 'S', 2.00], ['M', 'S', 0.60]];
-  return `<div class="scr scroll">${topbar(`<button class="ib">${I.share}</button>`)}<span class="lab kick">Final · House Money · Twin Creeks</span>
+  return `<div class="scr scroll">${topbar(`<button class="ib">${I.share}</button>`)}<span class="lab kick">Final · Bet Blitz · Twin Creeks</span>
     <div class="hero" style="margin-top:8px"><h1>You won the day</h1></div><div class="xl you" style="margin:8px 0 4px">+$12.40</div><span class="mu" style="font-size:15px">$32.40 back on your $20</span>
     <div class="sec">${boardRows(FIN, 'A', { final:true })}</div>
     <div class="sec"><span class="lab">Who pays whom</span><div>${pays.map(([a, b, m]) => `<div class="pay"><span>${N[a]}</span><span class="arr">${I.arr}</span><span>${b === 'A' ? 'You' : N[b]}</span><span class="m">${fv(m)}</span></div>`).join('')}</div>
@@ -839,11 +839,11 @@ function finalScreen() {
     <div class="sec"><button class="btn s">Round recap</button></div><div style="height:110px;flex:none"></div></div>${tabbar(2)}`;
 }
 function cardScreen() {
-  return `<div class="scr noTab"><div class="tb"><button class="bk">${I.l}Rounds</button></div><span class="lab kick">Your card · Dec 6</span><div class="hero"><h1>House Money</h1></div>
-    <div class="lcard" style="margin-top:14px"><div class="top"><span class="lab" style="color:var(--text)">Twin Creeks · House Money</span><span class="lab">1st of 4</span></div>
+  return `<div class="scr noTab"><div class="tb"><button class="bk">${I.l}Rounds</button></div><span class="lab kick">Your card · Dec 6</span><div class="hero"><h1>Bet Blitz</h1></div>
+    <div class="lcard" style="margin-top:14px"><div class="top"><span class="lab" style="color:var(--text)">Twin Creeks · Bet Blitz</span><span class="lab">1st of 4</span></div>
       <div><div class="mono big you">+$12.40</div><span class="mu" style="font-size:13px">78 · net 78 · beat Sean, Mike, Chuck</span></div>
       <div class="sc">${[4, 3, 4, 3, 5, 4, 4, 5, 3].map(s => `<span>${s}</span>`).join('')}</div></div>
-    <div class="sec"><span class="lab">The recap line</span><div class="house" style="gap:6px"><span style="font-size:15px;line-height:20px;color:var(--text)">House Money at Twin Creeks. Andrew +$12.40, Sean +$2.60, Mike ${M}60c, Chuck ${M}$14.40. Chuck called Andrew out four times and won one.</span></div></div>
+    <div class="sec"><span class="lab">The recap line</span><div class="house" style="gap:6px"><span style="font-size:15px;line-height:20px;color:var(--text)">Bet Blitz at Twin Creeks. Andrew +$12.40, Sean +$2.60, Mike ${M}60c, Chuck ${M}$14.40. Chuck called Andrew out four times and won one.</span></div></div>
     <p class="mu" style="font-size:13px;line-height:18px;margin:12px 0 0">035's card keeps its layout: the money takes the place of the match result. The recap's leaderboard image ranks by money, with the same line under it.</p></div>`;
 }
 function watchScreen() {
@@ -855,15 +855,15 @@ function watchScreen() {
     <div class="sec"><span class="lab">Standings · thru 3</span>${boardRows(R3, null)}</div><div style="height:110px;flex:none"></div></div>${tabbar(2)}`;
 }
 function setupScreen(st) {
-  const buy = st.buy || 20, games = [['2v2', 'Two against two. Partners stay or switch.'], ['Everyone alone', 'Low net score takes the hole.'], ['House Money', 'Every hole, a matchup at a line. Bet on the other one.'], ['Stroke play', 'Just your score.']];
+  const buy = st.buy || 20, games = [['2v2', 'Two against two. Partners stay or switch.'], ['Everyone alone', 'Low net score takes the hole.'], ['Bet Blitz', 'Every hole, a matchup at a line. Bet on the other one.'], ['Stroke play', 'Just your score.']];
   const g = games.map(([n, d]) => {
-    const sel = n === 'House Money';
+    const sel = n === 'Bet Blitz';
     const set = sel ? `<div class="set"><span class="lab">Buy-in</span><div class="segc">${[10, 20, 50, 100].map(v => `<button class="${v === buy ? 'on' : ''}" data-a="buy" data-v="${v}">$${v}</button>`).join('')}</div>
       <span class="hint">${fm(buy / 20)} matchups and ${fm(buy / 20)} bets, at the line. One rebuy.</span>
       <span class="lab">Bets</span><div class="segc"><button class="${st.after ? '' : 'on'}" data-a="when" data-v="0">Shown before</button><button class="${st.after ? 'on' : ''}" data-a="when" data-v="1">After the hole</button></div>
       <span class="hint">${st.after ? 'Bets stay hidden until the hole is scored.' : 'Everyone sees who bet on whom before they tee off.'}</span>
       ${st.miss ? `<div class="warnrow"><span><b>Chuck has no handicap.</b> The lines need one.</span><button data-a="fix">Add</button></div>` : ''}</div>` : '';
-    return `<div class="opt${sel ? ' sel' : ''}"><div class="top"><span class="rad"></span><b>${n}</b><span class="lab">${n === 'Stroke play' ? 'Any number' : n === 'House Money' || n === '2v2' ? 'Exactly 4' : '2–6'}</span></div><div class="d">${d}</div>${set}</div>`;
+    return `<div class="opt${sel ? ' sel' : ''}"><div class="top"><span class="rad"></span><b>${n}</b><span class="lab">${n === 'Stroke play' ? 'Any number' : n === 'Bet Blitz' || n === '2v2' ? 'Exactly 4' : '2–6'}</span></div><div class="d">${d}</div>${set}</div>`;
   }).join('');
   return `<div class="scr noTab"><div class="tb"><button class="bk">${I.l}Players</button></div>
     <div style="flex:1;overflow:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px"><div class="hero"><h1>Pick a game</h1></div><p class="mu" style="margin:0 0 16px">A foursome.</p>${g}<div style="height:8px"></div></div>
@@ -898,7 +898,7 @@ function scene(i) {
 }
 function slidesScreen(st) {
   const i = st.i || 0, s = SLIDES[i];
-  return `<div class="tg"><div class="tg-top"><span class="lab">Today's game · House Money</span><button data-a="replay">Replay</button></div>
+  return `<div class="tg"><div class="tg-top"><span class="lab">Today's game · Bet Blitz</span><button data-a="replay">Replay</button></div>
     <div class="prog">${SLIDES.map((x, k) => `<i class="${k < i ? 'dn' : k === i ? 'run' : ''}" style="--d:${x.d}ms"><b></b></i>`).join('')}</div>
     <div class="tg-scene" data-a="adv">${scene(i)}</div><div class="reveal" key="${i}"><h1>${s.h}</h1><p>${s.p}</p></div><button class="btn" data-a="noop">Let's play</button></div>`;
 }
@@ -919,7 +919,7 @@ H[13] = { par:3, L:{A:-150,C:150,S:118,M:-118} };
 /* ───────── frames ───────── */
 const F = [
   { g:'Setup and the rules', gp:'Setup gets one new option for exactly four. Today’s game teaches it in six slides.' },
-  { id:'setup', name:'1 · Setup → Pick a game', tags:['★'], note:'House Money grows in place: buy-in and when bets show. Tap the segments.', init:() => ({}), render:setupScreen,
+  { id:'setup', name:'1 · Setup → Pick a game', tags:['★'], note:'Bet Blitz grows in place: buy-in and when bets show. Tap the segments.', init:() => ({}), render:setupScreen,
     act:(st, a, el) => { if (a === 'buy') st.buy = +el.dataset.v; if (a === 'when') st.after = el.dataset.v === '1'; } },
   { id:'setup-hcp', name:'1b · A handicap is missing', note:'The lines need everyone’s handicap. The start button says what’s missing (warn, a problem to fix).', init:() => ({ miss:true }), render:setupScreen, act:(st, a) => { if (a === 'fix') st.miss = false; } },
   { id:'slides', name:'2 · Today’s game', tags:['★'], note:'032’s player, six slides. Tap the scene to skip ahead.', init:(f) => ({ i:0 }), render:slidesScreen, start:(st, f) => slideTimer(st, f),
