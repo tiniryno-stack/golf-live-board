@@ -755,6 +755,7 @@ function fullTurn(st) {
       <div><div class="tile"><span class="n">${N[o]}</span><span class="l">${fl(H[n].L[o])}</span></div><div class="bk2">${chipsOn(o, 1300)}</div></div></div>
     <span class="lab late" style="--dl:2000ms;margin:18px 0 8px;display:block">This hole</span>
     <div class="pills late" style="--dl:2100ms"><div class="win"><span class="lab you">Win</span><b>${fm(w.win)}</b></div><div><span class="lab">Risk</span><b>${fm(w.lose)}</b></div></div>
+    <div class="lst late" style="--dl:2500ms;margin-top:8px"><div class="r"><span class="t">Your matchup v ${N[o]}<small>${L > 0 ? 'underdog' : 'favorite'} at ${fl(L)}</small></span><span class="a">${L > 0 ? `$1 to win ${fm(L / 100)}` : `${fm(-L / 100)} to win $1`}</span></div>${st.hidden ? '' : ALL.filter(x => { const b = betOf(st, n, x); return b && b !== 'pass' && b[0] === o; }).map(x => `<div class="r"><span class="t">${N[x]}\u2019s $1 on ${N[o]}<small>against you: lose and you pay his line</small></span><span class="a">${fm(lineWin(H[n].L[o], 1))} to win $1</span></div>`).join('')}</div>
     <p class="late" style="--dl:2800ms;margin-top:14px">${mb && mb !== 'pass' ? `Your $1 is on <b>${N[mb[0]]}</b> ${fl(H[n].L[mb[0]])}.` : 'No bet from you this hole.'}</p>`;
   const D1 = (st.D1 || 8000), D2 = (st.D2 || 7500);
   return `<div class="full${st.fpaused ? ' paused' : ''}" data-k="full" style="--el:${st.fe || 0}ms"><div class="prog"><i class="${page ? 'dn' : 'run'}" style="--d:${D1}ms"><b></b></i><i class="${page ? 'run' : ''}" style="--d:${D2}ms"><b data-k="bar${page}"></b></i></div>
