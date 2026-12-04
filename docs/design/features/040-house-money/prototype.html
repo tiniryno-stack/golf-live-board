@@ -118,15 +118,15 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
   --shadow-float:0 8px 24px rgba(0,0,0,0.45);--shadow-dock:inset 0 1px 0 rgba(255,255,255,0.10),0 0 28px rgba(255,255,255,0.06);
   --glow-you:0 0 20px rgba(61,220,132,0.35);--ease-grow:cubic-bezier(0.2,0.8,0.2,1);--blur-swap:8px;--peek:0.6;
   --glass:rgba(21,23,27,0.92);--glass-line:rgba(255,255,255,0.09);--shadow-sheet:0 -8px 32px rgba(0,0,0,0.5);
-  position:relative;width:393px;height:659px;overflow:hidden;background:var(--bg);color:var(--text);font:500 15px/20px var(--font-sans);-webkit-font-smoothing:antialiased;color-scheme:dark}
+  position:relative;width:393px;height:852px;overflow:hidden;background:var(--bg);color:var(--text);font:500 15px/20px var(--font-sans);-webkit-font-smoothing:antialiased;color-scheme:dark}
 .ph svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ph .mono{font-family:var(--font-mono)}
 .ph .lab{font:600 12px/16px var(--font-mono);letter-spacing:1px;text-transform:uppercase;color:var(--text-muted)}
 .ph .mu{color:var(--text-muted)}
 .ph .you{color:var(--cart-you-text)}
 .ph .nw{white-space:nowrap}
-.scr{position:absolute;inset:0;display:flex;flex-direction:column;padding:0 16px 92px;overflow:hidden}
-.scr.noTab{padding-bottom:0}
+.scr{position:absolute;inset:59px 0 0 0;display:flex;flex-direction:column;padding:0 16px 126px;overflow:hidden}
+.scr.noTab{padding-bottom:34px}
 .scr.scroll{overflow-y:auto;scrollbar-width:none}
 .scr.scroll::-webkit-scrollbar{display:none}
 
@@ -228,7 +228,7 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 .side.lit .t .mono{color:var(--cart-you-text)}
 .warnt{color:var(--warn);font-weight:600}
 /* tab bar */
-.tabbar{position:absolute;left:16px;right:16px;bottom:24px;height:68px;border-radius:34px;padding:6px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow-dock);z-index:4}
+.tabbar{position:absolute;left:16px;right:16px;bottom:58px;height:68px;border-radius:34px;padding:6px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow-dock);z-index:4}
 .tabbar span{display:grid;place-items:center;border-radius:28px;color:var(--text-muted)}
 .tabbar span.on{background:var(--surface-3);color:var(--text)}
 .tabbar svg.i{width:22px;height:22px}
@@ -236,7 +236,7 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 .ov{position:absolute;inset:0;z-index:10}
 .still,.still>.scrim,.still>.sheet{animation:none!important}
 .scrim{position:absolute;inset:0;background:var(--scrim);animation:fadeIn .2s both}
-.sheet{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow:auto;background:var(--surface-1);border-radius:28px 28px 0 0;box-shadow:var(--shadow-sheet);padding:8px 16px 24px;animation:sheetUp .3s var(--ease-grow) both}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:90%;overflow:auto;background:var(--surface-1);border-radius:28px 28px 0 0;box-shadow:var(--shadow-sheet);padding:8px 16px 58px;animation:sheetUp .3s var(--ease-grow) both}
 @keyframes sheetUp{from{transform:translateY(100%)}}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
 .sh-head{display:flex;align-items:center;justify-content:space-between;min-height:48px}
@@ -262,7 +262,7 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 .btn{height:60px;border-radius:var(--radius-lg);display:grid;place-items:center;font-size:17px;font-weight:600;width:100%;background:var(--button);color:var(--on-button)}
 .btn.s{background:var(--surface-2);color:var(--text)}
 .btn.dis{background:var(--surface-1);color:var(--text-muted)}
-.toast{position:absolute;left:16px;right:16px;bottom:104px;z-index:9;background:var(--surface-2);border-radius:var(--radius-lg);box-shadow:var(--shadow-float);padding:12px 14px;display:flex;align-items:center;gap:10px;animation:toastUp .3s var(--ease-grow) both;font-size:15px;text-align:left;width:auto}
+.toast{position:absolute;left:16px;right:16px;bottom:138px;z-index:9;background:var(--surface-2);border-radius:var(--radius-lg);box-shadow:var(--shadow-float);padding:12px 14px;display:flex;align-items:center;gap:10px;animation:toastUp .3s var(--ease-grow) both;font-size:15px;text-align:left;width:auto}
 .toast.big{padding:12px 16px}
 .toast .tx{display:flex;flex-direction:column;flex:1}
 .toast .tx b{font-size:17px;line-height:22px;font-weight:600}
@@ -272,7 +272,7 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 .toast.go{animation:fadeOut .25s both}
 @keyframes toastUp{from{transform:translateY(24px);opacity:0}}
 /* full-screen card (the turn, option 3) */
-.full{position:absolute;inset:0;z-index:12;background:var(--bg);display:flex;flex-direction:column;padding:16px 20px 24px;animation:fadeIn .2s both}
+.full{position:absolute;inset:0;z-index:12;background:var(--bg);display:flex;flex-direction:column;padding:71px 20px 58px;animation:fadeIn .2s both}
 .prog{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;height:3px;margin:4px 0 18px}
 .prog i{background:var(--surface-3);border-radius:2px;overflow:hidden;display:block}
 .prog i b{display:block;height:100%;width:0;background:var(--text)}
@@ -371,7 +371,7 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 .warnrow b{color:var(--warn);font-weight:600}
 .warnrow button{font-weight:600;min-height:40px;padding:0 4px}
 /* today's game */
-.tg{position:absolute;inset:0;display:flex;flex-direction:column;padding:12px 20px 24px}
+.tg{position:absolute;inset:0;display:flex;flex-direction:column;padding:63px 20px 58px}
 .tg-top{display:flex;align-items:center;justify-content:space-between;height:40px}
 .tg-top button{font-weight:600;color:var(--text-muted);min-height:44px}
 .tg-scene{height:282px;position:relative;margin:8px 0 18px;border-radius:var(--radius-2xl);background:var(--surface-1);overflow:hidden;cursor:pointer}
@@ -488,6 +488,15 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 .nxt{height:60px;border-radius:var(--radius-lg);box-shadow:inset 0 0 0 1.5px var(--line);background-image:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1.5px dashed var(--text-muted);box-shadow:none}
 .nxt b{font:700 22px/24px var(--font-mono)}
 .nxt .lab{font-size:12px;line-height:14px}
+.sbar{position:absolute;left:0;right:0;top:0;height:59px;display:flex;align-items:center;justify-content:space-between;padding:4px 34px 0 48px;font-size:17px;font-weight:600;z-index:20;pointer-events:none;color:var(--text)}
+.sbar .isl{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000}
+.sbar .ico{display:flex;gap:6px;align-items:center}
+.hline{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--text);z-index:20;pointer-events:none}
+/* the next hole's bet: a small card for the next hole, peeking above the tab bar */
+.nextc{border-radius:var(--radius-xl);background:var(--surface-1);padding:10px 12px 12px}
+.nh{display:flex;align-items:baseline;gap:8px;height:28px;padding:0 4px;margin-bottom:6px;white-space:nowrap}
+.nh .nhn{font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.3px}
+.nh .lk{margin-left:auto;font-weight:600;font-size:15px;align-self:center;padding:8px 0 8px 12px;margin-top:-8px;margin-bottom:-8px}
 .endcard{position:absolute;inset:0;z-index:12;background:var(--scrim);display:grid;place-items:center;padding:24px}
 .endcard div{background:var(--surface-1);border-radius:var(--radius-2xl);padding:20px;display:flex;flex-direction:column;gap:12px;width:100%}
 .endcard p{margin:0;color:var(--text-muted)}
@@ -505,7 +514,7 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
   <h1>Bet Blitz, on the phone</h1>
   <div class="intro">
     <div>
-      <p>Every hole: your matchup plays at a line, and you bet $1 on the other one. These are true-size iPhone 16 frames (393 × 659) in the app's dark theme. <b>Frames marked ★ are tappable</b>: tap scores, a green side, Next hole. Holes 2 and 3 use <b>model/mock.mjs</b>'s scores, lines and bets, settled by the no-house rules, so every screen adds up.</p>
+      <p>Every hole: your matchup plays at a line, and you bet $1 on the other one. These are true-size iPhone 16 frames as the home screen app (393 × 852) in the app's dark theme. <b>Frames marked ★ are tappable</b>: tap scores, a green side, Next hole. Holes 2 and 3 use <b>model/mock.mjs</b>'s scores, lines and bets, settled by the no-house rules, so every screen adds up.</p>
       <p>Players: <b>Andrew</b> (this phone, green), Sean, Mike, Chuck. $20 buy-in. Numbers past hole 4 are examples.</p>
     </div>
     <div>
@@ -550,7 +559,8 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
     <li><b>Money has no color.</b> Red is double bogey and amber is a warning, so a loss can't be either. A figure's sign (+ / −) says which way it went; on the Board a bar grows left or right from the middle. Your own numbers are green because they're yours.</li>
     <li><b>The line</b> is mono, signed, exact (+190), always with the money beside it: "$1 to win $1.90". A line that moved since that pairing last played says "was +185". Never why.</li>
     <li><b>Amber for "called out"</b> on the leader's own card label: a what's-at-stake warning. Never for money lost.</li>
-    <li><b>Compact yardage card</b> (68px, already in the app) on every Bet Blitz hole, to make room for the ticket.</li>
+    <li><b>Sizes.</b> Frames are the home screen app on an iPhone 16 (393 × 852; the content area runs from the status bar to the tab bar). In Safari (393 × 659) Enter has about 100px less: the yardage card goes compact (68px, already in the app) and the next hole's card drops its header row, leaving one line "Hole 3 · your bet · Pass" above the two sides.</li>
+    <li><b>The next hole's bet is a small card for that hole</b>, sitting where Next hole goes: "Hole 3 · Par 4 · your bet", Pass, then the two sides in green. Like the next thing peeking up from the bottom. Next hole comes back once you bet or pass.</li>
     <li><b>Your matchup is your card group</b>: your card and your opponent's; the other matchup is the quiet row.</li>
     <li><b>The turn</b> is a full-screen card in three pages, like Switch it up: what the hole paid, the bets are in (who backs you, who backs him), what is riding on the next hole. Page 1 shows the money moving: a coin flies between the players for every dollar that moved, and your total counts up as they land. About 8 to 12 seconds a page; press and hold to pause, tap to skip ahead.</li>
     <li><b>Money coming to you is green</b> (Andrew, Dec 4): coins landing on you, your winning amounts and your total when it's up. It's yours, so it's cart-you. Money going out stays plain text, never red.</li>
@@ -709,13 +719,14 @@ function footB(st) {
   const n = st.h + 1, s = betState(st), b = st.bets[n], [x, y] = other(n, st.me), L = H[n].L;
   if (st.broke) return `<div class="foot"><div class="status"><span>Out of money · <b>no bets</b></span></div>${nextBtn(st)}</div>`;
   const prev = (p) => H[n - 3] && H[n - 3].L && H[n - 3].L[p] !== L[p] ? ` · was ${fl(H[n - 3].L[p])}` : '';
+  const par = H[n].par || 4;
+  const card = (sub, right, sides) => `<div class="foot"><div class="nextc"><div class="nh"><span class="nhn">Hole ${n}</span><span class="mu">Par ${par}</span><span class="mu">· ${sub}</span>${right}</div><div class="ticket">${sides}</div></div></div>`;
   if (st.callout === 'open') {
-    return `<div class="foot"><div class="status"><span class="nw">Call out the leader, next hole</span></div><div class="ticket t3"><span class="nxt"><span class="lab">Hole</span><b>${n}</b></span><button class="side lit" data-a="call"><span class="t">Call out Andrew</span><span class="w">$1 wins $3.58</span></button><button class="side" data-a="nocall"><span class="t">Not this hole</span><span class="w">Bet as usual</span></button></div></div>`;
+    return card('call out the leader', '', `<button class="side lit" data-a="call"><span class="t">Call out Andrew</span><span class="w">$1 wins $3.58</span></button><button class="side" data-a="nocall"><span class="t">Not this hole</span><span class="w">Bet as usual</span></button>`);
   }
   if (s === 'open' || s === 'last') {
-    const co = st.callout === 'made' ? `<span class="nw"><b>Andrew’s called out</b> · hole ${n} bet</span>` : '';
-    const head = s === 'last' ? `<span class="you nw" style="font-weight:600">Last call ${cd(st)}</span><span class="nw">· bet on the next hole</span>` : co || `<span class="nw">Bet on the next hole</span>`;
-    return `<div class="foot"><div class="status">${head}<button class="lk" data-a="pass">Pass</button></div><div class="ticket t3"><span class="nxt"><span class="lab">Hole</span><b>${n}</b></span>${[x, y].map(p => `<button class="side lit" data-a="bet" data-p="${p}"><span class="t">${N[p]} <span class="mono">${fl(L[p])}</span></span><span class="w">${prev(p) ? 'wins' : '$1 wins'} ${fm(lineWin(L[p], 1))}${prev(p)}</span></button>`).join('')}</div></div>`;
+    const sub = s === 'last' ? `<span class="you" style="font-weight:600">last call ${cd(st)}</span>` : st.callout === 'made' ? 'Andrew’s called out · your bet' : 'your bet';
+    return card(sub, '<button class="lk" data-a="pass">Pass</button>', [x, y].map(p => `<button class="side lit" data-a="bet" data-p="${p}"><span class="t">${N[p]} <span class="mono">${fl(L[p])}</span></span><span class="w">$1 wins ${fm(lineWin(L[p], 1))}${prev(p)}</span></button>`).join(''));
   }
   const txt = s === 'placed' ? `<span>Hole ${n} bet: <b>${fm(b[1])} on ${N[b[0]]}</b> to win ${fm(lineWin(L[b[0]], b[1]))}</span>` : s === 'passed' ? `<span>Hole ${n}: <b>you passed</b></span>` : `<span>Hole ${n}: <b>no bet</b></span>`;
   return `<div class="foot"><div class="status">${st.phase === 'closed' ? I.lock.replace('class="i"', 'class="i" style="width:16px;height:16px"') : ''}${txt}${st.phase === 'closed' ? '' : '<button class="lk" data-a="unbet">Change</button>'}</div>${nextBtn(st)}</div>`;
@@ -731,7 +742,7 @@ function footC(st) {
   return `<div class="foot"><div class="status">${txt}${st.phase === 'closed' ? '' : `<button class="lk" data-a="sheet">${s === 'open' || s === 'last' ? 'Bet' : 'Change'}</button>`}</div>${nextBtn(st)}</div>`;
 }
 function enterScreen(st) {
-  const h = st.h, opt = st.opt, compact = opt !== 'A';
+  const h = st.h, opt = st.opt, compact = false;
   const res = st.turn2 ? turnCard(st) : '';
   const slide = `<div class="sl${st.slideIn ? ' in' : ''}" data-k="sl${st.h}">${yardage(h, compact, res)}${cardsHtml(st, h)}</div>`;
   const out = st.oldSlide ? `<div class="sl out">${st.oldSlide}</div>` : '';
@@ -1133,10 +1144,11 @@ stage.innerHTML = F.map(f => f.g ? `<div class="grp" id="g-${f.g.replace(/\W+/g,
    <div class="box"><div class="scaler"><div class="ph"></div></div></div></section>`).join('');
 document.getElementById('jump').innerHTML = '<a href="#money">Money</a>' + F.filter(f => f.g).map(f => `<a href="#g-${f.g.replace(/\W+/g, '-').toLowerCase()}">${esc(f.g.split(':')[0])}</a>`).join('');
 const els = (f) => { const fr = document.getElementById('f-' + f.id); return { fr, ph: fr.querySelector('.ph') }; };
+const SBAR = `<div class="sbar"><span>9:41</span><span class="isl"></span><span class="ico"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="currentColor"/></svg></span></div><i class="hline"></i>`;
 function draw(f) {
   const { ph } = els(f);
   const had = new Set([...ph.querySelectorAll('[data-k]')].map(e => e.dataset.k));
-  ph.innerHTML = f.render(f.st);
+  ph.innerHTML = f.render(f.st) + SBAR;
   ph.querySelectorAll('[data-k]').forEach(e => { if (had.has(e.dataset.k) || (f.st && f.st.still)) e.classList.add('still'); });
   if (f.st) f.st.popped = null;
 }
@@ -1201,7 +1213,7 @@ document.getElementById('mPrev').onclick = () => { mi = (mi + MS.length - 1) % M
 document.getElementById('mNext').onclick = () => { mi = (mi + 1) % MS.length; drawMoney(); };
 drawMoney();
 /* fit a 393px phone into a narrower screen */
-function fit() { const w = Math.min(393, document.documentElement.clientWidth); const k = w / 393; document.querySelectorAll('.box').forEach(b => { const sc = b.querySelector('.scaler'); sc.style.transform = k < 1 ? `scale(${k})` : ''; b.style.width = k < 1 ? w + 'px' : ''; b.style.height = k < 1 ? 659 * k + 'px' : ''; }); }
+function fit() { const w = Math.min(393, document.documentElement.clientWidth); const k = w / 393; document.querySelectorAll('.box').forEach(b => { const sc = b.querySelector('.scaler'); sc.style.transform = k < 1 ? `scale(${k})` : ''; b.style.width = k < 1 ? w + 'px' : ''; b.style.height = k < 1 ? 852 * k + 'px' : ''; }); }
 fit(); new ResizeObserver(fit).observe(document.documentElement);
 }
 </script>
