@@ -1247,6 +1247,10 @@ Still open: nothing blocking. Design direction (section 9) is final.
   (`homeview.sleeveCrew`, PLAN §7.4: the leader / runner-up when the headline already gives your place, else your place;
   → Crew) and **All rounds ›** (→ Rounds' list). No crew: All rounds only; no cards: no sleeve. Plates behind the front
   fade out from d = 1 to 0.7 (`poseOne`), so a card coming forward shows its real face early.
+- **Home without the sleeve (Dec 5, Andrew: "the cards hide behind the drawer… that drawer for all rounds doesn't
+  need to be there").** The 039 sleeve is gone (no crew standing / All rounds row under the wallet, no 20 px tuck, Home
+  no longer runs on under the dock): the wallet shows its cards whole with "N of M" under them; All rounds = the dock's
+  Rounds tab. `homeModel` has no `sleeve`; `sleeveCrew` / `TUCK` removed.
 - **040 · Bet Blitz (Dec 4–5, `docs/design/features/040-house-money/SPEC.md`).** A new game for exactly 4 (game id
   `betblitz`, only reachable from Setup's Game step; every other game unchanged). Rounds carry
   `settings.betblitz = { buyIn: 10|20|50|100, betsShown: 'before'|'after' }` with `game: 'none'`, `handicapMode: 'offLow'`;

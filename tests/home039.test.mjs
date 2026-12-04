@@ -4,7 +4,7 @@
 // the tee sheet (lobby.teeSheet); Standings' header and 038's Full board chip (kept from 037's test).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { homeModel, ladder, passOf, resultOf, resultSentence, finishUnits, lineResult, topKey, COPY, GAME_PHRASE, GAME_SHORT, allRounds, nextFields, walletItems, walletFit, poseOne, settleTo, rubber, EDGES, sleeveCrew } from '../js/homeview.js';
+import { homeModel, ladder, passOf, resultOf, resultSentence, finishUnits, lineResult, topKey, COPY, GAME_PHRASE, GAME_SHORT, allRounds, nextFields, walletItems, walletFit, poseOne, settleTo, rubber, EDGES } from '../js/homeview.js';
 import { isHub, hubTab, dockSet, needsRebuild, HUB_TABS } from '../js/hub.js';
 import { teeSheet } from '../js/lobby.js';
 import { buildLocker, boardChip, boardHref, BOARD_ACT } from '../js/locker.js';
@@ -146,14 +146,8 @@ test('§1 the wallet fit + physics (sleeve pass): all spare height, up to 4 edge
   assert.ok(rubber(-1, 5) > -1 && rubber(5, 5) < 5, 'rubber band at both ends');
 });
 
-test('sleeve: the crew standing (leader when the headline has your place), All rounds; no cards → no sleeve', () => {
-  const C = { ...CREWS };
-  assert.deepEqual(sleeveCrew(C, { rung: 'crew' }), { id: 'crew-1', name: 'Founders Crew', line: 'Sean leads' });
-  assert.equal(sleeveCrew(C, { rung: 'recent' }).line, 'You’re 2nd');
-  assert.equal(sleeveCrew({ ...C, standing: { place: '1st', iLead: true, next: 'Sean' } }, { rung: 'crew' }).line, 'Sean is 2nd');
-  assert.equal(sleeveCrew(null, {}), null);
-  assert.ok(homeModel({ ...base, rounds: [], locker: locker(['ev1', 'ev2']) }).sleeve, 'cards → a sleeve');
-  assert.equal(homeModel({ ...base, rounds: [], locker: { cards: [], rows: [] } }).sleeve, null, 'member card only → none');
+test('Dec 5: no sleeve under the wallet (the cards show whole; All rounds is the Rounds tab)', () => {
+  assert.equal(homeModel({ ...base, rounds: [], locker: locker(['ev1', 'ev2']) }).sleeve, undefined);
 });
 
 test('PLAN §4 set A: the ladder in plain full sentences (one copy table)', () => {

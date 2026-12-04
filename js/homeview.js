@@ -100,7 +100,6 @@ export const WORDS = {
   liveNow: 'Live now',
   onTheTee: 'On the tee',
   count: (i, n) => (n > 1 ? `${i} of ${n}` : ''),
-  allRounds: 'All rounds',
   standings: 'Standings',
   leads: (n) => (n ? `${n} leads` : 'Standings'),
   isSecond: (n) => `${n} is 2nd`,
@@ -328,26 +327,8 @@ export function homeModel({
   const headlineArgs = { live, passes, newestPack: packs.length ? packs[packs.length - 1] : null, opened, rounds, crews, today, locker, rowOf, personId, meName };
   const headline = ladder(headlineArgs);
   const liveStrip = live ? { code: live.code, hole: live.live?.hole || null, line: live.live?.line || [live.course, live.game].filter(Boolean).join(' · ') } : null;
-  const hasCards = items.some((it) => it.kind === 'card' || it.kind === 'pack');
-  const sleeve = hasCards ? { crew: sleeveCrew(crews, headline) } : null;
-  return { brandNew, nudge, headline, items, join: !items.length, live: liveStrip, sleeve };
-}
-
-/**
- * 039 sleeve · the crew standing under the wallet (PLAN §7.4): when the headline already gives your place, the leader
- * (or the runner-up when you lead); otherwise your place. null with no crew. → { id, name, line }
- */
-export function sleeveCrew(crews, headline) {
-  if (!crews?.list?.length) return null;
-  const s = crews.standing || {};
-  const id = crews.currentId || crews.list[0].id;
-  const name = crews.name || 'Your crew';
-  let line;
-  if (headline?.rung === 'crew' && s.place) line = s.iLead ? (s.next ? WORDS.isSecond(s.next) : WORDS.youLead) : WORDS.leads(s.leader);
-  else if (s.place) line = WORDS.yourPlace(s.place);
-  else if (s.myRounds != null && crews.rounds) line = WORDS.unranked(s.myRounds);
-  else line = WORDS.standings;
-  return { id, name, line };
+  // Dec 5 (Andrew): no sleeve under the wallet any more. The cards show whole; All rounds is the dock's Rounds tab.
+  return { brandNew, nudge, headline, items, join: !items.length, live: liveStrip };
 }
 
 /** The result of the round behind a card (locker row through the engine), else its stored result line. */
@@ -402,16 +383,15 @@ export function topKey(item) {
 // ───────────────────────────────────────────── the wallet's geometry (pure part of the physics, SPEC §1)
 
 export const EDGE = 48; // px of each card behind the front that peeks above it
-export const EDGES = { app: 4, safari: 2 }; // 039 sleeve pass: as many as fit, up to these
+export const EDGES = { app: 4, safari: 2 }; // as many as fit, up to these
 export const MIN_FRONT = 240; // the front card never shrinks below this before an edge drops
-export const TUCK = 20; // px of the front card that sit inside the sleeve
 export const STEP = 170; // px of drag = one card back in time
 
 /**
- * The wallet's fit for a box `Wc` wide with `Hc` px to spare above the sleeve (039 sleeve pass): the front card full
+ * The wallet's fit for a box `Wc` wide with `Hc` px to spare: the front card full
  * width at 7:5 (shrinking to fit, never under MIN_FRONT before an edge drops), as many 48 px edges as fit (app ≤ 4,
- * Safari ≤ 2). The front's bottom TUCK px sit inside the sleeve. → { K, CW, CH, need } (need = the wallet's height:
- * 8 above the top edge + the edges + the card; the sleeve takes whatever height is left, down to the dock).
+ * Safari ≤ 2). → { K, CW, CH, need } (need = the wallet's height:
+ * 8 above the top edge + the edges + the card).
  */
 export function walletFit(Wc, Hc, n, { app = false } = {}) {
   let K = Math.max(0, Math.min(n - 1, app ? EDGES.app : EDGES.safari));

@@ -14,7 +14,7 @@ import { matchState } from '../riderview.js';
 import { homeCrewData, crewNames } from './crew.js';
 import { homeLockerData, homeLockerState, startHomeLocker, lockerName, frontHtml, backHtml, lockerPerson, MARK, EDGE as CARD_EDGE } from './locker.js';
 import { chromePack } from './pack.js';
-import { homeModel, topKey, walletFit, poseOne, rubber, settleTo, STEP, TUCK, WORDS } from '../homeview.js';
+import { homeModel, topKey, walletFit, poseOne, rubber, settleTo, STEP, WORDS } from '../homeview.js';
 import { shortDay } from '../locker.js';
 import { whatsNew } from '../whatsnew.js';
 import { standings as bbStandings, money } from '../betblitz.js';
@@ -246,21 +246,11 @@ function plateHtml(it) {
   return `<span class="wel lkf-rookie" aria-hidden="true"><span class="lk-mat"></span>${el(it.kind === 'member' ? WORDS.member : '', '')}</span>`;
 }
 
-function walletHtml(items, sleeve) {
+function walletHtml(items) {
   if (!items.length) return '';
-  return `<div class="hm-wallet wl${sleeve ? ' tuck' : ''}" data-n="${items.length}" aria-label="Your wallet: the next round in front, your cards behind. Drag down to go back; tap a card to flip it.">${items
+  return `<div class="hm-wallet wl" data-n="${items.length}" aria-label="Your wallet: the next round in front, your cards behind. Drag down to go back; tap a card to flip it.">${items
     .map((it, i) => `<div class="wc" data-i="${i}" data-key="${esc(it.key)}"><div class="wci">${faceHtml(it)}${plateHtml(it)}</div></div>`).join('')}</div>
-    ${sleeve ? sleeveHtml(sleeve) : '<div class="wct"><span class="ts-label n"></span></div>'}`;
-}
-
-/** 039 sleeve: under the front card (its bottom tucked in), down to the dock: N of M, then the crew standing → Crew,
- *  All rounds → Rounds' list. The scroll pocket clips at its lip. */
-function sleeveHtml(sl) {
-  const c = sl.crew;
-  const crew = c ? `<button class="hm-screw" data-act="go" data-v="#/season" aria-label="${esc(c.name)} standings: ${esc(c.line)}">
-      <span class="ts-label ellipsis">${esc(c.name)}</span><b class="ts-row ellipsis">${esc(c.line)}</b></button>` : '<span class="spacer"></span>';
-  return `<div class="hm-sleeve"><span class="ts-label n"></span><div class="hm-srow">${crew}
-      <button class="hm-sall" data-act="go" data-v="#/rounds">${esc(WORDS.allRounds)}${icon('fwd', 18)}</button></div></div>`;
+    <div class="wct"><span class="ts-label n"></span></div>`;
 }
 
 function codeField() {
@@ -285,10 +275,8 @@ function geo(wl) {
   const n = wl.querySelectorAll('.wc').length;
   wl.style.height = '';
   wl.classList.remove('sized');
-  // 039 sleeve pass: the wallet takes the spare height above the sleeve (the sleeve at its smallest), then sizes to
-  // what it needs; the sleeve grows into the rest, down to the dock, so nothing under the cards is empty.
-  const tuck = wl.classList.contains('tuck') ? TUCK : 0;
-  const Wc = wl.clientWidth, spare = wl.clientHeight + tuck;
+  // The wallet takes the spare height, then sizes to what it needs (as many 48 px edges as fit).
+  const Wc = wl.clientWidth, spare = wl.clientHeight;
   const f = walletFit(Wc, spare, n, { app: STANDALONE });
   wl.classList.add('sized');
   wl.style.height = `${f.need}px`;
@@ -310,7 +298,7 @@ function pose() {
   });
   const fi = Math.max(0, Math.min(g.n - 1, Math.round(W.p)));
   W.frontKey = W.keys[fi] || null;
-  const ct = wl.parentElement?.querySelector('.hm-sleeve .n, .wct .n');
+  const ct = wl.parentElement?.querySelector('.wct .n');
   if (ct) ct.textContent = WORDS.count(fi + 1, g.n);
 }
 
@@ -456,7 +444,7 @@ export default {
     return `<div class="plain home hm39${STANDALONE ? ' hm-app' : ''}">
       ${nudgeHtml(m.nudge)}
       ${headlineHtml(m.headline)}
-      ${m.join ? `<div class="hm-join">${codeField()}</div>` : walletHtml(m.items, m.sleeve)}
+      ${m.join ? `<div class="hm-join">${codeField()}</div>` : walletHtml(m.items)}
     </div>`;
   },
   mount(content, app) {
