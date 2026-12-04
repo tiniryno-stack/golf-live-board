@@ -202,7 +202,7 @@ async function loadFrom(app, code) {
     s.settings = { ...s.settings, ...settings };
     // The same game as last time (the course isn't copied).
     const nCarts = (ev.roster.teams || []).length;
-    s.game = ryder ? 'ryder' : settings.pairs ? '2v2' : settings.solo ? 'match' : nCarts === 4 || nCarts === 3 ? 'carts' : 'scorecard';
+    s.game = ryder ? 'ryder' : settings.betblitz && ev.roster.players.length === 4 ? 'betblitz' : settings.pairs ? '2v2' : settings.solo ? 'match' : nCarts === 4 || nCarts === 3 ? 'carts' : 'scorecard';
     s.pairSwitch = settings.pairSwitch || 'never';
     if (settings.pairs) s.settings.pairTeamScore = settings.holePoint ? 'bestBall' : settings.teamScore || 'bestBall'; // 032 §6
     if (Array.isArray(rotation) && rotation.length === 2) s.schedule = 'turn';
@@ -413,6 +413,7 @@ function problems(s) {
   }
   if (s.game !== 'scorecard' && gameFix(s.game, s.players.length)) out.push(`${GAMES.find((g) => g.id === s.game).name}: ${gameFix(s.game, s.players.length)}`);
   if (gameOf(s) === 'carts' && !hasFullTeams(s)) out.push('Put 2 players in each cart.');
+  if (gameOf(s) === 'betblitz' && noHcp(s).length) out.push(`Add ${firstOf(noHcp(s)[0])}’s handicap first (on Players).`);
   return out;
 }
 
@@ -451,8 +452,10 @@ function buildRound(s) {
   }));
   const nGroups = Math.max(...players.map((p) => Number(p.groupId.slice(1))));
   const teams = game === 'carts' ? cartIds(s).map((id) => ({ id, name: teamName(s, id).slice(0, 20) })) : [];
-  const { pairTeamScore: _pts, ...base } = s.settings;
-  const settings = game === 'carts'
+  const { pairTeamScore: _pts, betblitz: _bb, ...base } = s.settings;
+  const settings = game === 'betblitz'
+    ? { ...base, game: 'none', solo: false, pairs: false, rotationMode: 'fixed', rotation, handicapMode: 'offLow', allowancePct: 100, betblitz: bbOf(s) } // 040
+    : game === 'carts'
     ? { ...base, solo: false, pairs: false, rotation, ...hp, ...(three || hp.holePoint ? { rotationMode: 'fixed' } : {}), ...(hp.holePoint ? { game: 'rotationMatch' } : {}) }
     : game === '2v2'
       ? { ...base, game: 'rotationMatch', solo: false, pairs: true, pairSwitch: s.pairSwitch, rotationMode: 'fixed', rotation, ...hp, ...(s.pairSwitch !== 'never' ? { dayBy: 'stretches' } : {}) }
@@ -765,9 +768,28 @@ const PARTNER_TIP = {
   turn: 'A new partner at the turn. Each nine is its own match.',
 };
 
+// 040 Bet Blitz: buy-in + when bets show, kept on s.settings.betblitz (only saved for a Bet Blitz round).
+const BB_UNIT = { 10: '50c', 20: '$1', 50: '$2.50', 100: '$5' };
+const bbOf = (s) => {
+  const b = s.settings.betblitz || {};
+  return { buyIn: [10, 20, 50, 100].includes(Number(b.buyIn)) ? Number(b.buyIn) : 20, betsShown: b.betsShown === 'after' ? 'after' : 'before' };
+};
+const noHcp = (s) => s.players.filter((p) => p.strokes === '' || p.strokes == null || Number.isNaN(Number(p.strokes)));
+const firstOf = (p) => p.firstName || String(p.name || '').split(' ')[0];
+
 /** The picked 2v2's own settings, inside its row (031 §2.3): Partners, and Opponents with 8. */
 function gameSettings(s, id) {
   const n = s.players.length;
+  if (id === 'betblitz') {
+    const b = bbOf(s), u = BB_UNIT[b.buyIn];
+    const warn = noHcp(s).map((p) => `<p class="tt-alone bb-hcp"><i></i><span>${esc(firstOf(p))} has no handicap. The lines need one.</span><button class="link-btn" data-act="setup-go" data-v="players">Add</button></p>`).join('');
+    return `<div class="gs-set"><span class="ts-label">Buy-in</span>
+      ${optSeg('setup-bb', [['10', '$10', '50c bets'], ['20', '$20', '$1 bets'], ['50', '$50', '$2.50 bets'], ['100', '$100', '$5 bets']], String(b.buyIn)).replace(/data-act="setup-bb"/g, 'data-act="setup-bb" data-k="buyIn"')}
+      <p class="gs-hint">${esc(`${u} matchups and ${u} bets, at the line. One rebuy.`)}</p>
+      <span class="ts-label">Bets</span>
+      ${optSeg('setup-bb', [['before', 'Shown', 'before the hole'], ['after', 'Hidden', 'until it’s scored']], b.betsShown).replace(/data-act="setup-bb"/g, 'data-act="setup-bb" data-k="betsShown"')}
+      <p class="gs-hint">${b.betsShown === 'after' ? 'Nobody sees who bet on whom until the hole is scored.' : 'Everyone sees the bets when the lines close, before the hole.'}</p>${warn}</div>`;
+  }
   if (id === '2v2') {
     return `<div class="gs-set"><span class="ts-label">Partners</span>
       ${optSeg('setup-pairswitch', [['never', 'Keep', 'all 18'], ['six', 'Switch', 'every 6'], ['turn', 'Switch', 'at the turn']], s.pairSwitch)}
@@ -802,7 +824,8 @@ function gameView(s) {
       <button class="g-row gs-face" data-act="setup-game" data-v="${g.id}" aria-pressed="false">${face}</button>
       <div class="g-card gs-card" aria-current="true"><button class="gs-face" data-act="setup-game" data-v="${g.id}" aria-pressed="true">${face}</button>${gameSettings(s, g.id)}</div></div>`;
   }).join('');
-  const next = gameNext(pick);
+  const missing = pick === 'betblitz' ? noHcp(s) : [];
+  const next = missing.length ? { to: 'players', label: `Add ${firstOf(missing[0])}’s handicap first` } : gameNext(pick);
   return `${topBar(s)}${headline(`Step 3 · Game · ${n} player${n === 1 ? '' : 's'}`, 'Pick a game', esc(shape))}
     <div class="gs-list">${rows}</div>
     ${bottom(next.label, 'setup-go', { v: next.to })}`;
@@ -1339,7 +1362,7 @@ function teeView(s) {
   };
   const last = groups[groups.length - 1] || [];
   const add = !one && last.length >= 4 ? `<button class="add-row tt-add" data-act="setup-tt-add">${icon('plus', 20)}<span>Add a tee time</span></button>` : '';
-  const label = { '2v2': '2v2', match: 'Everyone alone', scorecard: 'Stroke play' }[game] || 'Stroke play';
+  const label = { '2v2': '2v2', match: 'Everyone alone', scorecard: 'Stroke play', betblitz: 'Bet Blitz' }[game] || 'Stroke play';
   const sub = one ? 'One group. Times are optional.'
     : sel != null ? `Now tap who ${esc(nm(sel))} swaps with.`
       : groups.length === 1 && n > 4 ? `${n} in one group is fine for Everyone alone. Add a tee time to split it.` : 'Tap two names to swap. Times are optional.';
@@ -1985,7 +2008,7 @@ export default {
       if (issues.length) {
         const where = cardProblem(s);
         if (where) s.screen = where;
-        else if (issues.some((x) => /name|player/i.test(x))) s.screen = 'players';
+        else if (issues.some((x) => /name|player|handicap/i.test(x))) s.screen = 'players';
         app.render();
         app.toast({ title: 'Not ready yet', sub: issues[0], error: true });
         return;
@@ -2216,6 +2239,14 @@ export default {
     'setup-remove': (el, ev, app) => {
       app.setup.players.splice(Number(el.dataset.i), 1);
       persist(app.setup);
+      app.render();
+    },
+    'setup-bb': (el, ev, app) => { // 040 Bet Blitz: buy-in / when bets show
+      const s = app.setup;
+      const b = bbOf(s);
+      b[el.dataset.k] = el.dataset.k === 'buyIn' ? Number(el.dataset.v) : el.dataset.v;
+      s.settings.betblitz = b;
+      persist(s);
       app.render();
     },
     'setup-game': (el, ev, app) => {

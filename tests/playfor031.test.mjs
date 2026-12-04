@@ -67,7 +67,7 @@ test('031 Setup: games by player count (only what fits), the next step, default 
   const list = (n) => gameChoices(n).games.map((g) => `${g.name}${g.tag ? ` (${g.tag})` : ''}`).join(' · ');
   assert.equal(list(1), 'Stroke play');
   assert.equal(list(3), 'Everyone alone · Stroke play');
-  assert.equal(list(4), '2v2 · Everyone alone · Stroke play');
+  assert.equal(list(4), '2v2 · Bet Blitz (exactly 4) · Everyone alone · Stroke play');
   assert.equal(list(6), '2v2 (three carts) · Everyone alone · Stroke play');
   assert.equal(list(8), '2v2 · Stroke play');
   assert.equal(list(7), 'Stroke play');

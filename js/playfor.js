@@ -7,6 +7,7 @@
 //   oneMatch  2v2, partners and opponents the same all day         Your cart, one match
 //   alone     split point (settings.solo, 2–6)                     Yourself, no partner (the race)
 //   stroke    no game (scorecard only, any number)                 Nobody, just your score
+//   betblitz  Bet Blitz (040, exactly 4, settings.betblitz)      Yourself, for money
 //   legacy    anything else (old shapes): today's screens
 
 import { isRider } from './riderview.js';
@@ -16,6 +17,7 @@ import { dec } from './race.js';
 export function playFor(snap) {
   const st = snap?.settings || {};
   const g = snap?.game;
+  if (st.betblitz && (snap?.players || []).length === 4) return 'betblitz';
   if (st.ryder || g?.sides) return 'ryder';
   if (!g) return 'stroke';
   if (g.type === 'splitPoint') return 'alone';
@@ -28,7 +30,7 @@ export function playFor(snap) {
 /** What the Game step and the top bar call a round (031 §2.3). */
 export function gameName(snap) {
   const v = playFor(snap);
-  return v === 'ryder' ? 'Team Ryder Cup' : v === 'alone' ? 'Everyone alone' : v === 'stroke' ? 'Stroke play' : '2v2';
+  return v === 'betblitz' ? 'Bet Blitz' : v === 'ryder' ? 'Team Ryder Cup' : v === 'alone' ? 'Everyone alone' : v === 'stroke' ? 'Stroke play' : '2v2';
 }
 
 export const ordinal = (n) => `${n}${['th', 'st', 'nd', 'rd'][(n % 100 >= 11 && n % 100 <= 13) || n % 10 > 3 ? 0 : n % 10]}`;
@@ -85,6 +87,7 @@ export function gameChoices(n) {
     || `${WORDS[tees] || tees} tee times.`;
   const games = [];
   if (n === 4) games.push({ id: '2v2', name: '2v2', desc: 'You and a partner against the other two.' });
+  if (n === 4) games.push({ id: 'betblitz', name: 'Bet Blitz', tag: 'exactly 4', desc: 'Every hole, a matchup at a line. Bet on the other one.' });
   if (n === 6) games.push({ id: 'carts', name: '2v2', tag: 'three carts', desc: 'Three carts of two. A new cart every 6 holes.' });
   if (n === 8) games.push({ id: 'carts', name: '2v2', desc: 'Carts of two. Each cart plays a cart.' });
   if (n === 16) games.push({ id: 'ryder', name: 'Team Ryder Cup', desc: 'Two sides. Cart vs cart, 1 point a match.' });
@@ -188,6 +191,7 @@ export function gameBlurb(snap) {
     alone: 'Everyone for themselves. A point a hole to the low net score; a tie splits it. Most points after 18 wins.',
     stroke: `Everyone plays their own ball. Lowest ${snap?.hasStrokes ? 'net ' : ''}total wins.`,
     ryder: 'Two sides, cart against cart. Each match is a point to your side.',
+    betblitz: 'Every hole after the warm-up you play one of the other three at a line, and bet $1 on the other matchup. The app keeps the tab; it never moves money.',
   }[v] || '';
   return { name, text };
 }

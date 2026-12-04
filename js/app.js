@@ -24,6 +24,7 @@ import locker from './screens/locker.js';
 import { gps } from './gps.js';
 import { loadGeo } from './geoload.js';
 import { FLAGS } from './flags.js';
+import * as bbsync from './bbsync.js';
 import { initLoader, showLoader, updateLoader, loaderReady, hideLoaderNow } from './loader.js';
 import { joinPlan, appHandoff } from './identity.js';
 import { lobbyState, lobbyView as pickLobbyView, spotGiven, clock12, wallClock, parseTime, hasHandicaps, revealCtx } from './lobby.js';
@@ -76,6 +77,11 @@ app.go = (hash) => {
   else location.hash = hash;
 };
 app.tabHash = (tab) => `#/e/${app.code}/${tab}`;
+// 040 Bet Blitz: the round's money (pure engine over scores + acts), acting, and telling the other phones.
+app.isBB = () => !!app.event?.settings?.betblitz && (app.snapshot?.players || []).length === 4;
+app.bb = () => (app.isBB() ? bbsync.round(app.snapshot) : null);
+app.bbAct = (hole, kind, on = null) => { if (app.me) bbsync.act(app.me, hole, kind, on); };
+app.bbNote = () => channel?.send({ kind: 'bb' });
 app.myPlayer = () => (app.me && app.snapshot ? app.snapshot.playerById.get(app.me) || null : null);
 app.myName = () => app.myPlayer()?.name || null;
 /** Your cart — or in 2v2, the pairing you're in on a hole (default: the hole you're on). */
@@ -961,6 +967,7 @@ async function loadRound(code) {
     },
     adminPin: () => app.adminPin,
   });
+  if (app.event.settings?.betblitz) bbsync.start(app); // 040 Bet Blitz: bets, passes, call-outs, rebuys
   await Promise.all([verifyMe(), refreshClaimed()]);
   if (seq !== loadSeq) return;
   markInApp();
@@ -968,6 +975,7 @@ async function loadRound(code) {
 }
 
 function closeRound() {
+  bbsync.stop();
   channel?.close();
   channel = null;
   db.stopQueue();
@@ -1003,6 +1011,7 @@ async function refetchAll() {
       app.scores = new Map(scores.map((r) => [`${r.player_id}:${r.hole}`, r]));
       app.joinRequests = new Map(joins.map((r) => [r.id, r]));
       recompute({ headlines: 'now' });
+      if (bbsync.isOn()) bbsync.soon(0);
       render();
       fx.renderBanners(app);
       verifyMe();
@@ -1022,6 +1031,7 @@ function onRemoteScore(row) {
   if (prev && prev.updated_at && row.updated_at && Date.parse(prev.updated_at) > Date.parse(row.updated_at)) return;
   app.scores.set(key, row);
   recompute();
+  if (bbsync.isOn()) bbsync.soon(); // 040: a hole's last score closes its lines (others' bets show then)
   render();
   const mine = row.updated_by && (row.updated_by === app.myName() || (row.updated_by === 'Organizer' && app.adminPin));
   // Your own foursome's scores show up live on Enter — toasts are for the other foursome.
@@ -1088,6 +1098,7 @@ function onRemoteJoinRequest(row) {
 
 function onRemoteNote(note) {
   if (!note || !app.snapshot) return;
+  if (note.kind === 'bb') { bbsync.soon(200); return; } // 040: another phone bet or passed
   if (note.kind === 'deleted') {
     refetchAll(); // confirms the round is gone, then shows it
     return;
@@ -1292,7 +1303,7 @@ async function checkVersion() {
   const a = document.activeElement;
   const typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
   const inRound = app.route.round || app.route.name === 'setup';
-  const busy = typing || app.sheet || $('overlay')?.classList.contains('open') || db.queue.any()
+  const busy = typing || app.sheet || $('overlay')?.classList.contains('open') || db.queue.any() || bbsync.unsent() > 0
     || (inRound && (!hiddenAt || away < 5 * 60 * 1000)) || (!isHub(app.route) && !hiddenAt);
   if (!busy) location.reload();
 }

@@ -572,6 +572,9 @@ export const api = {
   removeCrewPerson: (crewId, personId) => rpc('remove_crew_person', { p_crew_id: crewId, p_device_id: deviceId, p_person_id: personId }),
   startSeason: (crewId, name, startsOn = null) => rpc('start_season', { p_crew_id: crewId, p_device_id: deviceId, p_name: name, p_starts_on: startsOn }),
   // 035 Scorecard locker
+  // 040 Bet Blitz: a bet / pass / call-out / rebuy for your own player, and what this phone may see.
+  bbAct: (code, playerId, hole, kind, on = null) => rpc('bb_act', { p_code: code, p_device_id: deviceId, p_player_id: playerId, p_hole: hole, p_kind: kind, p_on: on }),
+  bbActsFor: (code) => rpc('bb_acts_for', { p_code: code, p_device_id: deviceId }),
   openCard: (code, personId) => rpc('open_card', { p_code: code, p_person_id: personId, p_device_id: deviceId }),
   lockerAdmin: () => rpc('locker_admin', {}),
   upsertScore: (code, playerId, hole, strokes) =>
