@@ -60,9 +60,14 @@ function open(app, pages, nh) {
 
 export function close() {
   clearInterval(T.timer);
+  const was = !!T.root;
   if (T.root) T.root.remove();
   T.root = null;
-  T.app?.render();
+  const app = T.app;
+  app?.render();
+  // 040 §2.7: out of money after this hole → one sheet: Buy back in · Not now
+  const R = was && app?.bb?.();
+  if (R && app.me && R.out[app.me] && (R.rebuys[app.me] || 0) < 1 && !app.sheet) app.openSheet('bb-rebuy', {});
 }
 
 function onDown(e) {

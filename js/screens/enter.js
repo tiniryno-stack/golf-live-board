@@ -879,6 +879,16 @@ const sheetHead = (title, done = false) => `<div class="ce-sh-head"><h2 class="c
 
 /** Bottom sheets for the calm Enter (registered in sheets.js). */
 export const enterSheets = {
+  /** 040 Bet Blitz (SPEC §2.7): out of money. Buy back in (one rebuy) or not now (scores only). */
+  'bb-rebuy': (app) => {
+    const R = app.bb();
+    if (!R) return '';
+    const used = (R.rebuys[app.me] || 0) >= 1;
+    return `<div class="ce-sheet">${sheetHead('You’re out of money')}
+      ${used ? '<p class="bb-sub" style="margin:0 0 12px">You’ve used your rebuy. Keep posting scores; your matchups don’t count from here.</p>'
+        : `<button class="btn primary big block" data-act="bb-rebuy" style="margin:4px 0 8px">Buy back in · $${R.buyIn}</button>`}
+      <button class="btn big block" data-act="sheet-close">Not now</button></div>`;
+  },
   /** ⋯ More (021 §3): every score 1 … max on the pad row's columns, Picked up (= max), Clear score. */
   'ce-more': (app, { pid, hole }) => {
     const snap = app.snapshot;
@@ -1094,6 +1104,14 @@ export default {
 
   actions: {
     ...bbActions, // 040 Bet Blitz: bet / pass / change / call out
+    'bb-rebuy-sheet': (el, ev, app) => app.openSheet('bb-rebuy', {}),
+    'bb-rebuy': (el, ev, app) => {
+      // lands before the next hole plays: the hole after the one you're on
+      const R = app.bb();
+      const k = Math.min(HOLES, (R?.thru || 0) + 1);
+      if (R) app.bbAct(R.pos[k].hole, 'rebuy');
+      app.closeSheet();
+    },
     'gps-on': (el, ev, app) => { gps.stop(true); gps.start(() => app.render()); },
     'tile-tap': (el, ev, app) => {
       const pid = el.dataset.pid;

@@ -17,6 +17,7 @@ import { chromePack } from './pack.js';
 import { homeModel, topKey, walletFit, poseOne, rubber, settleTo, STEP, TUCK, WORDS } from '../homeview.js';
 import { shortDay } from '../locker.js';
 import { whatsNew } from '../whatsnew.js';
+import { standings as bbStandings, money } from '../betblitz.js';
 import { fmtPts, fmtToPar, playerLeaderboard } from '../scoring.js';
 
 /** iPhone or iPad in Safari (iPadOS says it's a Mac, but has touch). Tests set `__GLB_IOS`. */
@@ -89,6 +90,14 @@ export function roundSummary(app) {
       const gap = rank === 1 ? (next != null ? s.points - next : 0) : lead - s.points;
       line = `${snap.settings.solo ? '' : `${snap.teamById.get(mine)?.name || ''} · `}${ordinal(rank)}${gap ? ` · ${rank === 1 ? `up ${fmtPts(gap)}` : `${fmtPts(gap)} back`}` : ''}`;
     }
+  } else if (app.isBB?.() && app.bb()) {
+    // 040 Bet Blitz: place by money, the result signed ("2nd · +$2.15")
+    const R = app.bb();
+    const row = bbStandings(R).find((r) => r.id === me.id);
+    rank = row?.rank || null;
+    value = row ? money(row.result, { signed: true }) || '$0' : '';
+    points = value;
+    line = rank ? `${ordinal(rank)} · ${value}` : '';
   } else {
     const mode = snap.hasStrokes ? 'net' : 'gross';
     const list = playerLeaderboard(snap, mode);
@@ -103,7 +112,7 @@ export function roundSummary(app) {
       const mate = snap.teamById.get(app.myTeam())?.playerIds.filter((id) => id !== me.id).map((id) => snap.playerById.get(id)?.name)[0];
       res = mate ? `Won with ${mate}` : 'Won';
     }
-    if (!g && rank && me.thru) res += snap.hasStrokes ? ` · net ${me.netTotal}` : ` · ${me.grossTotal}`;
+    if (!g && rank && me.thru && !app.isBB?.()) res += snap.hasStrokes ? ` · net ${me.netTotal}` : ` · ${me.grossTotal}`;
     out.result = { line: res, value };
   } else {
     out.live = { hole: app.nextHole(), line, points, card: liveCard(app, snap, me, rank) };
