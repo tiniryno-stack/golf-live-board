@@ -484,7 +484,10 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 @keyframes avRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
 .hpill{display:inline-flex;align-items:center;gap:6px;height:28px;border-radius:14px;padding:0 12px 0 8px;background:var(--tint-you);box-shadow:inset 0 0 0 1.5px var(--cart-you);color:var(--cart-you-text);font:600 12px/16px var(--font-mono);letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
 .hpill svg.i{width:16px;height:16px}
-.status:has(.hpill){margin-bottom:6px;margin-top:-4px}
+.ticket.t3{grid-template-columns:52px 1fr 1fr}
+.nxt{height:60px;border-radius:var(--radius-lg);box-shadow:inset 0 0 0 1.5px var(--line);background-image:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1.5px dashed var(--text-muted);box-shadow:none}
+.nxt b{font:700 22px/24px var(--font-mono)}
+.nxt .lab{font-size:12px;line-height:14px}
 .endcard{position:absolute;inset:0;z-index:12;background:var(--scrim);display:grid;place-items:center;padding:24px}
 .endcard div{background:var(--surface-1);border-radius:var(--radius-2xl);padding:20px;display:flex;flex-direction:column;gap:12px;width:100%}
 .endcard p{margin:0;color:var(--text-muted)}
@@ -707,12 +710,12 @@ function footB(st) {
   if (st.broke) return `<div class="foot"><div class="status"><span>Out of money · <b>no bets</b></span></div>${nextBtn(st)}</div>`;
   const prev = (p) => H[n - 3] && H[n - 3].L && H[n - 3].L[p] !== L[p] ? ` · was ${fl(H[n - 3].L[p])}` : '';
   if (st.callout === 'open') {
-    return `<div class="foot"><div class="status"><span class="hpill">${I.flag}Hole ${n} call-out</span><span class="nw">v <b>Andrew</b></span></div><div class="ticket"><button class="side lit" data-a="call"><span class="t">Call out Andrew</span><span class="w">$1 wins $3.58</span></button><button class="side" data-a="nocall"><span class="t">Not this hole</span><span class="w">Bet as usual</span></button></div></div>`;
+    return `<div class="foot"><div class="status"><span class="nw">Call out the leader, next hole</span></div><div class="ticket t3"><span class="nxt"><span class="lab">Hole</span><b>${n}</b></span><button class="side lit" data-a="call"><span class="t">Call out Andrew</span><span class="w">$1 wins $3.58</span></button><button class="side" data-a="nocall"><span class="t">Not this hole</span><span class="w">Bet as usual</span></button></div></div>`;
   }
   if (s === 'open' || s === 'last') {
     const co = st.callout === 'made' ? `<span class="nw"><b>Andrew’s called out</b> · hole ${n} bet</span>` : '';
-    const head = s === 'last' ? `<span class="hpill">${I.flag}Hole ${n} · last call ${cd(st)}</span>` : co || `<span class="hpill">${I.flag}Hole ${n} bet</span><span class="nw"><b>${N[x]}</b> v <b>${N[y]}</b></span>`;
-    return `<div class="foot"><div class="status">${head}<button class="lk" data-a="pass">Pass</button></div><div class="ticket">${[x, y].map(p => `<button class="side lit" data-a="bet" data-p="${p}"><span class="t">${N[p]} <span class="mono">${fl(L[p])}</span></span><span class="w">$1 wins ${fm(lineWin(L[p], 1))}${prev(p) || ` from ${N[p === x ? y : x]}`}</span></button>`).join('')}</div></div>`;
+    const head = s === 'last' ? `<span class="you nw" style="font-weight:600">Last call ${cd(st)}</span><span class="nw">· bet on the next hole</span>` : co || `<span class="nw">Bet on the next hole</span>`;
+    return `<div class="foot"><div class="status">${head}<button class="lk" data-a="pass">Pass</button></div><div class="ticket t3"><span class="nxt"><span class="lab">Hole</span><b>${n}</b></span>${[x, y].map(p => `<button class="side lit" data-a="bet" data-p="${p}"><span class="t">${N[p]} <span class="mono">${fl(L[p])}</span></span><span class="w">${prev(p) ? 'wins' : '$1 wins'} ${fm(lineWin(L[p], 1))}${prev(p)}</span></button>`).join('')}</div></div>`;
   }
   const txt = s === 'placed' ? `<span>Hole ${n} bet: <b>${fm(b[1])} on ${N[b[0]]}</b> to win ${fm(lineWin(L[b[0]], b[1]))}</span>` : s === 'passed' ? `<span>Hole ${n}: <b>you passed</b></span>` : `<span>Hole ${n}: <b>no bet</b></span>`;
   return `<div class="foot"><div class="status">${st.phase === 'closed' ? I.lock.replace('class="i"', 'class="i" style="width:16px;height:16px"') : ''}${txt}${st.phase === 'closed' ? '' : '<button class="lk" data-a="unbet">Change</button>'}</div>${nextBtn(st)}</div>`;
