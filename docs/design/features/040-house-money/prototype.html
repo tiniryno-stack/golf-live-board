@@ -466,6 +466,7 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 .coins{display:flex;flex-wrap:wrap;gap:8px}
 .frow{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:8px;margin-top:8px}
 .frow .cns{margin-top:0}
+.frow > .lab{letter-spacing:.5px;white-space:nowrap}
 .frow .eq{font-size:17px;line-height:22px;white-space:nowrap}
 .frow .cns{gap:6px}
 .eq.you{color:var(--cart-you-text)}
@@ -797,7 +798,7 @@ function fullTurn(st) {
   const frow = (title, cs, d0) => { const t = r2(cs.reduce((x, c) => x + c[1], 0)); return `<div class="frow"><span class="lab">${title}</span><div class="cns">${cs.map((c, k) => coin(c, d0 + k * 300)).join('')}<span class="eq late${t > 0 ? ' you' : ''}" style="--dl:${d0 + cs.length * 300}ms">${fs(t)}</span></div></div>`; };
   const winC = [[o, L > 0 ? L / 100 : 1], ...against.map(x => [x, 1])];
   const loseC = [[o, -(L > 0 ? 1 : -L / 100)], ...against.map(x => [x, -lineWin(H[n].L[o], 1)])];
-  const cardA = `<div class="flow late" style="--dl:700ms"><span class="lab">Your matchup · <span class="you">${fl(L)}</span> v ${N[o]}</span>${frow('You win', winC, 1000)}${frow(`${N[o]} wins`, loseC, 1900)}</div>`;
+  const cardA = `<div class="flow late" style="--dl:700ms"><span class="lab">Your matchup</span>${frow('You win', winC, 1000)}${frow(`${N[o]} wins`, loseC, 1900)}</div>`;
   let cardB = '', bWin = 0, bLose = 0;
   if (mb && mb !== 'pass') {
     const q = other(n, me).find(x => x !== mb[0]); bWin = lineWin(H[n].L[mb[0]], 1); bLose = -1;
@@ -805,6 +806,7 @@ function fullTurn(st) {
   } else cardB = `<div class="flow late" style="--dl:2600ms"><span class="lab">Your bet · passed</span></div>`;
   const best = r2(winC.reduce((x, c) => x + c[1], 0) + bWin), worst = r2(loseC.reduce((x, c) => x + c[1], 0) + bLose);
   const p2 = `${head(`Hole ${n} · up next`)}<h1>You play ${N[o]}.</h1>
+    <div class="vs2" style="margin-top:12px"><div class="tile me"><span class="n">You</span><span class="l you" style="font-size:32px;line-height:36px">${fl(L)}</span></div><span class="mu" style="text-align:center;margin-top:30px">v</span><div class="tile"><span class="n">${N[o]}</span><span class="l" style="font-size:32px;line-height:36px">${fl(H[n].L[o])}</span></div></div>
     ${cardA}${cardB}
     <div class="pills late" style="--dl:4300ms;margin-top:10px"><div class="win"><span class="lab you">Best case</span><b>${fs(best)}</b></div><div><span class="lab">Worst case</span><b>${fs(worst)}</b></div></div>`;
   const D1 = (st.D1 || 8000), D2 = (st.D2 || 7500);
