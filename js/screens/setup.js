@@ -19,6 +19,7 @@ import * as db from '../db.js';
 import * as names from '../names.js';
 import { FLAGS } from '../flags.js';
 import { loadGeo } from '../geoload.js';
+import { loadAuto, autoFor } from '../hcpload.js';
 import { gameChoices, gameNext, teeGroups, aloneIn, groupsFit } from '../playfor.js';
 import { TEAM_NAME_PICKS, isDefaultTeamName } from '../teams.js';
 import { initials } from '../ui.js';
@@ -527,6 +528,35 @@ function buildRyder(s, c, shown) {
 
 // ───────────────────────────────────────────── handicap sheet (designspec §6b)
 
+// 041 Auto handicap: today's course (with the tee picked in Setup) and the people whose numbers to load.
+const setupCourse = (s) => { const c = course(s); return c ? { ...c, tee: s.tee || c.tee || null } : null; };
+function wantAuto(app, s) {
+  const ids = (s?.players || []).map((p) => p.personId).filter((id) => id && !app.ui.autoHcp?.[id]);
+  if (ids.length) loadAuto(app, ids);
+}
+const blankHcp = (p) => p.strokes === '' || p.strokes == null;
+
+/** 041 §2.1: the Auto row under the stepper (hidden for a guest, offline, or when it couldn't load). */
+function autoRow(app, s, p, i) {
+  wantAuto(app, s);
+  const a = autoFor(app, p.personId, setupCourse(s));
+  if (!a) return '';
+  const on = a.state === 'ready' && !blankHcp(p) && Number(p.strokes) === a.strokes;
+  const label = a.state === 'ready' ? `Auto · ${a.strokes}${on ? ' ' : ''}` : 'Auto';
+  return `<div class="hcp-auto"><button class="btn block" data-act="hcp-auto" data-i="${i}" data-n="${a.strokes ?? ''}"${a.state === 'ready' ? '' : ' disabled'}>${a.state === 'loading' ? '<span class="spinner tiny" aria-hidden="true"></span>' : ''}${esc(label)}${on ? icon('check', 18) : ''}</button>
+    <p class="meta">${esc(a.line)}</p></div>`;
+}
+
+/** 041 §2.2: blank handicaps with a number ready (Auto in the Hcp header fills them, never overwrites). */
+function autoBlanks(app, s) {
+  const c = setupCourse(s);
+  return (s?.players || []).map((p, i) => ({ p, i, a: blankHcp(p) ? autoFor(app, p.personId, c) : null })).filter((x) => x.a?.state === 'ready');
+}
+function autoAllLink(app, s) {
+  wantAuto(app, s);
+  return autoBlanks(app, s).length ? '<button class="link-btn pl-auto" data-act="setup-hcp-auto-all">Auto</button>' : '';
+}
+
 /** Bottom sheet for one player's handicap: big stepper, last round's number, full / no strokes. */
 export function handicapSheet(app, { i }) {
   const s = app.setup;
@@ -544,6 +574,7 @@ export function handicapSheet(app, { i }) {
         <span class="hs-was">${last !== '' ? `was ${esc(last)} last round` : none ? 'plays even' : '&nbsp;'}</span></span>
       <button class="hs-btn" data-act="hcp-step" data-i="${i}" data-d="1" aria-label="One more">${icon('plus', 28)}</button>
     </div>
+    ${autoRow(app, s, p, i)}
     ${seg('hcp-mode', [['full', 'Use full'], ['none', 'No strokes']], none ? 'none' : 'full', `data-i="${i}"`)}
     <button class="btn primary big block hs-done" data-act="hcp-done">Done</button>`;
 }
@@ -712,7 +743,7 @@ function quickPlayersView(s, c, line, tee) {
 }
 
 /** ② Who's playing? */
-function playersView(s) {
+function playersView(s, app) {
   if (s.crewId && db.crews.get(s.crewId)) {
     const c0 = course(s);
     return quickPlayersView(s, c0, c0 ? cardLine(s, c0) : null, s.tee ? ` · ${s.tee.name} tees` : '');
@@ -729,7 +760,7 @@ function playersView(s) {
         <span class="nc-line ${line.cls}">${line.cls === '' && s.courseStatus === 'loading' ? '<span class="spinner tiny" aria-hidden="true"></span>' : ''}${esc(line.text)}</span>
       </button>
       <button class="btn small" data-act="setup-unpick">Change</button></div>` : ''}
-    <div class="pl-head"><span class="lbl">Players · ${s.players.length}</span><span class="lbl pl-hcp">Hcp</span><span class="pl-x"></span></div>
+    <div class="pl-head"><span class="lbl">Players · ${s.players.length}</span>${autoAllLink(app, s)}<span class="lbl pl-hcp">Hcp</span><span class="pl-x"></span></div>
     <div class="pl-list">
       ${s.players.map((p, i) => `<div class="player-row">
         <span class="pname">${p.lastName && !p.needsNick
@@ -1868,6 +1899,22 @@ export default {
       else p.strokes = p.prevStrokes || lastHcpOf(s, p.personId) || p.strokes || '0';
       persist(s);
       app.openSheet('hcp', { i: Number(el.dataset.i) });
+      app.render();
+    },
+    'hcp-auto': (el, ev, app) => { // 041: fill the box with the auto number (never saves by itself: Done as today)
+      const p = app.setup?.players[Number(el.dataset.i)];
+      if (!p || el.dataset.n === '') return;
+      p.strokes = String(Math.min(54, Number(el.dataset.n)));
+      persist(app.setup);
+      app.openSheet('hcp', { i: Number(el.dataset.i) });
+      app.render();
+    },
+    'setup-hcp-auto-all': (el, ev, app) => { // 041 §2.2: every blank with a number ready, in one tap
+      const s = app.setup;
+      const list = autoBlanks(app, s);
+      for (const { p, a } of list) p.strokes = String(Math.min(54, a.strokes));
+      persist(s);
+      app.toast({ title: `Filled ${list.length} handicap${list.length === 1 ? '' : 's'} from past rounds.` });
       app.render();
     },
     'hcp-done': (el, ev, app) => {

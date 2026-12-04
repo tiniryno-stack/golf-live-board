@@ -489,6 +489,22 @@ export async function fetchPersonRounds(personId) {
   }));
 }
 
+/** 041: the rounds behind some people's auto handicaps: [{ event, scores }] (locker.personRounds' input). One events
+ *  query per person, de-duplicated by id, then one small scores query per round for just those people's players. */
+export async function fetchHandicapRounds(personIds) {
+  const ids = [...new Set((personIds || []).filter(Boolean))];
+  if (!ids.length) return [];
+  const lists = await Promise.all(ids.map((personId) => select(sb().from('events').select('id,code,name,played_on,created_at,finalized_at,course,roster,settings,crew_id')
+    .contains('roster', { players: [{ personId }] }))));
+  const byId = new Map();
+  for (const e of lists.flat()) if (e && String(e.settings?.practice) !== 'true' && !byId.has(e.id)) byId.set(e.id, e);
+  return Promise.all([...byId.values()].map(async (event) => {
+    const pids = (event.roster?.players || []).filter((p) => p && ids.includes(p.personId)).map((p) => p.id);
+    const scores = pids.length ? (await select(sb().from('scores').select('player_id,hole,strokes').eq('event_id', event.id).in('player_id', pids))) || [] : [];
+    return { event, scores };
+  }));
+}
+
 /** 035: rosters of some rounds by code (to find who this phone played as when it has no owner). */
 export async function fetchRosters(codes) {
   const list = [...new Set((codes || []).filter((c) => /^[A-Z0-9]{4,8}$/.test(String(c || ''))))];

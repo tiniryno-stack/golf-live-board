@@ -1,6 +1,6 @@
 # 042 · Skins: SPEC
 
-Status: designed Dec 4, 2026, ready to build. Not yet approved by Andrew (he was away; the picks below are listed in §7
+Status: built in 0111268 (live on main Dec 4, 36937e9). Steps 1–7 built; step 8 (two tee times checked on sim.html) not yet; the engine handles it and is unit-tested. Originally: designed Dec 4, 2026. Not yet approved by Andrew (he was away; the picks below are listed in §7
 so he can overrule any of them). Build target: one afternoon, by reusing Bet Blitz (040).
 
 **What it is.** A normal skins game. Everyone puts up $1 on every hole. Low score alone takes the hole. A tie carries:

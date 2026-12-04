@@ -17,7 +17,8 @@
     "test:smoke031": "node tests/smoke031.mjs",
     "test:smoke037": "node tests/smoke037.mjs",
     "test:smoke040": "node tests/smoke040.mjs",
-    "test:smoke042": "node tests/smoke042.mjs"
+    "test:smoke042": "node tests/smoke042.mjs",
+    "test:check041": "node tests/check041.mjs"
   },
   "devDependencies": {
     "@supabase/supabase-js": "2.118.0",

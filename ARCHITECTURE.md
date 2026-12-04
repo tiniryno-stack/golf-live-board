@@ -1312,6 +1312,24 @@ Still open: nothing blocking. Design direction (section 9) is final.
   yet: the 035 card / recap money line (follows 040), season standings for Skins rounds, the two-tee-time states
   checked on `sim.html` (SPEC §6 step 8; the engine handles them and is unit-tested).
 
+- **041 · Auto handicap (Dec 4, `docs/design/features/041-auto-handicap/SPEC.md`).** An **Auto** button wherever an
+  organizer types a handicap, worked out from the person's finished rounds in the app (any game, any crew, not practice;
+  `locker.personRounds` decides which count). **No DB change.** Pure `js/handicap.js`: `handicapOf(rounds)` (last 20;
+  the tee from `course.tee`, else the nearest other round's tee name, else the rated tee nearest 6,300 yd, else par /
+  113; adjusted gross in two passes, par + 5 then net double bogey from the pass-1 index; differential `(adj − rating) ×
+  113 ÷ slope`; the WHS table 3–20 extended to 1–2 rounds = "rough"; 0–54), `strokesFor(index, course)` (whole strokes
+  for today's tee, never below 0; no rating = the index rounded), `teeOf`. Test `tests/handicap041.test.mjs` = Andrew's
+  five real rounds → 15.2 → 15 / 20 / 16 strokes. Loading: `db.fetchHandicapRounds(personIds)` (one events query per
+  person, de-duplicated, one small scores query per round), `js/hcpload.js` (`loadAuto` fills `app.ui.autoHcp`,
+  `autoFor` = the button's state; cache `glb.hcpx`, ≤ 60 people, refreshed after 6 h; not moved by Add to Home Screen).
+  **Screens:** Setup's handicap sheet gets the `Auto · 15` row + "15.2 from 5 rounds" / "Rough: only 2 rounds so far" /
+  "No finished rounds yet" (action `hcp-auto`, fills the stepper, never saves by itself; a check while it matches);
+  the Players list's Hcp header gets an **Auto** link that fills blanks only (`setup-hcp-auto-all`, toast); the Team
+  Ryder Cup lobby's Everyone's handicap rows get `Auto 15` links + Fill the blanks (`lh-hstep-auto`, `-auto-all`), and
+  Host's player sheet (`lobby-hcp`) the same button (`lh-hcp-auto`). Offline / couldn't load = the row is hidden.
+  Styles: the `/* 041 */` block at the end of styles.css. Browser check: `node tests/check041.mjs` (12 checks).
+  Also fixed on the way: Setup's `playersView` now receives `app` (it reads `app.ui`).
+
 - **Coyote Ridge built in (Dec 4, for the Dec 5 round).** OpenGolfAPI doesn't list Coyote Ridge Golf Club (Carrollton,
   TX), so it is now a built-in course (`coyote-ridge-carrollton-tx`: pars, handicaps, Black / Blue / White / Red yardages)
   with GPS greens for holes 1–9 and 13–18 traced from satellite imagery (OSM has no greens there). Holes 10–12 have no

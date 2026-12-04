@@ -110,6 +110,14 @@ every phone. Pure engine `js/skins.js` (`run`, `fromSnap`, `standings`; `settleU
 in shared screens is behind `app.isSkins()`; styles in the `/* 042 Skins */` block of `css/betblitz.css`. Smoke:
 `npm run test:smoke042`. ARCHITECTURE.md 13a "042".
 
+## Auto handicap (041, Dec 4, live on `main`). Brief: `docs/design/features/041-auto-handicap/SPEC.md`
+
+An **Auto** button where the organizer types a handicap (Setup's handicap sheet + the Hcp header, the Ryder lobby's
+Everyone's handicap, Host's player sheet): a WHS-style estimate from the person's finished rounds, converted to strokes
+for today's tee. Pure `js/handicap.js` (`handicapOf`, `strokesFor`, `teeOf`; test `tests/handicap041.test.mjs` = Andrew's
+real 15.2), loader + cache `js/hcpload.js` (`loadAuto`, `autoFor`, key `glb.hcpx`), reads `db.fetchHandicapRounds`.
+No DB change. Never saves by itself; the header link fills blanks only. Browser check `node tests/check041.mjs`.
+
 ## What it is / where things stand
 
 - Mobile web app for Andrew's friend group: each foursome enters hole-by-hole scores on their
@@ -166,7 +174,7 @@ in shared screens is behind `app.isSkins()`; styles in the `/* 042 Skins */` blo
 - iPhone gives a home screen app (standalone, no Safari bars) **its own storage**, so it starts as
   a new phone. Home (iPhone Safari only) has **Add to Home Screen** → `db.moveLink()` puts this
   phone's keys in the link (`#move=<base64 JSON>`: `glb.device`, `me.*`, `admin.*`, `recent`,
-  `theme`, `brief.*`, `who.*`, `coach.*`, `seen.*`, `owner`, `hasApp` — not the queue or setup draft; since 024 the
+  `theme`, `brief.*`, `who.*`, `coach.*`, `seen.*`, `owner`, `hasApp` — not the queue, setup draft or `glb.hcpx` (041); since 024 the
   link can also carry a round code, so the home screen app opens straight into it), iPhone saves
   that link with the icon, and `db.moved` (runs in db.js before `deviceId`) copies them in on the
   home screen app's first open, then clears the link. Safari ignores `#move=` (a mis-sent link does

@@ -12,6 +12,7 @@ import { startLobbyEdit, lobbyStepView } from './setup.js';
 import * as M from '../mdraft.js';
 import { holesLabel, normalizeSettings } from '../scoring.js';
 import { gameName } from '../playfor.js';
+import { loadAuto, autoFor } from '../hcpload.js';
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const hostKey = (app) => `glb.lobbyhost.${app.code}`;
@@ -104,12 +105,20 @@ function hcpStepView(app) {
   const saved = (id) => (roster?.players || []).find((x) => x.id === id)?.strokes;
   const val = (p) => (p.id in step.vals ? step.vals[p.id] : (saved(p.id) == null || saved(p.id) === '' ? '' : String(saved(p.id))));
   const left = ps.filter((p) => !/^\d{1,2}$/.test(val(p))).length;
+  // 041 §2.3: an "Auto 15" link per row, and Fill the blanks (blank boxes only, never a typed number)
+  const personOf = (id) => (roster?.players || []).find((x) => x.id === id)?.personId || null;
+  const want = ps.map((p) => personOf(p.id)).filter((id) => id && !app.ui.autoHcp?.[id]);
+  if (want.length) loadAuto(app, want);
+  const auto = (p) => { const a = autoFor(app, personOf(p.id), app.event.course); return a?.state === 'ready' ? a.strokes : null; };
+  const fill = ps.some((p) => val(p) === '' && auto(p) != null);
+  const autoLink = (p) => { const n = auto(p); return n == null ? '' : `<button class="link-btn lb-auto" data-act="lh-hstep-auto" data-v="${esc(p.id)}" data-n="${n}">Auto <span class="mono">${n}</span></button>`; };
   return `<div class="plain nr-setup lb">
     ${step.fromSetup ? '' : '<button class="link-btn lb-back" data-act="lh-hstep-cancel">Back to Host</button>'}
     <div class="nr-head"><div class="nr-k"><span class="lbl">${step.fromSetup ? 'New round · ' : ''}${esc(app.event.name)} · handicaps</span></div>
       <h1 class="nr-title">Everyone’s handicap</h1>
       <div class="nr-sub">Strokes over 18 holes. Each player sees theirs when they join, so set them before you send the invite.</div></div>
-    <div class="card lb-card lb-rows">${ps.map((p) => `<label class="row lb-row" for="hs-${esc(p.id)}"><span class="body"><b class="lb-rt">${esc(p.name)}</b></span>
+    ${fill ? '<div class="lb-fill"><button class="link-btn" data-act="lh-hstep-auto-all">Fill the blanks</button></div>' : ''}
+    <div class="card lb-card lb-rows">${ps.map((p) => `<label class="row lb-row" for="hs-${esc(p.id)}"><span class="body"><b class="lb-rt">${esc(p.name)}</b></span>${autoLink(p)}
       <input class="input num" id="hs-${esc(p.id)}" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" value="${esc(val(p))}" aria-label="${esc(p.name)} handicap" data-input="lh-hstep-in" data-v="${esc(p.id)}"></label>`).join('')}</div>
     <div class="nr-foot">${step.fromSetup ? '<p class="meta lb-note">Not sure of one? Put your best guess: you can fix it in Host → Handicaps before the day.</p>' : ''}<p class="meta lb-note" id="hs-left">${left ? `${left} still to set` : 'All set'}</p>
       <button class="btn primary nr-cta" data-act="lh-hstep-save" id="hs-save"${step.fromSetup && left ? ' disabled' : ''}>${step.fromSetup ? 'Open the lobby' : 'Save handicaps'}</button></div>
@@ -380,6 +389,15 @@ export function openedLine(app) {
 
 // ───────────────────────────────────────────── sheets
 
+/** 041 §2.3: the Auto button under Host → a player's handicap input (types the number in; Save as today). */
+function lobbyAutoRow(app, p) {
+  if (p.personId && !app.ui.autoHcp?.[p.personId]) loadAuto(app, [p.personId]);
+  const a = autoFor(app, p.personId, app.event.course);
+  if (!a) return '';
+  return `<div class="hcp-auto"><button class="btn block" data-act="lh-hcp-auto" data-n="${a.strokes ?? ''}"${a.state === 'ready' ? '' : ' disabled'}>${a.state === 'loading' ? '<span class="spinner tiny" aria-hidden="true"></span>' : ''}${esc(a.state === 'ready' ? `Auto · ${a.strokes}` : 'Auto')}</button>
+    <p class="meta">${esc(a.line)}</p></div>`;
+}
+
 const head = (title, sub = '') => `<div class="panel-head"><div class="ph-text"><h2 class="title">${esc(title)}</h2>${sub ? `<div class="ph-sub">${esc(sub)}</div>` : ''}</div>
   <button class="icon-btn" data-act="sheet-close" aria-label="Close">${icon('close')}</button></div>`;
 
@@ -445,6 +463,7 @@ export const lobbySheets = {
     return `${head(`${first(p)}’s handicap`, 'Strokes over 18 holes. Players see their own in the lobby.')}
       <div class="field"><label for="lh-hcp-n">Handicap (blank = not set)</label>
         <input class="input mono" id="lh-hcp-n" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${esc(v)}" autocomplete="off" data-enter="lh-hcp-save" data-v="${esc(pid)}"></div>
+      ${lobbyAutoRow(app, p)}
       <div class="stack"><button class="btn primary big block" data-act="lh-hcp-save" data-v="${esc(pid)}">Save</button>
       <button class="btn ghost block" data-act="sheet-close">Cancel</button></div>`;
   },
@@ -800,6 +819,29 @@ export const lobbyActions = {
     const left = ps.filter((p) => !/^\d{1,2}$/.test(p.id in step.vals ? step.vals[p.id] : String(p.strokes ?? ''))).length;
     const t = document.getElementById('hs-left'); if (t) t.textContent = left ? `${left} still to set` : 'All set';
     const b = document.getElementById('hs-save'); if (b && step.fromSetup) b.disabled = left > 0;
+  },
+  // 041: Auto 15 = typed into the box (counts as typed); Fill the blanks = every empty box with a number ready.
+  'lh-hstep-auto': (el, ev, app) => {
+    const step = app.ui.hcpStep;
+    if (!step || el.dataset.n === '') return;
+    step.vals[el.dataset.v] = String(Number(el.dataset.n));
+    app.render();
+  },
+  'lh-hstep-auto-all': (el, ev, app) => {
+    const step = app.ui.hcpStep;
+    if (!step) return;
+    let n = 0;
+    for (const b of document.querySelectorAll('[data-act="lh-hstep-auto"]')) {
+      const id = b.dataset.v, p = (app.event.roster.players || []).find((x) => x.id === id);
+      const cur = id in step.vals ? step.vals[id] : p?.strokes == null ? '' : String(p.strokes);
+      if (cur === '' && b.dataset.n !== '') { step.vals[id] = String(Number(b.dataset.n)); n++; }
+    }
+    app.toast({ title: `Filled ${n} handicap${n === 1 ? '' : 's'} from past rounds.` });
+    app.render();
+  },
+  'lh-hcp-auto': (el) => {
+    const i = document.getElementById('lh-hcp-n');
+    if (i && el.dataset.n !== '') { i.value = el.dataset.n; i.focus(); }
   },
   'lh-hstep-save': async (el, ev, app) => {
     const step = app.ui.hcpStep;

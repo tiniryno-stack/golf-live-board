@@ -2899,3 +2899,12 @@ html.light .gs-seg, [data-theme="light"] .gs-seg { background: var(--bg); }
 .lk-ldot { width: 10px; height: 10px; margin: 0 16px; border-radius: 50%; background: var(--cart-you); flex: none; }
 .lk-day { flex: none; width: 88px; font-size: 15px; line-height: 20px; font-weight: 700; white-space: nowrap; }
 .lk-addhome { margin-bottom: var(--space-1); }
+
+/* 041 Auto handicap: the Auto row in the handicap sheets, the Hcp header link, Host → Handicaps links. Existing
+   components only (btn, link-btn, meta); nothing green. */
+.hcp-auto { margin: 4px 0 14px; display: flex; flex-direction: column; gap: 6px; }
+.hcp-auto .btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.hcp-auto .meta { margin: 0; text-align: center; }
+.pl-head .pl-auto { margin-right: 4px; padding: 0 8px; min-height: 0; line-height: 16px; }
+.lb-row .lb-auto { flex: none; margin-right: 10px; padding: 8px 4px; white-space: nowrap; }
+.lb-fill { display: flex; justify-content: flex-end; margin: 0 4px 6px; }
