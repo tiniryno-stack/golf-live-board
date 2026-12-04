@@ -424,6 +424,16 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 .bk2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:32px}
 .bk2 span{height:32px;border-radius:16px;background:var(--surface-2);display:inline-flex;align-items:center;gap:6px;padding:0 10px 0 4px;font-size:13px;font-weight:600}
 .bk2 span i{width:24px;height:24px;border-radius:50%;background:var(--surface-3);display:grid;place-items:center;font-style:normal;font-size:12px}
+.flow{border-radius:var(--radius-lg);background:var(--surface-1);padding:10px 14px 12px;margin-top:10px}
+.flow.win{background:var(--tint-you);box-shadow:inset 0 0 0 1.5px var(--cart-you)}
+.cns{display:flex;align-items:center;gap:8px;margin-top:8px}
+.cn{position:relative;height:44px;min-width:44px;padding:0 14px 0 46px;border-radius:22px;background:var(--surface-3);display:inline-flex;align-items:center;font:700 15px/1 var(--font-mono)}
+.cn i{position:absolute;left:4px;top:4px;width:36px;height:36px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font:600 13px/1 var(--font-sans);font-style:normal;color:var(--text)}
+.cn.in{background:var(--cart-you);color:var(--bg)}
+.cn.in i{background:var(--bg);color:var(--text)}
+.pl2{color:var(--text-muted);font-weight:600}
+.eq{margin-left:auto;font:700 22px/28px var(--font-mono)}
+.flow.win .eq{color:var(--cart-you-text)}
 .endcard{position:absolute;inset:0;z-index:12;background:var(--scrim);display:grid;place-items:center;padding:24px}
 .endcard div{background:var(--surface-1);border-radius:var(--radius-2xl);padding:20px;display:flex;flex-direction:column;gap:12px;width:100%}
 .endcard p{margin:0;color:var(--text-muted)}
@@ -753,9 +763,14 @@ function fullTurn(st) {
     <div class="vs2" style="margin-top:14px"><div><div class="tile me"><span class="n">You</span><span class="l you">${fl(L)}</span></div><div class="bk2">${chipsOn(me, 900)}</div></div>
       <span class="mu" style="text-align:center;margin-top:24px">v</span>
       <div><div class="tile"><span class="n">${N[o]}</span><span class="l">${fl(H[n].L[o])}</span></div><div class="bk2">${chipsOn(o, 1300)}</div></div></div>
-    <span class="lab late" style="--dl:2000ms;margin:18px 0 8px;display:block">This hole</span>
-    <div class="pills late" style="--dl:2100ms"><div class="win"><span class="lab you">Win</span><b>${fm(w.win)}</b></div><div><span class="lab">Risk</span><b>${fm(w.lose)}</b></div></div>
-    <div class="lst late" style="--dl:2500ms;margin-top:8px"><div class="r"><span class="t">Your matchup v ${N[o]}<small>${L > 0 ? 'underdog' : 'favorite'} at ${fl(L)}</small></span><span class="a">${L > 0 ? `$1 to win ${fm(L / 100)}` : `${fm(-L / 100)} to win $1`}</span></div>${st.hidden ? '' : ALL.filter(x => { const b = betOf(st, n, x); return b && b !== 'pass' && b[0] === o; }).map(x => `<div class="r"><span class="t">${N[x]}\u2019s $1 on ${N[o]}<small>against you: lose and you pay his line</small></span><span class="a">${fm(lineWin(H[n].L[o], 1))} to win $1</span></div>`).join('')}</div>
+    ${(() => {
+      const against = st.hidden ? [] : ALL.filter(x => { const b = betOf(st, n, x); return b && b !== 'pass' && b[0] === o; });
+      const winC = [[o, L > 0 ? L / 100 : 1], ...against.map(x => [x, 1])];
+      const loseC = [[o, L > 0 ? 1 : -L / 100], ...against.map(x => [x, lineWin(H[n].L[o], 1)])];
+      const coin = ([p, a], k, inn, d0) => `<span class="cn late${inn ? ' in' : ''}" style="--dl:${d0 + k * 350}ms"><i>${N[p][0]}</i>${fm(r2(a))}</span>`;
+      const row = (title, cs, inn, d0, tot) => `<div class="flow${inn ? ' win' : ''} late" style="--dl:${d0 - 200}ms"><span class="lab${inn ? ' you' : ''}">${title}</span><div class="cns">${cs.map((c, k) => coin(c, k, inn, d0)).join('<span class="pl2">+</span>')}<span class="eq late" style="--dl:${d0 + cs.length * 350}ms">${inn ? '+' : M}${fm(tot)}</span></div></div>`;
+      return row('If you win', winC, true, 2200, w.win) + row(`If ${N[o]} wins`, loseC, false, 3400, w.lose);
+    })()}
     <p class="late" style="--dl:2800ms;margin-top:14px">${mb && mb !== 'pass' ? `Your $1 is on <b>${N[mb[0]]}</b> ${fl(H[n].L[mb[0]])}.` : 'No bet from you this hole.'}</p>`;
   const D1 = (st.D1 || 8000), D2 = (st.D2 || 7500);
   return `<div class="full${st.fpaused ? ' paused' : ''}" data-k="full" style="--el:${st.fe || 0}ms"><div class="prog"><i class="${page ? 'dn' : 'run'}" style="--d:${D1}ms"><b></b></i><i class="${page ? 'run' : ''}" style="--d:${D2}ms"><b data-k="bar${page}"></b></i></div>
