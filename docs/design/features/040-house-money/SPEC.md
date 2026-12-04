@@ -1,6 +1,6 @@
 # 040 · Bet Blitz: SPEC
 
-Status: approved by Andrew, Dec 4, 2026 ("I like this a lot"). Not built yet. Folder name stays `040-house-money`.
+Status: built in 8eb5268 (Dec 5, 2026; approved by Andrew Dec 4, "I like this a lot"). Folder name stays `040-house-money`. What's not built yet: ARCHITECTURE.md 13a "040".
 
 **What it is.** A betting game for one foursome. Every hole after the warm-up you play one of the other three in a
 matchup priced like a Vegas line, and you bet $1 on the other matchup, against a player. Money only ever moves
