@@ -473,6 +473,13 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 .bcol{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .bk3{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:6px}
 .pop2{animation:popIn .45s var(--ease-grow) calc(var(--dl) - var(--el,0ms)) both}
+.avs{position:absolute;right:10px;top:10px;display:flex;gap:4px}
+.av2{width:28px;height:28px;border-radius:50%;background:var(--surface-3);display:grid;place-items:center;font:600 13px/1 var(--font-sans);color:var(--text);box-shadow:0 0 0 2px var(--surface-2)}
+.tile.me .av2{box-shadow:0 0 0 2px var(--bg)}
+.av2.me{background:var(--cart-you);color:var(--bg)}
+.hpill{display:inline-flex;align-items:center;gap:6px;height:28px;border-radius:14px;padding:0 12px 0 8px;background:var(--tint-you);box-shadow:inset 0 0 0 1.5px var(--cart-you);color:var(--cart-you-text);font:600 12px/16px var(--font-mono);letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+.hpill svg.i{width:16px;height:16px}
+.status:has(.hpill){margin-bottom:6px;margin-top:-4px}
 .endcard{position:absolute;inset:0;z-index:12;background:var(--scrim);display:grid;place-items:center;padding:24px}
 .endcard div{background:var(--surface-1);border-radius:var(--radius-2xl);padding:20px;display:flex;flex-direction:column;gap:12px;width:100%}
 .endcard p{margin:0;color:var(--text-muted)}
@@ -695,11 +702,11 @@ function footB(st) {
   if (st.broke) return `<div class="foot"><div class="status"><span>Out of money · <b>no bets</b></span></div>${nextBtn(st)}</div>`;
   const prev = (p) => H[n - 3] && H[n - 3].L && H[n - 3].L[p] !== L[p] ? ` · was ${fl(H[n - 3].L[p])}` : '';
   if (st.callout === 'open') {
-    return `<div class="foot"><div class="status"><span class="you nw" style="font-weight:600">Call out the leader</span><span>· hole ${n}</span></div><div class="ticket"><button class="side lit" data-a="call"><span class="t">Call out Andrew</span><span class="w">$1 wins $3.58</span></button><button class="side" data-a="nocall"><span class="t">Not this hole</span><span class="w">Bet as usual</span></button></div></div>`;
+    return `<div class="foot"><div class="status"><span class="hpill">${I.flag}Hole ${n} call-out</span><span class="nw">v <b>Andrew</b></span></div><div class="ticket"><button class="side lit" data-a="call"><span class="t">Call out Andrew</span><span class="w">$1 wins $3.58</span></button><button class="side" data-a="nocall"><span class="t">Not this hole</span><span class="w">Bet as usual</span></button></div></div>`;
   }
   if (s === 'open' || s === 'last') {
     const co = st.callout === 'made' ? `<span class="nw"><b>Andrew’s called out</b> · hole ${n} bet</span>` : '';
-    const head = s === 'last' ? `<span class="you nw" style="font-weight:600">Last call ${cd(st)}</span><span>· hole ${n} bet</span>` : co || `<span class="nw">Hole ${n} bet · <b>${N[x]}</b> v <b>${N[y]}</b></span>`;
+    const head = s === 'last' ? `<span class="hpill">${I.flag}Hole ${n} · last call ${cd(st)}</span>` : co || `<span class="hpill">${I.flag}Hole ${n} bet</span><span class="nw"><b>${N[x]}</b> v <b>${N[y]}</b></span>`;
     return `<div class="foot"><div class="status">${head}<button class="lk" data-a="pass">Pass</button></div><div class="ticket">${[x, y].map(p => `<button class="side lit" data-a="bet" data-p="${p}"><span class="t">${N[p]} <span class="mono">${fl(L[p])}</span></span><span class="w">$1 wins ${fm(lineWin(L[p], 1))}${prev(p) || ` from ${N[p === x ? y : x]}`}</span></button>`).join('')}</div></div>`;
   }
   const txt = s === 'placed' ? `<span>Hole ${n} bet: <b>${fm(b[1])} on ${N[b[0]]}</b> to win ${fm(lineWin(L[b[0]], b[1]))}</span>` : s === 'passed' ? `<span>Hole ${n}: <b>you passed</b></span>` : `<span>Hole ${n}: <b>no bet</b></span>`;
@@ -815,12 +822,14 @@ function fullTurn(st) {
   const bchip = (x, d, mine) => `<span class="cn cs pop2${mine ? ' in' : ''}" style="--dl:${d}ms"><i>${x === me ? 'Y' : N[x][0]}</i>${x === me ? 'You' : N[x]} $1</span>`;
   const col = (title, xs, d0, mine) => `<div class="bcol"><span class="lab${mine ? ' you' : ''}">${title}</span>${st.hidden ? '<span class="mu" style="font-size:13px">hidden</span>' : xs.map((x, k) => bchip(x, d0 + k * 900, mine)).join('') || `<span class="mu late" style="--dl:${d0}ms;font-size:13px">nobody</span>`}</div>`;
   const [ox, oy] = other(n, me);
-  const p2 = `${head(`Hole ${n} · the bets are in`)}<h1 class="late" style="--dl:${st.hidden ? 0 : 2600}ms">${verdict}</h1>
-    ${big}
-    <div class="vs2" style="margin-top:12px">${col('Backing you', pros, 900, true)}<span></span>${col(`Backing ${N[o]}`, cons, 1500, false)}</div>
+  const av = (x, d, mine) => `<span class="av2 pop2${mine ? ' me' : ''}" style="--dl:${d}ms">${x === me ? 'Y' : N[x][0]}</span>`;
+  const inTile = (p, xs, d0, mine) => `<div class="tile${mine ? ' me' : ''}" style="position:relative"><span class="n">${p === me ? 'You' : N[p]}</span><span class="l${mine ? ' you' : ''}" style="font-size:32px;line-height:36px">${fl(H[n].L[p])}</span><span class="avs">${st.hidden ? '<span class="av2">?</span>' : xs.map((x, k) => av(x, d0 + k * 900, x === me)).join('')}</span></div>`;
+  const bigIn = `<div class="vs2" style="margin-top:12px">${inTile(me, pros, 900, true)}<span class="mu" style="text-align:center;margin-top:30px">v</span>${inTile(o, cons, 1500, false)}</div>`;
+  const p2 = `${head(`Hole ${n} · the bets are in`)}<h1>You play ${N[o]}.</h1>
+    ${st.p2v === 'in' ? bigIn : `${big}<div class="vs2" style="margin-top:12px">${col('Backing you', pros, 900, true)}<span></span>${col(`Backing ${N[o]}`, cons, 1500, false)}</div>`}
     <div class="flow late" style="--dl:3400ms;margin-top:18px"><span class="lab">The other match</span>
-      <div class="vs2" style="margin-top:8px"><div><b>${N[ox]}</b> <span class="mono mu">${fl(H[n].L[ox])}</span><div class="bk3">${st.hidden ? '' : onP(ox).map(x => bchip(x, 3700, x === me)).join('')}</div></div><span></span><div><b>${N[oy]}</b> <span class="mono mu">${fl(H[n].L[oy])}</span><div class="bk3">${st.hidden ? '' : onP(oy).map(x => bchip(x, 3900, x === me)).join('')}</div></div></div></div>`;
-  const p3 = `${head(`Hole ${n} · what\u2019s riding on it`)}<h1>You play ${N[o]}.</h1>
+      ${st.p2v === 'in' ? `<div class="vs2" style="margin-top:8px">${[ox, oy].map((p, k) => `<div style="display:flex;align-items:center;gap:8px"><b>${N[p]}</b><span class="mono mu">${fl(H[n].L[p])}</span><span class="avs" style="position:static;margin-left:auto">${st.hidden ? '' : onP(p).map(x => av(x, 3700 + k * 200, x === me)).join('')}</span></div>`).join('<span></span>')}</div>` : `<div class="vs2" style="margin-top:8px"><div><b>${N[ox]}</b> <span class="mono mu">${fl(H[n].L[ox])}</span><div class="bk3">${st.hidden ? '' : onP(ox).map(x => bchip(x, 3700, x === me)).join('')}</div></div><span></span><div><b>${N[oy]}</b> <span class="mono mu">${fl(H[n].L[oy])}</span><div class="bk3">${st.hidden ? '' : onP(oy).map(x => bchip(x, 3900, x === me)).join('')}</div></div></div>`}</div>`;
+  const p3 = `${head(`Hole ${n} · what\u2019s riding on it`)}
     ${big}
     ${cardA}${cardB}
     <div class="pills late" style="--dl:4300ms;margin-top:10px"><div class="win"><span class="lab you">Best case</span><b>${fs(best)}</b></div><div><span class="lab">Worst case</span><b>${fs(worst)}</b></div></div>`;
@@ -1074,6 +1083,7 @@ const F = [
   { id:'turn', name:'5 · The turn', tags:['★'], note:'Starts with the last score in and your bet placed.', init:() => turnInit('andrew'), render:loopRender, act:(st, a, el, f) => loopAct(st, f, a, el),
     fx:[['v:andrew', 'You: won as underdog'], ['v:sean', 'Sean: lost as favorite'], ['v:chuck', 'Chuck: a tie'], ['v:hidden', 'Bets hidden'], ['restart', 'Again']] },
   { id:'turnP2', name:'5b · The turn, page 2: the bets are in', note:'Who you play next, big, then who backed you and who backed him, one at a time. The other match below, with your own bet in green.', init:() => { const s = turnInit('andrew'); s.turnD = turnData(s); enterHole(s, 3); s.full = true; s.fullPage = 1; s.fe = 60000; return s; }, render:loopRender, act:() => false },
+  { id:'turnP2in', name:'5b\u2032 · Same page, the bettors inside the tiles', note:'The other version: no column labels. Whoever bet on you is a small avatar in your tile; whoever bet on Mike, in his. Pick one.', init:() => { const s = turnInit('andrew'); s.turnD = turnData(s); enterHole(s, 3); s.full = true; s.fullPage = 1; s.fe = 60000; s.p2v = 'in'; return s; }, render:loopRender, act:() => false },
   { id:'turnP3', name:'5c · The turn, page 3: what\u2019s riding on it', note:'Your matchup and your bet as equal cards, coins per player, then best and worst case.', init:() => { const s = turnInit('andrew'); s.turnD = turnData(s); enterHole(s, 3); s.full = true; s.fullPage = 2; s.fe = 60000; return s; }, render:loopRender, act:() => false },
 
   { g:'Back nine: the call-out', gp:'Hole 12 from the mock: Chuck is alone in last, $17.50 behind Andrew. Lines for 12 open during hole 11.' },
