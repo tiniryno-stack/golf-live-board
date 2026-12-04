@@ -1,5 +1,5 @@
 {
- "v": "20261204112033",
+ "v": "20261204175143",
  "files": [
   "css/betblitz.css",
   "css/locker.css",
@@ -56,10 +56,14 @@
   "js/screens/setup.js",
   "js/screens/share036.js",
   "js/screens/sheets.js",
+  "js/screens/skboard.js",
+  "js/screens/skenter.js",
+  "js/screens/skturn.js",
   "js/screens/toasts.js",
   "js/screens/todaysgame.js",
   "js/seasons.js",
   "js/sim.js",
+  "js/skins.js",
   "js/stamps-data.js",
   "js/stamps.js",
   "js/teams.js",
