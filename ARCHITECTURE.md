@@ -1248,6 +1248,11 @@ Still open: nothing blocking. Design direction (section 9) is final.
   → Crew) and **All rounds ›** (→ Rounds' list). No crew: All rounds only; no cards: no sleeve. Plates behind the front
   fade out from d = 1 to 0.7 (`poseOne`), so a card coming forward shows its real face early.
 
+- **Coyote Ridge built in (Dec 4, for the Dec 5 round).** OpenGolfAPI doesn't list Coyote Ridge Golf Club (Carrollton,
+  TX), so it is now a built-in course (`coyote-ridge-carrollton-tx`: pars, handicaps, Black / Blue / White / Red yardages)
+  with GPS greens for holes 1–9 and 13–18 traced from satellite imagery (OSM has no greens there). Holes 10–12 have no
+  green on purpose (the card hides itself). How it was done and what's approximate: `docs/design/yardages/NOTES.md` §10.
+
 ## 13. V2 backlog (running list)
 
 - **Carryovers (skins-style):** a tied point rolls onto the next hole instead of halving, so the next hole can be worth 3–4 points. Open design question: does an unresolved carry die at the end of a 6-hole rotation, or roll into the next opponent?

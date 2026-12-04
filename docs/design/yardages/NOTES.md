@@ -306,3 +306,31 @@ Bridlewood and Indian Creek (Indian Creek is a 36-hole club: the yardage match s
 `api.openstreetmap.org`, `overpass-api.de`, `server.arcgisonline.com` (Esri satellite tiles, free, for looking at a
 course) and the project's Supabase host (to call the functions). Node's `fetch` needs `NODE_USE_ENV_PROXY=1`.
 Secrets `MAPBOX_TOKEN` and `ANTHROPIC_API_KEY` are set on the Supabase functions since Nov 7 (`?diag=1` shows them).
+
+## 10. Coyote Ridge (Carrollton, TX) — no OSM, no OpenGolfAPI: traced from satellite (Dec 4, 2026)
+
+For the Dec 5 round. What the app had before: nothing. No built-in, no past round there, no `course_geo` row, and
+**OpenGolfAPI doesn't list the course at all** (name search and a 6-mile radius search around Carrollton both miss it), so
+Setup's search could not find it. Now it is a built-in (`coyote-ridge-carrollton-tx` in `js/courses.js`), so it shows under
+**Your courses** / **Looks like you're at** in Setup.
+
+- **Scorecard:** pars + handicap row from the club's own scorecard page (coyoteridgegolfclub.com, read through search
+  snippets; the cloud sandbox can't open golf sites directly); per-hole yardages from GolfPass (Black), GolfLink (Blue,
+  White front), Golfify (White back, Red). Every nine sums to the club's totals: Black 7003, Blue 6344, White 5861, Red 5096.
+  Hole 14 Black is 211 (one site says 221; 211 is the one that sums to 3464).
+- **Greens:** OpenStreetMap has the course outline only (no greens, tees or holes; the greens with refs near it belong
+  to Indian Creek). So: Esri World Imagery tiles (`server.arcgisonline.com`, zoom 19) → every green found by eye, outline by
+  a smooth-turf flood fill from its center (two hand ellipses: 8 and 18). Routing worked out from the card: clubhouse →
+  1 (lane west of the range) → 2 (east, the long north lane of the middle band) → 3 (par 3 north to the green west of the
+  pond) → 4 (par 5 up the west lane of the north corridor) → 5 (back down the east lane) → 6 → 7 (par 3 by the pond east of
+  the road) → 8 (west down the band's south lane) → 9 (dogleg left around the clubhouse lake). Back: 13 (top lane, west → east)
+  → 14 (par 3 back west, 209 yd green-to-green vs the card's 211) → 15 (par 5 down the river-side lane) → 16 / 17 (the two
+  lanes by the river) → 18 (to the clubhouse).
+- **Left out: 10, 11, 12.** Four greens in the middle of the back nine (around the creek and the small pond) fit those three
+  holes in more than one order; the card hides itself on a hole with no green, which beats a wrong number.
+- **Approximate:** every tee (only used before the first GPS fix), and the outlines (±3–4 yd at the front / back edge).
+  `tests/geo.test.mjs` checks each hole's tee → middle against the card.
+- **To finish it:** someone on the course (or the printed yardage book) tells us which greens 10, 11 and 12 are; then add
+  three entries to `COYOTE_RIDGE` in `js/geodata.js`. The four candidate greens (center [lat, lng]): [33.03097, -96.94333]
+  (C, west of the creek bend), [33.03022, -96.94282] (D, long green south of the creek), [33.02879, -96.94273] (F, bunker on
+  its right, by the townhomes), [33.03248, -96.94323] (U, north end of the small pond, five pot bunkers short of it).
