@@ -114,3 +114,11 @@ showM('C. no house, $2 matchup, $1 bets', { money: 'bookie' });
 showM('C1. no house, $1.50 matchup, $1 bets', { money: 'bookie', unit: 1.5 });
 showM('C2. no house, $1 matchup, $1 bets', { money: 'bookie', unit: 1 });
 showM('C3. no house, $1 matchup, $1 bets, $30 buy-in', { money: 'bookie', unit: 1, buyIn: 30 });
+
+console.log('\n=== THE RULE NOW (Andrew, Dec 4): NO HOUSE. $1 matchup, $1 bets against the player in that matchup ===');
+const NOW = { money: 'bookie', unit: 1 };
+show('$20 buy-in, $1 matchup, $1 bets covered by the player bet against, catch-up on the back nine', NOW);
+showM('per-hole swings', NOW);
+show3('call-outs, no house', NOW);
+{ const o = sim(NOW), gain = o.holeLoss.map((x) => -x).sort((a, b) => a - b), abs = o.holeLoss.map(Math.abs).sort((a, b) => a - b);
+  console.log(`   a player's best holes: 1 hole in 20 wins $${q(gain, 0.95).toFixed(2)}+, 1 in 100 wins $${q(gain, 0.99).toFixed(2)}+ · a typical hole moves a player by $${q(abs, 0.5).toFixed(2)}`); }
