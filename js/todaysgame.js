@@ -332,6 +332,35 @@ function stroke(snap, Y) {
   ];
 }
 
+// ───────────────────────────────────────────── 040 Bet Blitz (SPEC §2.3): six slides, 1.6× the usual length.
+// The lines are a scripted example (mock.mjs's hole 2) so the money always reads the same way; names are real.
+const BB_PACE = 1.6;
+function betBlitz(snap, Y) {
+  const b = snap.settings.betblitz || {};
+  const buyIn = [10, 20, 50, 100].includes(Number(b.buyIn)) ? Number(b.buyIn) : 20, u = buyIn / 20;
+  const $ = (x) => { const a = Math.abs(x); return a < 1 ? `${Math.round(a * 100)}c` : `$${Number.isInteger(a) ? a : a.toFixed(2)}`; };
+  const ids = snap.players.slice(0, 4).map((p) => p.id);
+  const me = ids.includes(Y.me) ? Y.me : ids[0], i = ids.indexOf(me);
+  const opp = ids[i ^ 1], others = ids.filter((x) => x !== me && x !== opp);
+  const [x, z] = others;
+  const ms = Math.round(MS.meet * BB_PACE);
+  const one = (pid, val, label = '') => ({ you: pid === Y.me, names: [chip(Y, pid)], val, ...(label ? { label } : {}) });
+  const hidden = b.betsShown === 'after';
+  return [
+    { h: `Everyone buys in for $${buyIn}.`, s: `That’s your stack and the most you can lose. One rebuy.`, scene: 'meet', ms, args: { kind: 'list', groups: ids.map((p) => one(p, `$${buyIn}`)) } },
+    { h: 'Every hole, a matchup at a line.', s: `Hole 1 is the warm-up. Then one of the other three, in turn. ${Y.playing ? 'You' : Y.You} at +190: ${$(u)} wins ${$(1.9 * u)}.`, scene: 'meet', ms,
+      args: { kind: 'pairs', groups: [one(me, '+190', `${$(u)} wins ${$(1.9 * u)}`), one(opp, '−190', `${$(1.9 * u)} wins ${$(u)}`)] } },
+    { h: `Bet ${$(u)} on the other matchup.`, s: `Against the player in it. ${Y.name(x)} wins: ${Y.name(z)} pays ${Y.playing ? 'you' : Y.You} ${$(1.85 * u)}. ${Y.name(z)} wins: he keeps the ${$(u)}.`, scene: 'meet', ms,
+      args: { kind: 'pairs', groups: [one(x, '+185', `${Y.your} ${$(u)}`), one(z, '−185')] } },
+    { h: hidden ? 'Bets show once the hole is scored.' : 'Everyone sees the bets.', s: hidden ? 'Nobody knows who backed whom until the hole is in.' : 'When a hole’s last score is in, the next hole’s lines close after a 30-second last call.', scene: 'meet', ms,
+      args: { kind: 'list', groups: [one(me, hidden ? '?' : `on ${Y.name(x)}`), one(opp, hidden ? '?' : `on ${Y.name(z)}`), one(x, hidden ? '?' : `on ${Y.name(me)}`), one(z, hidden ? '?' : 'passed')] } },
+    { h: 'Back nine: call out the leader.', s: `Alone in last and ${$(buyIn / 4)} behind? Put up ${$(u)}: beat the leader on the hole and he pays double the line, up to ${$(buyIn / 4)}.`, scene: 'meet', ms,
+      args: { kind: 'pairs', groups: [one(z, '+179', `${$(u)} wins ${$(3.58 * u)}`), one(me, '−179', 'leader')] } },
+    { h: 'Who pays whom.', s: 'Your stack minus what you put in. The app keeps the tab; it never moves money.', scene: 'meet', ms,
+      args: { kind: 'list', groups: [one(me, `+${$(12.4 * u)}`), one(opp, `+${$(2.6 * u)}`), one(x, `−${$(0.6 * u)}`), one(z, `−${$(14.4 * u)}`)] } },
+  ];
+}
+
 // ───────────────────────────────────────────── Team Ryder Cup
 
 function ryder(snap, Y) {
@@ -373,7 +402,7 @@ function ryder(snap, Y) {
 
 // ───────────────────────────────────────────── the model
 
-const SHORT = { ryder: 'Ryder Cup', alone: 'Alone', stroke: 'Stroke play' };
+const SHORT = { ryder: 'Ryder Cup', alone: 'Alone', stroke: 'Stroke play', betblitz: 'Bet Blitz' };
 
 /** The slides for this round, or null when it has no 032 slides (old shapes, Plus/Minus): keep the text card. */
 export function todaysGame(snap, meId) {
@@ -393,6 +422,7 @@ export function todaysGame(snap, meId) {
   else if (v === 'alone') slides = alone(snap, Y);
   else if (v === 'stroke') slides = stroke(snap, Y);
   else if (v === 'ryder') slides = ryder(snap, Y);
+  else if (v === 'betblitz') slides = betBlitz(snap, Y);
   if (!slides) return null;
   const kicker = pairsGame && ts !== 'bestBall' ? `2v2 · ${SCORE_NAME[ts]}` : `Today’s game · ${SHORT[v] || '2v2'}`;
   return { kicker, game: v, slides };
