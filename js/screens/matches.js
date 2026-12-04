@@ -13,6 +13,7 @@ import { playFor } from '../playfor.js';
 import { matches031 } from './play031.js';
 import { raceState, holeShares, holeOutcomes, showStakes } from '../race.js';
 import { fmtPts, fmtSigned, rotationIndexFor, holeAt, HOLES, playOrder, sideOn, sideOf, matchSidePoints } from '../scoring.js';
+import { bbMatches, bbBoardActions } from './bbboard.js';
 import { teamColor, shortTeam, sideColor } from '../teams.js';
 
 /** The matches to switch between: yours (one per rotation, or two at once with 3 carts), or each
@@ -453,6 +454,7 @@ export default {
     const snap = app.snapshot;
     const g = snap.game;
     const v031 = playFor(snap); // 031 §2.1: Matches follows who you play for; Team Ryder Cup and old shapes keep theirs
+    if (v031 === 'betblitz') { const bb = bbMatches(app); if (bb) return bb; } // 040: your matchups as a scorecard + hole rows
     const html031 = v031 === 'ryder' || v031 === 'legacy' ? null : matches031(app, v031);
     if (html031) return html031;
     if (!g) {
@@ -473,6 +475,7 @@ export default {
   },
 
   actions: {
+    ...bbBoardActions,
     ...ryderActions,
     'ryder-match': (el, ev, app) => {
       app.ui.ryderOpen = app.ui.ryderOpen === el.dataset.v ? null : el.dataset.v;
