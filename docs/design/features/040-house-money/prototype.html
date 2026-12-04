@@ -432,13 +432,15 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
   <div class="jump" id="jump"></div>
 </div></nav>
 <section class="money" id="money">
-  <h2>How the money moves, hole 2</h2>
-  <p>Two piles of money. <b>The cash pot</b>: four $20 buy-ins, $80, held on the app's tab until the end. <b>Your stack</b>: the number the app keeps for you, starting at $20. Every move during the round changes stacks only. The cash is touched once, at the end. Step through hole 2 from the model, every dollar.</p>
+  <h2>How the money moves</h2>
+  <p>Two piles of money. <b>The cash pot</b>: four $20 buy-ins, $80, held on the app's tab until the end. <b>Your stack</b>: the number the app keeps for you, starting at $20. Every move during the round changes stacks only. The cash is touched once, at the end. Step through a hole, every dollar.</p>
   <div class="rules3">
     <div><b>1 · Matchups: player to player</b><span>The loser's stack pays the winner's stack, at the line. Nothing else moves.</span></div>
     <div><b>2 · Bets: against the house</b><span>The house isn't a person and holds no cash. It's a tally of what bets won and lost. A winning bet is added to your stack; a losing dollar goes half to the player you bet against, half to the house.</span></div>
     <div><b>3 · The end: split the cash by stacks</b><span>If bets won more than they lost, the stacks add up to a bit more than $80. The $80 is shared in proportion, so each stack dollar pays slightly under $1. If bets lost more, slightly over.</span></div>
   </div>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:16px"><div class="seg" id="mSet"><button data-s="h2" aria-pressed="true">A normal hole (hole 2)</button><button data-s="bad">A bad hole for the house</button></div><span id="mNote" style="color:var(--pg-muted);font-size:14px"></span></div>
+  <p style="color:var(--pg-muted);margin:12px 0 0;max-width:80ch;font-size:14px">How big can it get? Over a whole round the model's stacks end worth 79c to 98c on the dollar; the worst of 40,000 rounds was 64c. So in a round where bettors run hot, a $10 win can cash out near $8.</p>
   <div class="mgrid" style="margin-top:14px">
     <div class="stacks">
       <div class="cols" id="mCols"></div>
@@ -994,36 +996,51 @@ stage.addEventListener('click', (e) => {
 function clearAll(st) { clearInterval(st.timer); clearTimeout(st.fullT1); clearTimeout(st.fullT2); clearTimeout(st.tm); }
 
 
-/* ───────── the money sketch (hole 2 of model/mock.mjs) ───────── */
-const MS = [
-  { t:'Start', s:'Everyone puts $20 cash in the pot and gets a $20 stack.', d:[0,0,0,0,0] },
-  { t:'Andrew beats Sean at +220', s:'Matchup: Sean was the favorite, so his stack pays Andrew $4.40. Player to player.', d:[4.40,-4.40,0,0,0] },
-  { t:'Mike beats Chuck at +187', s:'Matchup: Chuck’s stack pays Mike $3.74.', d:[0,0,3.74,-3.74,0] },
-  { t:'Mike’s $1 on Andrew wins', s:'Bet won at +220: the house adds $2.20 to Mike’s stack. The house goes $2.20 down.', d:[0,0,2.20,0,-2.20] },
-  { t:'Chuck’s $1 on Sean loses', s:'Chuck doubted Andrew: 50c to Andrew, 50c to the house.', d:[0.50,0,0,-1,0.50] },
-  { t:'Andrew’s $1 on Chuck loses', s:'He doubted Mike: 50c to Mike, 50c to the house.', d:[-1,0,0.50,0,0.50] },
-  { t:'Sean’s $1 on Chuck loses', s:'Also doubted Mike: 50c to Mike, 50c to the house.', d:[0,-1,0.50,0,0.50] },
-  { t:'If the round ended now', s:'The stacks add up to $80.70, but the pot only has $80 cash (the house is 70c down). So each stack dollar is worth 80 ÷ 80.70 = 99c.', d:[0,0,0,0,0], end:true },
-];
-let mi = 0;
-const mcum = (k) => { const v = [20,20,20,20,0]; for (let i = 1; i <= Math.min(k, MS.length - 2); i++) MS[i].d.forEach((x, j) => v[j] = r2(v[j] + x)); return v; };
+/* ───────── the money sketch: hole 2 of model/mock.mjs, and a bad hole for the house ───────── */
+const MSETS = {
+  h2: { note:'Hole 2 from the model. A normal hole: the house ends 70c down.', steps:[
+    { t:'Start', s:'Everyone puts $20 cash in the pot and gets a $20 stack.', d:[0,0,0,0,0] },
+    { t:'Andrew beats Sean at +220', s:'Matchup: Sean was the favorite, so his stack pays Andrew $4.40. Player to player.', d:[4.40,-4.40,0,0,0] },
+    { t:'Mike beats Chuck at +187', s:'Matchup: Chuck’s stack pays Mike $3.74.', d:[0,0,3.74,-3.74,0] },
+    { t:'Mike’s $1 on Andrew wins', s:'Bet won at +220: the house adds $2.20 to Mike’s stack. The house goes $2.20 down.', d:[0,0,2.20,0,-2.20] },
+    { t:'Chuck’s $1 on Sean loses', s:'Chuck doubted Andrew: 50c to Andrew, 50c to the house.', d:[0.50,0,0,-1,0.50] },
+    { t:'Andrew’s $1 on Chuck loses', s:'He doubted Mike: 50c to Mike, 50c to the house.', d:[-1,0,0.50,0,0.50] },
+    { t:'Sean’s $1 on Chuck loses', s:'Also doubted Mike: 50c to Mike, 50c to the house.', d:[0,-1,0.50,0,0.50] },
+  ]},
+  bad: { note:'Same lines, but both underdogs win and all four bets were on them. About the worst one hole can do to the house.', steps:[
+    { t:'Start', s:'Everyone puts $20 cash in the pot and gets a $20 stack.', d:[0,0,0,0,0] },
+    { t:'Andrew beats Sean at +220', s:'Matchup: Sean’s stack pays Andrew $4.40. Player to player, as always.', d:[4.40,-4.40,0,0,0] },
+    { t:'Mike beats Chuck at +187', s:'Matchup: Chuck’s stack pays Mike $3.74.', d:[0,0,3.74,-3.74,0] },
+    { t:'Mike’s $1 on Andrew wins', s:'The house adds $2.20 to Mike’s stack.', d:[0,0,2.20,0,-2.20] },
+    { t:'Chuck’s $1 on Andrew wins', s:'The house adds $2.20 to Chuck’s stack.', d:[0,0,0,2.20,-2.20] },
+    { t:'Andrew’s $1 on Mike wins', s:'The house adds $1.87 to Andrew’s stack.', d:[1.87,0,0,0,-1.87] },
+    { t:'Sean’s $1 on Mike wins', s:'The house adds $1.87 to Sean’s stack. Nobody lost a bet, so nothing came in: the house is $8.14 down on one hole.', d:[0,1.87,0,0,-1.87] },
+  ]},
+};
+let mset = 'h2', mi = 0;
+const MSx = () => { const st = MSETS[mset].steps; return [...st, { t:'If the round ended now', end:true, d:[0,0,0,0,0] }]; };
+const mcum = (k) => { const S = MSx(), v = [20,20,20,20,0]; for (let i = 1; i <= Math.min(k, S.length - 2); i++) S[i].d.forEach((x, j) => v[j] = r2(v[j] + x)); return v; };
 const fmo = (x) => (x > 0 ? '+' : x < 0 ? M : '') + '$' + Math.abs(x).toFixed(2);
 function drawMoney() {
-  const v = mcum(mi), st = MS[mi], end = st.end, tot = r2(v[0] + v[1] + v[2] + v[3]);
-  const cash = end ? v.slice(0, 4).map(x => r2(x * 80 / tot)) : null;
+  const S = MSx(), v = mcum(mi), st = S[mi], end = st.end, fin = mcum(S.length - 2), tot = r2(fin[0] + fin[1] + fin[2] + fin[3]);
+  const worth = Math.round(80 / tot * 100), cash = fin.slice(0, 4).map(x => r2(x * 80 / tot));
+  const endS = `The stacks add up to $${tot.toFixed(2)}, but the pot only has $80 cash (the house is ${fm(r2(tot - 80))} down). So each stack dollar is worth 80 ÷ ${tot.toFixed(2)} = ${worth}c.` + (mset === 'bad' ? ` Andrew won $6.27 on the hole (+$4.40 golf, +$1.87 bet), but his cash only goes from $20 to $${cash[0].toFixed(2)}: the other three also got paid by the house, and that comes out of every stack, his too.` : '');
   document.getElementById('mCols').innerHTML = v.map((x, j) => { const h = j < 4 ? (end ? cash[j] : x) : Math.abs(x); const ch = st.d[j] !== 0 || (end && j < 4);
     return `<div class="col${j === 4 ? ' house' : ''}${ch ? ' ch' : ''}"><span class="d">${st.d[j] ? fmo(st.d[j]) : ''}</span><span class="v">${j === 4 ? (x ? fmo(x) : '$0') : '$' + (end ? cash[j] : x).toFixed(2)}</span><span class="bar" style="height:${Math.max(2, h / 28 * 120)}px"></span></div>`; }).join('');
-  document.getElementById('mWhat').innerHTML = `<b>${st.t}</b><span>${st.s}</span>`;
-  document.getElementById('mPot').innerHTML = end ? `<span>Cash out of the <b>$80.00</b> pot: Andrew $23.69 · Sean $14.47 · Mike $26.71 · Chuck $15.13</span>` : `<span>Cash pot: <b>$80.00</b> · stacks add up to <b>$${tot.toFixed(2)}</b></span>`;
-  document.getElementById('mN').textContent = `${mi + 1} / ${MS.length}`;
+  document.getElementById('mWhat').innerHTML = `<b>${st.t}</b><span>${end ? endS : st.s}</span>`;
+  document.getElementById('mPot').innerHTML = end ? `<span>Cash out of the <b>$80.00</b> pot: Andrew $${cash[0].toFixed(2)} · Sean $${cash[1].toFixed(2)} · Mike $${cash[2].toFixed(2)} · Chuck $${cash[3].toFixed(2)}</span>` : `<span>Cash pot: <b>$80.00</b> · stacks add up to <b>$${r2(v[0] + v[1] + v[2] + v[3]).toFixed(2)}</b></span>`;
+  document.getElementById('mN').textContent = `${mi + 1} / ${S.length}`;
+  document.getElementById('mNote').textContent = MSETS[mset].note;
+  document.querySelectorAll('#mSet button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === mset));
+  document.getElementById('mRows').innerHTML = S.map((x, k) => x.end
+    ? `<tr class="tot" data-k="${k - 1}"><td>Stacks after the hole</td>${fin.map((y, j) => `<td>${j < 4 ? '$' + y.toFixed(2) : fmo(y)}</td>`).join('')}</tr><tr class="tot" data-k="${k}"><td>Worth in cash (each $1 = ${worth}c)</td>${cash.map(y => `<td>$${y.toFixed(2)}</td>`).join('')}<td>–</td></tr>`
+    : `<tr data-k="${k}"><td>${x.t}</td>${x.d.map((y, j) => `<td class="${y ? 'x' : ''}">${k === 0 ? (j < 4 ? '$20' : '$0') : y ? fmo(y) : ''}</td>`).join('')}</tr>`).join('');
   document.querySelectorAll('#mRows tr').forEach((r) => r.classList.toggle('on', +r.dataset.k === mi));
 }
-document.getElementById('mRows').innerHTML = MS.map((st, k) => st.end
-  ? `<tr class="tot" data-k="6"><td>Stacks after hole 2</td><td>$23.90</td><td>$14.60</td><td>$26.94</td><td>$15.26</td><td>${M}$0.70</td></tr><tr class="tot" data-k="${k}"><td>Worth in cash (each $1 = 99c)</td><td>$23.69</td><td>$14.47</td><td>$26.71</td><td>$15.13</td><td>–</td></tr>`
-  : `<tr data-k="${k}"><td>${st.t}</td>${st.d.map((x, j) => `<td class="${x ? 'x' : ''}">${k === 0 ? (j < 4 ? '$20' : '$0') : x ? fmo(x) : ''}</td>`).join('')}</tr>`).join('');
 document.getElementById('mRows').addEventListener('click', (e) => { const r = e.target.closest('tr'); if (r) { mi = +r.dataset.k; drawMoney(); } });
-document.getElementById('mPrev').onclick = () => { mi = (mi + MS.length - 1) % MS.length; drawMoney(); };
-document.getElementById('mNext').onclick = () => { mi = (mi + 1) % MS.length; drawMoney(); };
+document.getElementById('mPrev').onclick = () => { const n = MSx().length; mi = (mi + n - 1) % n; drawMoney(); };
+document.getElementById('mNext').onclick = () => { mi = (mi + 1) % MSx().length; drawMoney(); };
+document.getElementById('mSet').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { mset = b.dataset.s; mi = 0; drawMoney(); } });
 drawMoney();
 /* fit a 393px phone into a narrower screen */
 function fit() { const w = Math.min(393, document.documentElement.clientWidth); const k = w / 393; document.querySelectorAll('.box').forEach(b => { const sc = b.querySelector('.scaler'); sc.style.transform = k < 1 ? `scale(${k})` : ''; b.style.width = k < 1 ? w + 'px' : ''; b.style.height = k < 1 ? 659 * k + 'px' : ''; }); }
