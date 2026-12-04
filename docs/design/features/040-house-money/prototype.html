@@ -497,6 +497,21 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 .nh{display:flex;align-items:baseline;gap:8px;height:28px;padding:0 4px;margin-bottom:6px;white-space:nowrap}
 .nh .nhn{font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.3px}
 .nh .lk{margin-left:auto;font-weight:600;font-size:15px;align-self:center;padding:8px 0 8px 12px;margin-top:-8px;margin-bottom:-8px}
+.sc9{display:grid;grid-template-columns:40px repeat(9,minmax(0,1fr)) 50px;align-items:center;row-gap:4px;column-gap:3px;padding:10px 10px 12px;border-radius:var(--radius-lg);background:var(--surface-1)}
+.sc9 + .sc9{margin-top:8px}
+.sc-h{font:600 12px/16px var(--font-mono);letter-spacing:.5px;text-transform:uppercase;color:var(--text-muted)}
+.sc-h.r{text-align:right}
+.sc-n{font:600 12px/16px var(--font-mono);color:var(--text-muted);text-align:center}
+.sc-o{font-size:15px;font-weight:600;text-align:center;height:24px;line-height:24px}
+.sc-c{height:28px;border-radius:8px;display:grid;place-items:center;font:700 13px/1 var(--font-mono);box-shadow:inset 0 0 0 1.5px var(--line)}
+.sc-c.mu{box-shadow:none}
+.sc-c.w{background:var(--cart-you);color:var(--bg);box-shadow:none}
+.sc-c.l{background:var(--surface-3);box-shadow:none}
+.sc-c.t{background:var(--surface-2);box-shadow:none}
+.sc-c.live{box-shadow:inset 0 0 0 2px var(--cart-you),var(--glow-you)}
+.sc-t{font:700 13px/16px var(--font-mono);text-align:right;white-space:nowrap}
+.brk{display:flex;align-items:center;gap:12px;height:56px;border-radius:var(--radius-lg);background:var(--surface-1);padding:0 16px;margin-bottom:10px}
+.brk b{font:700 22px/28px var(--font-mono)}
 .endcard{position:absolute;inset:0;z-index:12;background:var(--scrim);display:grid;place-items:center;padding:24px}
 .endcard div{background:var(--surface-1);border-radius:var(--radius-2xl);padding:20px;display:flex;flex-direction:column;gap:12px;width:100%}
 .endcard p{margin:0;color:var(--text-muted)}
@@ -717,7 +732,7 @@ function footA(st) {
 }
 function footB(st) {
   const n = st.h + 1, s = betState(st), b = st.bets[n], [x, y] = other(n, st.me), L = H[n].L;
-  if (st.broke) return `<div class="foot"><div class="status"><span>Out of money · <b>no bets</b></span></div>${nextBtn(st)}</div>`;
+  if (st.broke) return `<div class="foot"><div class="brk"><b>$0</b><span class="mu">Scores only from here</span></div>${nextBtn(st)}</div>`;
   const prev = (p) => H[n - 3] && H[n - 3].L && H[n - 3].L[p] !== L[p] ? ` · was ${fl(H[n - 3].L[p])}` : '';
   const par = H[n].par || 4;
   const card = (sub, right, sides) => `<div class="foot"><div class="nextc"><div class="nh"><span class="nhn">Hole ${n}</span><span class="mu">Par ${par}</span><span class="mu">· ${sub}</span>${right}</div><div class="ticket">${sides}</div></div></div>`;
@@ -951,6 +966,18 @@ function matchesScreen(st) {
   const res = (h) => R.per[h].items[me].find(i => i.k === 'm');
   const tot = (h) => r2(R.per[h].items[me].reduce((t, i) => t + i.a, 0));
   const money = (x) => `<span class="m${x > 0 ? ' you' : ''}">${fs(x) || '$0'}</span>`;
+  const scNine = (a, b, lbl) => {
+    const hs = Array.from({ length: b - a + 1 }, (_, k) => a + k);
+    const sum = r2(hs.filter(h => played.includes(h)).reduce((t, h) => t + tot(h), 0));
+    const cell = (h) => {
+      if (h === 1) return '<span class="sc-c mu">\u2013</span>';
+      if (played.includes(h)) { const x = res(h).a; return `<span class="sc-c ${x > 0 ? 'w' : x < 0 ? 'l' : 't'}">${x > 0 ? 'W' : x < 0 ? 'L' : '\u00bd'}</span>`; }
+      return `<span class="sc-c${h === live ? ' live' : ''}"></span>`;
+    };
+    return `<div class="sc9"><span class="sc-h">Hole</span>${hs.map(h => `<span class="sc-n${h === live ? ' you' : ''}">${h}</span>`).join('')}<span class="sc-h r">${lbl}</span>
+      <span class="sc-h">Vs</span>${hs.map(h => `<span class="sc-o">${h === 1 ? '' : N[opp(h, me)][0]}</span>`).join('')}<span></span>
+      <span class="sc-h">Won</span>${hs.map(cell).join('')}<span class="sc-t${sum > 0 ? ' you' : ''}">${hs.some(h => played.includes(h)) ? fs(sum) || '$0' : ''}</span></div>`;
+  };
   const oppRow = (o) => {
     const hs = holeOf(o), mm = r2(hs.filter(h => played.includes(h)).reduce((t, h) => t + res(h).a, 0));
     const dots = hs.map(h => { if (played.includes(h)) { const a = res(h).a; return `<span class="dt ${a > 0 ? 'w' : a < 0 ? 'l' : 't'}">${h}</span>`; } return `<span class="dt${h === live ? ' live' : ''}">${h}</span>`; }).join('');
@@ -966,7 +993,7 @@ function matchesScreen(st) {
     return `<div class="hl"><button class="hrow" data-a="open" data-h="${h}"><span class="hn">${h}</span><span class="av">${N[o][0]}</span><span class="ln">${fl(L)}</span><span class="rs">${money(tot(h))}</span></button>${open === h ? `<div class="hcard">${vs(h, me, o)}<div class="coins">${coinsFor(h)}</div>${(() => { const [x, y] = other(h, me); return vs(h, x, y, true); })()}</div>` : ''}</div>`;
   };
   return `<div class="scr scroll">${topbar()}<span class="lab kick">Matchups · thru 3</span>
-    <div class="sec" style="margin-top:12px">${['S', 'M', 'C'].map(oppRow).join('')}</div>
+    <div class="sec" style="margin-top:12px">${st.top === 'opp' ? ['S', 'M', 'C'].map(oppRow).join('') : [[1, 9, 'Out'], [10, 18, 'In']].map(([a, b, lbl]) => scNine(a, b, lbl)).join('')}</div>
     <div class="sec">${[5, 4, 3, 2].map(row).join('')}</div>
     <div style="height:110px;flex:none"></div></div>${tabbar(1)}`;
 }
@@ -1113,10 +1140,11 @@ const F = [
   { id:'rebuy', name:'7 · Out of money: the rebuy', tags:['★'], note:'Chuck, after hole 8. One sheet, two choices.', init:() => ({}), render:rebuyScreen, act:(st, a) => { if (a === 'rebuy' || a === 'sitout') st.done = a; } },
   { id:'broke', name:'7b · Broke, no rebuy left (proposal)', note:'He keeps posting scores. His matchups don’t count (his opponent gets his money back) and he can’t bet. BRIEF §6.2: your call.', init:() => ({}), render:() => {
       const st = { opt:'B', me:'C', h:9, sc:{}, bets:{}, phase:'open', t:30, broke:true };
-      return enterScreen(st).replace(/<div class="ce-sub[^]*?<\/div>/, `<div class="ce-sub"><span class="lab">Out of money</span><span>Hole 9 doesn’t count for you.</span></div>`).replace(/<span class="bk">[^]*?<\/span><\/span>/g, '<span class="bk"></span>'); } },
+      return enterScreen(st).replace(/<div class="ce-sub[^]*?<\/div>/, `<div class="ce-sub"><span class="mu">No matchup this hole</span></div>`).replace(/<span class="bk">[^]*?<\/span>(?=<\/div>)/g, '<span class="bk"></span>').replace(/ <span class="ln">[^<]*<\/span>/g, ''); } },
 
   { g:'Matches and the Board', gp:'After hole 3 (the mock, to the cent). You’re on hole 4.' },
-  { id:'matches', name:'8 · Matches', tags:['★'], note:'Top: each player you face, one dot per hole you play him (green won, grey lost, ringed = now). Then each hole: who, the line, what it paid. Tap a played hole: the scores and every coin that moved.', init:() => ({ open:3 }), render:matchesScreen, act:(st, a, el) => { if (a === 'open') st.open = st.open === +el.dataset.h ? null : +el.dataset.h; } },
+  { id:'matches', name:'8 · Matches', tags:['★'], note:'Top: a scorecard. Who you played on each hole and whether you won it (green W, grey L), the live hole ringed, money per nine where the Out / In total goes. Below: each hole; tap a played one for the scores and every coin that moved.', init:() => ({ open:3 }), render:matchesScreen, act:(st, a, el) => { if (a === 'open') st.open = st.open === +el.dataset.h ? null : +el.dataset.h; } },
+  { id:'matches-opp', name:'8b · Matches, the earlier top (by opponent)', note:'Kept as the other concept: one row per player you face, a dot per hole you play him.', init:() => ({ open:null, top:'opp' }), render:matchesScreen, act:(st, a, el) => { if (a === 'open') st.open = st.open === +el.dataset.h ? null : +el.dataset.h; } },
   { id:'board', name:'9 · Board', tags:['★'], note:'Money now and up or down, as a bar from the middle. Tap a player for their round card.', init:() => ({}), render:boardScreen, act:(st, a, el, f) => { if (a === 'player') { st.toast = el.dataset.p === 'A' ? 'your' : N[el.dataset.p]; setTimeout(() => { st.toast = null; draw(f); }, 1800); } } },
   { id:'watch', name:'11 · Watching', note:'A spectator: the live hole’s two matchups, lines and bets, then the standings. No bet slip.', init:() => ({}), render:watchScreen },
 
