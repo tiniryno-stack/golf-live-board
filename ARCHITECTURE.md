@@ -1251,6 +1251,10 @@ Still open: nothing blocking. Design direction (section 9) is final.
   need to be there").** The 039 sleeve is gone (no crew standing / All rounds row under the wallet, no 20 px tuck, Home
   no longer runs on under the dock): the wallet shows its cards whole with "N of M" under them; All rounds = the dock's
   Rounds tab. `homeModel` has no `sleeve`; `sleeveCrew` / `TUCK` removed.
+- **Spacing fixes (Dec 5, Andrew).** Rounds: a gap under the title row so the gallery ↔ list switcher no longer sits on
+  the Rounds | Passport tabs. Passport: the book is sized to the height left above the dock (measured from where it
+  starts; never under 264 px wide, then the page scrolls clear of the dock). Standings: "Your season" is no longer
+  sticky over the table (rows and Start a new season slid under it while scrolling); it sits after the table.
 - **040 · Bet Blitz (Dec 4–5, `docs/design/features/040-house-money/SPEC.md`).** A new game for exactly 4 (game id
   `betblitz`, only reachable from Setup's Game step; every other game unchanged). Rounds carry
   `settings.betblitz = { buyIn: 10|20|50|100, betsShown: 'before'|'after' }` with `game: 'none'`, `handicapMode: 'offLow'`;

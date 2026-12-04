@@ -182,8 +182,13 @@ export function mountBook(content, ui, cards, opts, key) {
   const cap = content.querySelector('.pp-cap-row');
   const caps = () => { if (cap && book) cap.textContent = caption(book.names.map((name) => ({ name })), Math.min(ui.pg, book.names.length - 1)); };
   // Size: the right-hand page fills the screen less a strip on the left, where the page before it peeks in.
+  // Dec 5: the height left is measured from where the book starts down to the dock (and the caption under the book),
+  // so it never runs behind the dock (Safari, with the Add to Home Screen row above it).
   const W = document.documentElement.clientWidth, H = window.innerHeight;
-  const P = Math.round(Math.max(220, Math.min(W - 72, (H - 250) / 1.44, 460))), PH = Math.round(P * 1.44);
+  const top = host.getBoundingClientRect().top + (content.scrollTop || 0);
+  const dock = document.querySelector('#tabbar')?.getBoundingClientRect().top || H;
+  const room = Math.max(0, Math.min(H, dock) - top - 44);
+  const P = Math.round(Math.min(W - 72, Math.max(264, room / 1.44), 460)), PH = Math.round(P * 1.44); // never so small its text cuts off: then the page scrolls
   const sized = `${P}x${PH}`;
   if (!(book && book.key === key && book.sized === sized)) {
     try { book?.pf.destroy(); } catch { /* gone */ }

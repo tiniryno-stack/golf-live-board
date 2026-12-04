@@ -24,7 +24,7 @@
 .lk-k { color: var(--text-muted); margin-bottom: var(--space-1); }
 
 /* ── screen layout ── */
-.lk-head { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; }
+.lk-head { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; margin-bottom: var(--space-3); } /* Dec 5: the view switcher no longer sits on the tabs */
 .lk-head .ts-title { flex: 1; margin: 0; }
 .lk-seg { flex: none; display: flex; padding: 4px; border-radius: var(--radius-pill); }
 .lk-seg button { width: 48px; min-height: 40px; border-radius: var(--radius-pill); display: grid; place-items: center; padding: 0; }
@@ -367,6 +367,7 @@ html.rm .pp-hit { animation: none; }
 .lk-tabs button { flex: 1; min-height: 40px; }
 .lk-acts { display: inline-flex; align-items: center; gap: var(--space-1); }
 .lk-t-passport { padding-bottom: calc(var(--space-4) + var(--sab, 0px)); }
+.has-hub .lk-t-passport { padding-bottom: calc(120px + var(--sab, 0px)); } /* Dec 5: the book can scroll clear of the dock */
 .pp { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
 .pp-cap-row { color: var(--text-muted); text-align: center; }
 .pp { overflow: hidden; margin: 0 calc(-1 * var(--gutter, 16px)); align-items: stretch; }
