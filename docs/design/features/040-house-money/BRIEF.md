@@ -1,7 +1,8 @@
-# 040 · House Money: design brief
+# 040 · Bet Blitz: design brief
 
 Status: brief for the design session (Dec 4, 2026). Rules agreed with Andrew in the thinking session; nothing is
-designed or built. "House Money" is a working name: Andrew hasn't picked one.
+designed or built. **The game is called Bet Blitz** (Andrew, Dec 4). "House Money" was the working name; the folder
+keeps it (`040-house-money`), nothing a player sees does.
 
 **What this is.** A new game for a foursome. Everyone plays their own ball and buys in. Every hole you
 have a head-to-head matchup priced like a Vegas line, and you bet on the other matchup, against the player in it.
@@ -185,13 +186,13 @@ True size, dark. ★ = tappable in the prototype; the rest are states to look at
 
 - Plain English, short (design system → Voice). Say "bet", "line", "matchup", "against Sean", "buy back in". Never "the house" or "the pot". Not "wager",
   "odds boost", "ledger", "chips" (players see dollars).
-- Working words to settle with Andrew: the game's name, "call out the leader", "doubted you", "warm-up hole".
+- Working words to settle with Andrew: "call out the leader", "doubted you", "warm-up hole".
 - Tee times are never "Group 1" (irrelevant here with one foursome, but don't introduce it).
 - Money is display only. Somewhere quiet (Rules sheet), one line: the app keeps the tab and never moves money.
 
 ## 6 · Open: ask Andrew, don't guess
 
-1. The game's name.
+1. ~~The game's name.~~ Decided: Bet Blitz.
 2. ~~Broke with no rebuy left.~~ **Decided (Dec 4):** he keeps posting scores, his matchups are void (money back to
    the opponent) and he can't bet. Rare (about 1% of player-rounds go broke even once).
 3. **Short stacks.** A player can only lose what he has, so a winner may collect less than the line says. How much of
@@ -204,7 +205,7 @@ True size, dark. ★ = tappable in the prototype; the rest are states to look at
 
 ## 7 · For the engineer, later (not the design session's job)
 
-- New pure module (working name `js/housemoney.js`): rotation, `line(a, b, hole, scoresSoFar)`, settle a hole (every payment is
+- New pure module (`js/betblitz.js`): rotation, `line(a, b, hole, scoresSoFar)`, settle a hole (every payment is
   player to player, rounded to the cent, capped by the payer's stack: matchup first, then bets), catch-up eligibility, who pays whom. Everything is derived from scores + bets + rebuys + call-outs; nothing
   else is stored. One unit test file that reproduces `model/mock.mjs` to the cent.
 - The model's line (starting point, `model/line-sim.mjs`, book 6): a golfer's level `m` = expected strokes over par
