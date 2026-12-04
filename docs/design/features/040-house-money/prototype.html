@@ -512,6 +512,27 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 .sc-t{font:700 13px/16px var(--font-mono);text-align:right;white-space:nowrap}
 .brk{display:flex;align-items:center;gap:12px;height:56px;border-radius:var(--radius-lg);background:var(--surface-1);padding:0 16px;margin-bottom:10px}
 .brk b{font:700 22px/28px var(--font-mono)}
+.mcols{margin-top:12px;border-radius:var(--radius-2xl);background:var(--surface-1);padding:8px 10px 14px 10px}
+.mchart{position:relative;height:290px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-left:34px}
+.mzero{position:absolute;left:0;right:0;top:50%;height:0;border-top:1.5px dashed var(--line)}
+.mzero .lab{position:absolute;left:0;top:-9px;font-size:12px;line-height:16px;background:var(--surface-1);padding-right:4px}
+.mcol{position:relative;height:100%;display:block}
+.mbar{position:absolute;left:14%;right:14%;border-radius:10px;background:var(--surface-3);animation:mgrow .7s var(--ease-grow) var(--dl) both}
+.mbar.up{bottom:50%;transform-origin:bottom}
+.mbar.dn{top:50%;transform-origin:top}
+.mcol.me .mbar{background:var(--cart-you);box-shadow:var(--glow-you)}
+@keyframes mgrow{from{transform:scaleY(0)}}
+.mval{position:absolute;left:-6px;right:-6px;text-align:center;font:700 15px/20px var(--font-mono);white-space:nowrap}
+.mcol.me .mval{color:var(--cart-you-text)}
+.mnames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-left:34px;margin-top:6px}
+.mwho{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:600}
+.mwho i{width:32px;height:32px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-style:normal;font-size:13px}
+.mwho.me i{background:var(--tint-you);box-shadow:inset 0 0 0 1.5px var(--cart-you);color:var(--cart-you-text)}
+.mwho.me{color:var(--cart-you-text)}
+.mwho small{font:600 12px/16px var(--font-mono);color:var(--text-muted)}
+.payrow{display:flex;flex-direction:column;gap:8px}
+.pay2{display:flex;align-items:center;gap:10px}
+.pay2 .cn{min-width:100px}
 .endcard{position:absolute;inset:0;z-index:12;background:var(--scrim);display:grid;place-items:center;padding:24px}
 .endcard div{background:var(--surface-1);border-radius:var(--radius-2xl);padding:20px;display:flex;flex-direction:column;gap:12px;width:100%}
 .endcard p{margin:0;color:var(--text-muted)}
@@ -1008,12 +1029,29 @@ function boardRows(R, me, opts = {}) {
     return `<button class="brow${p === me ? ' me' : ''}" data-a="player" data-p="${p}"><span class="pos">${i + 1}</span><span class="nm">${p === me ? 'You' : N[p]}</span><span class="val">${opts.final ? fs(up) : fv(R.val[p])}${opts.final ? '' : `<small class="${up > 0 ? 'up' : ''}">${fs(up)}</small>`}</span><span class="bar"><i style="${up >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`}"></i></span>${sub ? `<span class="split2">${sub}</span>` : ''}</button>`;
   }).join('');
 }
+function settleList(up) {
+  const debt = ALL.filter(p => up[p] < 0).map(p => [p, -up[p]]).sort((x, y) => y[1] - x[1]);
+  const cred = ALL.filter(p => up[p] > 0).map(p => [p, up[p]]).sort((x, y) => y[1] - x[1]);
+  const out = []; let i = 0, j = 0;
+  while (i < debt.length && j < cred.length) { const m = r2(Math.min(debt[i][1], cred[j][1])); if (m > 0) out.push([debt[i][0], cred[j][0], m]); debt[i][1] = r2(debt[i][1] - m); cred[j][1] = r2(cred[j][1] - m); if (debt[i][1] <= 0) i++; if (cred[j][1] <= 0) j++; }
+  return out;
+}
+function moneyColumns(R, me, inn) {
+  const up = {}; ALL.forEach(p => up[p] = r2(R.val[p] - (inn ? inn[p] : 20)));
+  const order = [...ALL].sort((a, b) => up[b] - up[a]), max = Math.max(...ALL.map(p => Math.abs(up[p]))) || 1;
+  const cols = order.map((p, k) => {
+    const h = Math.max(4, Math.abs(up[p]) / max * 104), pos = up[p] >= 0;
+    return `<button class="mcol${p === me ? ' me' : ''}" data-a="player" data-p="${p}"><span class="mval" style="${pos ? `bottom:calc(50% + ${h + 6}px)` : `top:calc(50% + ${h + 6}px)`}">${fs(up[p]) || '$0'}</span><span class="mbar${pos ? ' up' : ' dn'}" style="height:${h}px;--dl:${k * 120}ms"></span></button>`;
+  }).join('');
+  const names = order.map(p => `<button class="mwho${p === me ? ' me' : ''}" data-a="player" data-p="${p}"><i>${N[p][0]}</i>${p === me ? 'You' : N[p]}<small>${fv(R.val[p])}</small></button>`).join('');
+  return { up, html: `<div class="mcols"><div class="mchart"><span class="mzero"><span class="lab">Even</span></span>${cols}</div><div class="mnames">${names}</div></div>` };
+}
 function boardScreen(st) {
-  const R = R3;
+  const { up, html } = moneyColumns(R3, 'A');
+  const pays = settleList(up);
   return `<div class="scr scroll">${topbar()}<span class="lab kick">Board · thru 3</span>
-    <div class="hero"><h1>2nd</h1></div>
-    <div class="sec">${boardRows(R, 'A')}</div>
-
+    ${html}
+    <div class="sec"><span class="lab">If it ended now</span><div class="payrow">${pays.map(([a, b, m], k) => `<div class="pay2 late" style="--dl:${700 + k * 200}ms"><span class="cn cs${b === 'A' ? ' in' : ''}"><i>${N[a][0]}</i>${fm(m)}</span>${I.arr.replace('class="i"', 'class="i" style="width:18px;height:18px;color:var(--text-muted)"')}<span class="av2${b === 'A' ? ' me' : ''}">${N[b][0]}</span></div>`).join('')}</div></div>
     <div style="height:110px;flex:none"></div></div>${tabbar(2)}${st.toast ? `<div class="toast">${I.arr}<span>Opens ${esc(st.toast)}'s round card (the one the app has)</span></div>` : ''}`;
 }
 const FIN = { val:{ A:32.40, S:22.60, M:19.40, C:9.60 }, inn:{ A:20, S:20, M:20, C:24 }, golf:{}, bt:{} };
@@ -1021,8 +1059,8 @@ function finalScreen() {
   const pays = [['C', 'A', 12.40], ['C', 'S', 2.00], ['M', 'S', 0.60]];
   return `<div class="scr scroll">${topbar(`<button class="ib">${I.share}</button>`)}<span class="lab kick">Final · Bet Blitz · Twin Creeks</span>
     <div class="hero" style="margin-top:8px"><h1>You won the day</h1></div><div class="xl you" style="margin:8px 0 4px">+$12.40</div><span class="mu" style="font-size:15px">$32.40 back on your $20</span>
-    <div class="sec">${boardRows(FIN, 'A', { final:true })}</div>
-    <div class="sec"><span class="lab">Who pays whom</span><div>${pays.map(([a, b, m]) => `<div class="pay"><span>${N[a]}</span><span class="arr">${I.arr}</span><span>${b === 'A' ? 'You' : N[b]}</span><span class="m">${fv(m)}</span></div>`).join('')}</div>
+    ${moneyColumns(FIN, 'A', FIN.inn).html}
+    <div class="sec"><span class="lab">Who pays whom</span><div class="payrow">${pays.map(([a, b, m], k) => `<div class="pay2 late" style="--dl:${700 + k * 200}ms"><span class="cn cs${b === 'A' ? ' in' : ''}"><i>${N[a][0]}</i>${fv(m)}</span>${I.arr.replace('class="i"', 'class="i" style="width:18px;height:18px;color:var(--text-muted)"')}<span class="av2${b === 'A' ? ' me' : ''}">${N[b][0]}</span></div>`).join('')}</div>
     <p class="mu" style="font-size:13px;line-height:18px;margin:8px 0 0">Every dollar here came from another player during the round; nothing is adjusted at the end. Chuck put in $4 of call-outs on top of his $20. The app keeps the tab; it never moves money. (Example ending: the model session will regenerate it.)</p></div>
     <div class="sec"><button class="btn s">Round recap</button></div><div style="height:110px;flex:none"></div></div>${tabbar(2)}`;
 }
@@ -1040,7 +1078,7 @@ function watchScreen() {
   return `<div class="scr scroll"><div class="tb"><button class="bk">${I.l}Home</button><span class="pill"><i>J</i>Watching</span><span class="sp"></span><button class="ib" style="margin-right:-12px">${I.dots}</button></div>
     <span class="lab kick">Live · hole 4 · par 3</span><div class="hero"><h1>Two matchups</h1><small>bets are in</small></div>
     <div class="sec">${pairs(h).map(mcard).join('')}</div>
-    <div class="sec"><span class="lab">Standings · thru 3</span>${boardRows(R3, null)}</div><div style="height:110px;flex:none"></div></div>${tabbar(2)}`;
+    <div class="sec"><span class="lab">Standings · thru 3</span>${moneyColumns(R3, null).html}</div><div style="height:110px;flex:none"></div></div>${tabbar(2)}`;
 }
 function setupScreen(st) {
   const buy = st.buy || 20, games = [['2v2', 'Two against two. Partners stay or switch.'], ['Everyone alone', 'Low net score takes the hole.'], ['Bet Blitz', 'Every hole, a matchup at a line. Bet on the other one.'], ['Stroke play', 'Just your score.']];
@@ -1145,7 +1183,7 @@ const F = [
   { g:'Matches and the Board', gp:'After hole 3 (the mock, to the cent). You’re on hole 4.' },
   { id:'matches', name:'8 · Matches', tags:['★'], note:'Top: a scorecard. Who you played on each hole and whether you won it (green W, grey L), the live hole ringed, money per nine where the Out / In total goes. Below: each hole; tap a played one for the scores and every coin that moved.', init:() => ({ open:3 }), render:matchesScreen, act:(st, a, el) => { if (a === 'open') st.open = st.open === +el.dataset.h ? null : +el.dataset.h; } },
   { id:'matches-opp', name:'8b · Matches, the earlier top (by opponent)', note:'Kept as the other concept: one row per player you face, a dot per hole you play him.', init:() => ({ open:null, top:'opp' }), render:matchesScreen, act:(st, a, el) => { if (a === 'open') st.open = st.open === +el.dataset.h ? null : +el.dataset.h; } },
-  { id:'board', name:'9 · Board', tags:['★'], note:'Money now and up or down, as a bar from the middle. Tap a player for their round card.', init:() => ({}), render:boardScreen, act:(st, a, el, f) => { if (a === 'player') { st.toast = el.dataset.p === 'A' ? 'your' : N[el.dataset.p]; setTimeout(() => { st.toast = null; draw(f); }, 1800); } } },
+  { id:'board', name:'9 · Board', tags:['★'], note:'Four columns from the $20 start line: up grows up, down grows down, yours green. Under each, the money now. Then who would pay whom if it ended now. Tap a column for that player\u2019s round card.', init:() => ({}), render:boardScreen, act:(st, a, el, f) => { if (a === 'player') { st.toast = el.dataset.p === 'A' ? 'your' : N[el.dataset.p]; setTimeout(() => { st.toast = null; draw(f); }, 1800); } } },
   { id:'watch', name:'11 · Watching', note:'A spectator: the live hole’s two matchups, lines and bets, then the standings. No bet slip.', init:() => ({}), render:watchScreen },
 
   { g:'The end', gp:'The mock’s ending: 81.40 in stacks, $84 in the pot.' },
