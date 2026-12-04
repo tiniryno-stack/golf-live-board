@@ -333,7 +333,7 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 .mu2 .mono{font-weight:600}
 .mu2 .w{grid-column:1/-1;font-size:13px;line-height:18px;color:var(--text-muted)}
 /* board */
-.brow{width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:12px 14px;border-radius:var(--radius-lg);background:var(--surface-1);margin-bottom:8px;text-align:left}
+.brow{width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:14px;border-radius:var(--radius-lg);background:var(--surface-1);margin-bottom:8px;text-align:left}
 .brow.me{background:var(--tint-you);box-shadow:inset 0 0 0 1.5px var(--cart-you),var(--glow-you)}
 .brow .pos{font:700 15px/20px var(--font-mono);color:var(--text-muted)}
 .brow .nm{font-size:17px;font-weight:600;line-height:22px}
@@ -427,13 +427,43 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
 .flow{border-radius:var(--radius-lg);background:var(--surface-1);padding:10px 14px 12px;margin-top:10px}
 .flow.win{background:var(--tint-you);box-shadow:inset 0 0 0 1.5px var(--cart-you)}
 .cns{display:flex;align-items:center;gap:8px;margin-top:8px}
-.cn{position:relative;height:44px;min-width:44px;padding:0 14px 0 46px;border-radius:22px;background:var(--surface-3);display:inline-flex;align-items:center;font:700 15px/1 var(--font-mono)}
+.cn{flex:none;position:relative;height:44px;min-width:44px;padding:0 14px 0 46px;border-radius:22px;background:var(--surface-3);display:inline-flex;align-items:center;font:700 15px/1 var(--font-mono)}
 .cn i{position:absolute;left:4px;top:4px;width:36px;height:36px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font:600 13px/1 var(--font-sans);font-style:normal;color:var(--text)}
 .cn.in{background:var(--cart-you);color:var(--bg)}
 .cn.in i{background:var(--bg);color:var(--text)}
 .pl2{color:var(--text-muted);font-weight:600}
 .eq{margin-left:auto;font:700 22px/28px var(--font-mono)}
 .flow.win .eq{color:var(--cart-you-text)}
+.mc{display:inline-flex;align-items:center;gap:4px;height:24px;border-radius:12px;background:var(--surface-2);padding:0 8px 0 2px;font:700 12px/1 var(--font-mono);color:var(--text);vertical-align:middle}
+.mc i{width:20px;height:20px;border-radius:50%;background:var(--surface-3);display:grid;place-items:center;font:600 11px/1 var(--font-sans);font-style:normal}
+.mc + .mc{margin-left:4px}
+.cn.cs{height:32px;padding:0 12px 0 34px;font-size:13px}
+.cn.cs i{width:26px;height:26px;left:3px;top:3px;font-size:12px}
+.mybet{display:flex;align-items:center;gap:8px;margin-top:12px}
+.opp{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 0}
+.opp + .opp{border-top:1px solid var(--line)}
+.opp .av{width:44px;height:44px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-weight:600}
+.dots{display:flex;gap:6px}
+.dt{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--font-mono);color:var(--text-muted);box-shadow:inset 0 0 0 1.5px var(--line)}
+.dt.w{background:var(--cart-you);color:var(--bg);box-shadow:none}
+.dt.l{background:var(--surface-3);color:var(--text);box-shadow:none}
+.dt.t{background:var(--surface-2);color:var(--text);box-shadow:inset 0 0 0 1.5px var(--text-muted)}
+.dt.live{box-shadow:inset 0 0 0 2px var(--cart-you),var(--glow-you);color:var(--cart-you-text)}
+.opp .m{font:700 15px/20px var(--font-mono);text-align:right;min-width:64px}
+.hrow{width:100%;display:grid;grid-template-columns:28px 36px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:60px;padding:8px 14px;text-align:left}
+.hrow .hn{font:700 15px/20px var(--font-mono);color:var(--text-muted)}
+.hrow .av{width:36px;height:36px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-weight:600;font-size:15px}
+.hrow .ln{font:600 15px/20px var(--font-mono)}
+.hrow .ln s{color:var(--text-muted);text-decoration:none;font-weight:600;margin-right:6px}
+.hrow .rs{display:flex;align-items:center;gap:10px}
+.hrow .m{font:700 15px/20px var(--font-mono);min-width:58px;text-align:right}
+.hcard{padding:0 14px 14px;display:flex;flex-direction:column;gap:12px;animation:fadeIn .25s both}
+.vsrow{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+.vsrow .sm{--s:34px;font-size:15px}
+.vsrow .mu{font-weight:500}
+.vsrow.small{font-size:13px;color:var(--text-muted)}
+.vsrow.small .sm{--s:26px;font-size:13px;color:var(--text-muted)}
+.coins{display:flex;flex-wrap:wrap;gap:8px}
 .endcard{position:absolute;inset:0;z-index:12;background:var(--scrim);display:grid;place-items:center;padding:24px}
 .endcard div{background:var(--surface-1);border-radius:var(--radius-2xl);padding:20px;display:flex;flex-direction:column;gap:12px;width:100%}
 .endcard p{margin:0;color:var(--text-muted)}
@@ -604,11 +634,9 @@ function yardage(h, compact, resHtml) {
 }
 function backers(st, h, p) {
   if (h < 2) return '';
-  if (st.hidden) { const n = ALL.filter(x => H[h].bets[x] && H[h].bets[x] !== 'pass').length; return p === st.me ? `<span>Bets show after the hole</span>` : ''; }
-  const on = ALL.filter(x => x !== st.me || true).filter(x => { const b = betOf(st, h, x); return b && b !== 'pass' && b[0] === p; });
-  if (!on.length) return `<span>No bets on ${pron(p, st.me)}</span>`;
-  const amt = betOf(st, h, on[0])[1];
-  return on.length === 1 ? `<span><b>${N[on[0]]}</b>'s ${fm(amt)} on ${pron(p, st.me)}</span>` : `<span><b>${N[on[0]]}</b> + <b>${N[on[1]]}</b> on ${pron(p, st.me)}</span>`;
+  if (st.hidden) return p === st.me ? `<span class="mc"><i>?</i>hidden</span>` : '';
+  const on = ALL.filter(x => { const b = betOf(st, h, x); return b && b !== 'pass' && b[0] === p; });
+  return on.map(x => `<span class="mc"><i>${x === st.me ? 'Y' : N[x][0]}</i>$1</span>`).join('');
 }
 const betOf = (st, h, x) => x === st.me && st.bets && st.bets[h] !== undefined ? st.bets[h] : (H[h].bets || {})[x];
 function padsHtml(st, p, h) {
@@ -771,7 +799,7 @@ function fullTurn(st) {
       const row = (title, cs, inn, d0, tot) => `<div class="flow${inn ? ' win' : ''} late" style="--dl:${d0 - 200}ms"><span class="lab${inn ? ' you' : ''}">${title}</span><div class="cns">${cs.map((c, k) => coin(c, k, inn, d0)).join('<span class="pl2">+</span>')}<span class="eq late" style="--dl:${d0 + cs.length * 350}ms">${inn ? '+' : M}${fm(tot)}</span></div></div>`;
       return row('If you win', winC, true, 2200, w.win) + row(`If ${N[o]} wins`, loseC, false, 3400, w.lose);
     })()}
-    <p class="late" style="--dl:2800ms;margin-top:14px">${mb && mb !== 'pass' ? `Your $1 is on <b>${N[mb[0]]}</b> ${fl(H[n].L[mb[0]])}.` : 'No bet from you this hole.'}</p>`;
+    <div class="mybet late" style="--dl:4400ms"><span class="lab">Your bet</span>${mb && mb !== 'pass' ? (() => { const q = other(n, me).find(x => x !== mb[0]); return `<span class="cn cs"><i>${N[mb[0]][0]}</i>${fl(H[n].L[mb[0]])}</span><span class="mu">${I.arr.replace('class="i"', 'class="i" style="width:18px;height:18px"')}</span><span class="cn cs in"><i>${N[q][0]}</i>+${fm(lineWin(H[n].L[mb[0]], 1))}</span>`; })() : '<span class="mu">Passed</span>'}</div>`;
   const D1 = (st.D1 || 8000), D2 = (st.D2 || 7500);
   return `<div class="full${st.fpaused ? ' paused' : ''}" data-k="full" style="--el:${st.fe || 0}ms"><div class="prog"><i class="${page ? 'dn' : 'run'}" style="--d:${D1}ms"><b></b></i><i class="${page ? 'run' : ''}" style="--d:${D2}ms"><b data-k="bar${page}"></b></i></div>
     <div class="reveal" style="display:flex;flex-direction:column;flex:1" data-a="fullnext" data-k="fullp${page}">${page ? p2 : p1}</div><button class="btn" data-a="fullclose">Play hole ${n}</button></div>`;
@@ -865,31 +893,28 @@ function loopRender(st) {
 /* ───────── static screens ───────── */
 const R3 = run(3, (k) => H[k].sc, (k) => H[k].bets); // the mock, after hole 3
 function matchesScreen(st) {
-  const me = 'A', open = st.open;
-  const res = (h) => { const s = R3.per[h]; const it = [...s.items[me]].sort(byKind); return { tot: r2(it.reduce((t, i) => t + i.a, 0)), m: it[0] }; };
-  const cell = (h) => {
-    if (h === 1) return `<div class="rc wu"><small>1</small><em>WU</em></div>`;
-    const o = N[opp(h, me)][0];
-    if (h <= 3) { const m = res(h).m; return `<div class="rc"><small>${h}</small>${o}<em>${m.a > 0 ? 'W' : m.a < 0 ? 'L' : 'T'}</em></div>`; }
-    if (h === 4) return `<div class="rc live"><small>${h}</small>${o}<em class="you">NOW</em></div>`;
-    return `<div class="rc fut"><small>${h}</small>${o}<em>&nbsp;</em></div>`;
+  const me = 'A', open = st.open, R = R3, played = [2, 3], live = 4;
+  const holeOf = (o) => Array.from({ length: 17 }, (_, k) => k + 2).filter(h => opp(h, me) === o);
+  const res = (h) => R.per[h].items[me].find(i => i.k === 'm');
+  const tot = (h) => r2(R.per[h].items[me].reduce((t, i) => t + i.a, 0));
+  const money = (x) => `<span class="m${x > 0 ? ' you' : ''}">${fs(x) || '$0'}</span>`;
+  const oppRow = (o) => {
+    const hs = holeOf(o), mm = r2(hs.filter(h => played.includes(h)).reduce((t, h) => t + res(h).a, 0));
+    const dots = hs.map(h => { if (played.includes(h)) { const a = res(h).a; return `<span class="dt ${a > 0 ? 'w' : a < 0 ? 'l' : 't'}">${h}</span>`; } return `<span class="dt${h === live ? ' live' : ''}">${h}</span>`; }).join('');
+    return `<div class="opp"><span class="av">${N[o][0]}</span><span class="dots">${dots}</span>${hs.some(h => played.includes(h)) ? money(mm) : hs.includes(live) ? '<span class="m you">Now</span>' : '<span class="m mu">–</span>'}</div>`;
   };
-  const detail = (h) => `<div class="hd">${pairs(h).map(([a, b]) => {
-      const s = R3.per[h], nA = s.net(a), nB = s.net(b);
-      const bets = ALL.filter(x => H[h].bets[x] && [a, b].includes(H[h].bets[x][0])).map(x => `${x === me ? 'You' : N[x]} ${x === me ? 'had' : 'had'} ${fm(H[h].bets[x][1])} on ${H[h].bets[x][0] === me ? 'you' : N[H[h].bets[x][0]]}`).join(' · ');
-      return `<div class="mu2"><span class="nm">${a === me ? 'You' : N[a]} <span class="mono mu">${fl(H[h].L[a])}</span></span><span class="mono">${nA}</span><span class="mu">net</span><span class="nm">${b === me ? 'You' : N[b]} <span class="mono mu">${fl(H[h].L[b])}</span></span><span class="mono">${nB}</span><span class="mu">net</span><span class="w">${bets || 'No bets'}</span></div>`; }).join('')}</div>`;
+  const coinsFor = (h) => R.per[h].items[me].filter(i => i.a && i.w).map(i => `<span class="cn cs${i.a > 0 ? ' in' : ''}"><i>${N[i.w][0]}</i>${fs(i.a)}</span>`).join('');
+  const vs = (h, a, b, small) => { const sc = H[h].sc, par = H[h].par; return `<div class="vsrow${small ? ' small' : ''}"><span>${a === me ? 'You' : N[a]}</span>${mark(sc[a], par)}<span class="mu">v</span>${mark(sc[b], par)}<span>${N[b]}</span></div>`; };
   const row = (h) => {
     const o = opp(h, me), L = H[h].L[me];
-    if (h === 4) return `<div class="hl live"><button class="hr" data-a="open" data-h="4"><span class="hn">4</span><span class="mid"><b>vs Chuck <span class="mono you">${fl(L)}</span></b><small>${risk(L)} · Mike's $1 on you</small></span><span class="amt you">Now</span></button></div>`;
-    if (h === 5) return `<div class="hl fut"><button class="hr" data-a="noop"><span class="hn mu">5</span><span class="mid"><b>vs Sean <span class="mono">${fl(L)}</span></b><small>was ${fl(H[2].L.A)} on hole 2 · ${risk(L)}</small></span><span class="amt mu">Open</span></button></div>`;
-    const r = res(h), m = r.m;
-    const sub = [...R3.per[h].items[me]].sort(byKind).slice(1).map(shortItem).join(' · ');
-    return `<div class="hl"><button class="hr" data-a="open" data-h="${h}"><span class="hn">${h}</span><span class="mid"><b>vs ${N[o]} <span class="mono mu">${fl(L)}</span></b><small>${m.a > 0 ? 'Won' : m.a < 0 ? 'Lost' : 'Tied'} ${amtTxt(m)} · ${sub}</small></span><span class="amt${r.tot > 0 ? ' you' : ''}">${fs(r.tot)}</span></button>${open === h ? detail(h) : ''}</div>`;
+    if (h === live) return `<div class="hl live"><div class="hrow"><span class="hn you">${h}</span><span class="av">${N[o][0]}</span><span class="ln you">${fl(L)}</span><span class="rs">${backers({ me }, h, me)}</span></div></div>`;
+    if (h === 5) return `<div class="hl fut"><div class="hrow"><span class="hn">${h}</span><span class="av">${N[o][0]}</span><span class="ln"><s>${fl(H[2].L.A)}</s>${I.arr.replace('class="i"', 'class="i" style="width:14px;height:14px;vertical-align:-2px;margin-right:6px;color:var(--text-muted)"')}${fl(L)}</span><span></span></div></div>`;
+    const m = res(h);
+    return `<div class="hl"><button class="hrow" data-a="open" data-h="${h}"><span class="hn">${h}</span><span class="av">${N[o][0]}</span><span class="ln">${fl(L)}</span><span class="rs">${money(tot(h))}</span></button>${open === h ? `<div class="hcard">${vs(h, me, o)}<div class="coins">${coinsFor(h)}</div>${(() => { const [x, y] = other(h, me); return vs(h, x, y, true); })()}</div>` : ''}</div>`;
   };
-  return `<div class="scr scroll">${topbar()}<span class="lab kick">Your matchups · thru 3</span>
-    <div class="hero"><h1>Won 1, lost 1</h1><small>at the lines</small></div>
-    <div class="sec"><span class="lab">Who you play</span><div class="rot">${Array.from({ length: 18 }, (_, i) => cell(i + 1)).join('')}</div></div>
-    <div class="sec"><span class="lab">Hole by hole</span>${[5, 4, 3, 2].map(row).join('')}<div class="hl" style="background:none"><div class="hr"><span class="hn mu">1</span><span class="mid"><b class="mu">Warm-up</b><small>Nothing counted</small></span><span></span></div></div></div>
+  return `<div class="scr scroll">${topbar()}<span class="lab kick">Matchups · thru 3</span>
+    <div class="sec" style="margin-top:12px">${['S', 'M', 'C'].map(oppRow).join('')}</div>
+    <div class="sec">${[5, 4, 3, 2].map(row).join('')}</div>
     <div style="height:110px;flex:none"></div></div>${tabbar(1)}`;
 }
 const topbar = (extra) => `<div class="tb"><button class="bk">${I.l}Home</button><span class="pill"><i>A</i>Andrew</span><span class="sp"></span>${extra || ''}<button class="ib" style="margin-right:-12px">${I.dots}</button></div>`;
@@ -899,14 +924,14 @@ function boardRows(R, me, opts = {}) {
   return order.map((p, i) => {
     const inn = R.inn ? R.inn[p] : 20, up = r2(R.val[p] - inn), w = Math.abs(up) / max * 50;
     const house = r2(up - R.golf[p] - R.bt[p]);
-    const sub = opts.final ? `${fv(R.val[p])} back on ${fm(inn)} in` : `Your holes <b>${fs(R.golf[p])}</b> · Your bets <b>${fs(R.bt[p])}</b>`;
-    return `<button class="brow${p === me ? ' me' : ''}" data-a="player" data-p="${p}"><span class="pos">${i + 1}</span><span class="nm">${p === me ? 'You' : N[p]}</span><span class="val">${opts.final ? fs(up) : fv(R.val[p])}<small class="${up > 0 ? 'up' : ''}">${opts.final ? '' : fs(up)}</small></span><span class="bar"><i style="${up >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`}"></i></span><span class="split2">${sub}</span></button>`;
+    const sub = opts.final && inn !== 20 ? `in for ${fm(inn)}` : '';
+    return `<button class="brow${p === me ? ' me' : ''}" data-a="player" data-p="${p}"><span class="pos">${i + 1}</span><span class="nm">${p === me ? 'You' : N[p]}</span><span class="val">${opts.final ? fs(up) : fv(R.val[p])}${opts.final ? '' : `<small class="${up > 0 ? 'up' : ''}">${fs(up)}</small>`}</span><span class="bar"><i style="${up >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`}"></i></span>${sub ? `<span class="split2">${sub}</span>` : ''}</button>`;
   }).join('');
 }
 function boardScreen(st) {
   const R = R3;
-  return `<div class="scr scroll">${topbar()}<span class="lab kick">Board · thru 3 · 15 to play</span>
-    <div class="hero"><h1>You're 2nd</h1><small>${R.val.A >= 20 ? "up" : "down"} ${fm(r2(R.val.A - 20))} · ${fm(r2(R.val.M - R.val.A))} behind Mike</small></div>
+  return `<div class="scr scroll">${topbar()}<span class="lab kick">Board · thru 3</span>
+    <div class="hero"><h1>2nd</h1></div>
     <div class="sec">${boardRows(R, 'A')}</div>
 
     <div style="height:110px;flex:none"></div></div>${tabbar(2)}${st.toast ? `<div class="toast">${I.arr}<span>Opens ${esc(st.toast)}'s round card (the one the app has)</span></div>` : ''}`;
@@ -931,7 +956,7 @@ function cardScreen() {
 }
 function watchScreen() {
   const h = 4;
-  const mcard = ([a, b]) => { const bt = ALL.filter(x => H[h].bets[x] && [a, b].includes(H[h].bets[x][0])); return `<div class="hl" style="padding:4px 14px 10px"><div class="mu2" style="border-top:0"><span class="nm">${N[a]} <span class="mono mu">${fl(H[h].L[a])}</span></span><span>${mark(null)}</span><span class="mu">${H[h].st[a] ? '1 stroke' : ''}</span><span class="nm">${N[b]} <span class="mono mu">${fl(H[h].L[b])}</span></span><span>${mark(null)}</span><span class="mu">${H[h].st[b] ? '1 stroke' : ''}</span><span class="w">${bt.map(x => `${N[x]}'s ${fm(H[h].bets[x][1])} on ${N[H[h].bets[x][0]]}`).join(' · ')}</span></div></div>`; };
+  const mcard = ([a, b]) => { const bt = ALL.filter(x => H[h].bets[x] && [a, b].includes(H[h].bets[x][0])); return `<div class="hl" style="padding:4px 14px 10px"><div class="mu2" style="border-top:0"><span class="nm">${N[a]} <span class="mono mu">${fl(H[h].L[a])}</span></span><span>${mark(null)}</span><span class="mu">${H[h].st[a] ? '1 stroke' : ''}</span><span class="nm">${N[b]} <span class="mono mu">${fl(H[h].L[b])}</span></span><span>${mark(null)}</span><span class="mu">${H[h].st[b] ? '1 stroke' : ''}</span><span class="w">${bt.map(x => `<span class="mc"><i>${N[x][0]}</i>$1</span> on ${N[H[h].bets[x][0]]}`).join(' &nbsp; ')}</span></div></div>`; };
   return `<div class="scr scroll"><div class="tb"><button class="bk">${I.l}Home</button><span class="pill"><i>J</i>Watching</span><span class="sp"></span><button class="ib" style="margin-right:-12px">${I.dots}</button></div>
     <span class="lab kick">Live · hole 4 · par 3</span><div class="hero"><h1>Two matchups</h1><small>bets are in</small></div>
     <div class="sec">${pairs(h).map(mcard).join('')}</div>
@@ -1037,8 +1062,8 @@ const F = [
       return enterScreen(st).replace(/<div class="ce-sub[^]*?<\/div>/, `<div class="ce-sub"><span class="lab">Out of money</span><span>Hole 9 doesn’t count for you.</span></div>`).replace(/<span class="bk">[^]*?<\/span><\/span>/g, '<span class="bk"></span>'); } },
 
   { g:'Matches and the Board', gp:'After hole 3 (the mock, to the cent). You’re on hole 4.' },
-  { id:'matches', name:'8 · Matches', tags:['★'], note:'Who you play on each hole, then every hole: the line, what it paid. Tap a played hole for both matchups and every bet. Hole 5’s line is already open and moved.', init:() => ({ open:2 }), render:matchesScreen, act:(st, a, el) => { if (a === 'open') st.open = st.open === +el.dataset.h ? null : +el.dataset.h; } },
-  { id:'board', name:'9 · Board', tags:['★'], note:'Money now, up or down, and where it came from: golf and bets. Tap a player for their round card.', init:() => ({}), render:boardScreen, act:(st, a, el, f) => { if (a === 'player') { st.toast = el.dataset.p === 'A' ? 'your' : N[el.dataset.p]; setTimeout(() => { st.toast = null; draw(f); }, 1800); } } },
+  { id:'matches', name:'8 · Matches', tags:['★'], note:'Top: each player you face, one dot per hole you play him (green won, grey lost, ringed = now). Then each hole: who, the line, what it paid. Tap a played hole: the scores and every coin that moved.', init:() => ({ open:3 }), render:matchesScreen, act:(st, a, el) => { if (a === 'open') st.open = st.open === +el.dataset.h ? null : +el.dataset.h; } },
+  { id:'board', name:'9 · Board', tags:['★'], note:'Money now and up or down, as a bar from the middle. Tap a player for their round card.', init:() => ({}), render:boardScreen, act:(st, a, el, f) => { if (a === 'player') { st.toast = el.dataset.p === 'A' ? 'your' : N[el.dataset.p]; setTimeout(() => { st.toast = null; draw(f); }, 1800); } } },
   { id:'watch', name:'11 · Watching', note:'A spectator: the live hole’s two matchups, lines and bets, then the standings. No bet slip.', init:() => ({}), render:watchScreen },
 
   { g:'The end', gp:'The mock’s ending: 81.40 in stacks, $84 in the pot.' },
