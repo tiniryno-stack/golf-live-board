@@ -131,7 +131,7 @@ export function run({ players, holes, order, gross, acts, buyIn = 20 }) {
     const hole = order[k - 1], h = holes[hole - 1];
     const P = { pos: k, hole, par: h.par, si: h.si, warmup: k === 1, pairs: [], line: {}, moved: {}, complete: complete(hole), settled: false,
       items: Object.fromEntries(ids.map((id) => [id, []])), delta: Object.fromEntries(ids.map((id) => [id, 0])),
-      bets: {}, callout: null, callable: null, voids: new Set(), stackAfter: null };
+      bets: {}, calls: {}, callout: null, callable: null, voids: new Set(), stackAfter: null };
     pos.push(P);
     // rebuys made for this hole land before it plays
     for (const id of ids) {
@@ -151,6 +151,8 @@ export function run({ players, holes, order, gross, acts, buyIn = 20 }) {
       for (const id of ids) {
         const b = A.get(id, hole, 'bet');
         P.bets[id] = !b ? null : b.kind === 'pass' ? 'pass' : { on: b.on };
+        const c = A.get(id, hole, 'call');
+        if (c) P.calls[id] = c.kind;
       }
       // the call-out for this hole: back nine (positions 10–18), standings when its lines opened (after k − 2)
       const R = resultsAfter[Math.max(0, k - 2)];

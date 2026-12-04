@@ -22,6 +22,8 @@ import { cardOn, cardState, gpsBadge, greenCard } from './greencard.js';
 import { shortCourseName } from '../coursedata.js';
 import { gps } from '../gps.js';
 import { FLAGS } from '../flags.js';
+import { bbCarts, bbMatchLine, bbLabelBits, bbQuietTag, bbFoot, bbTicking, bbActions } from './bbenter.js';
+import { showTurn } from './bbturn.js';
 
 /** "+2 thru 4" / "All square" from this team's side of its current matchup. */
 export function matchStatus(snap, m, teamId) {
@@ -464,7 +466,8 @@ function ceWord(app, p, h, rw, yours) {
 /** 034: a player's label above their card: NAME (WITH PARTNER) · 1 STROKE, then the word. */
 function ceLabel(app, p, h, { partner = '', rw = null, yours = false } = {}) {
   const k = p.dots[h - 1] || 0;
-  return `<div class="pgrp-l" data-k="l-${esc(p.id)}"><span class="pgrp-n"><span class="pgrp-who" data-k="n-${esc(p.id)}">${esc(p.name)}</span>${partner ? ` <span class="pgrp-w">(with ${esc(partner)})</span>` : ''}${k ? ` · ${k} stroke${k > 1 ? 's' : ''}` : ''}</span>${ceWord(app, p, h, rw, yours)}</div>`;
+  const bb = app.isBB?.() ? bbLabelBits(app, p, h) : null; // 040: the opponent's line; who bet on this player
+  return `<div class="pgrp-l${bb?.right ? ' bb' : ''}" data-k="l-${esc(p.id)}"><span class="pgrp-n"><span class="pgrp-who" data-k="n-${esc(p.id)}">${esc(p.name)}</span>${partner ? ` <span class="pgrp-w">(with ${esc(partner)})</span>` : ''}${k ? ` · ${k} stroke${k > 1 ? 's' : ''}` : ''}${bb?.line || ''}</span>${ceWord(app, p, h, rw, yours)}${bb?.right || ''}</div>`;
 }
 
 /** 034 "name outside": one card per player holding only the pads (4 + ⋯), the name as a label above it.
@@ -507,6 +510,7 @@ const listNames = (ps) => (ps.length <= 1 ? names(ps) : `${ps.slice(0, -1).map((
  *  the hole shows in your label instead. */
 function ceCarts(app, h) {
   const snap = app.snapshot;
+  if (app.isBB?.()) { const bc = bbCarts(app, h); if (bc) return bc; } // 040: your matchup, then the other one
   let carts = cartsFor(app, h).map((c) => ({ ...c, players: [...c.players] }));
   if (!carts.length) return carts;
   if (individual(app)) {
@@ -543,7 +547,7 @@ function ceQuiet(app, c, h, { m = null, fold = false } = {}) {
   if (c.players.length >= 4) {
     const order = [...c.players.filter((p) => p.gross[h - 1] == null), ...c.players.filter((p) => p.gross[h - 1] != null)];
     who = `<span class="ce-who-p"><span class="ellipsis">${esc(order.slice(0, 2).map((p) => p.name).join(', '))}</span><span class="ce-plus">+${order.length - 2}</span></span>`;
-  } else who = c.players.map((p) => `<span class="ce-who-p"><span class="ellipsis" data-k="n-${esc(p.id)}">${esc(p.name)}</span>${smallMark(p.gross[h - 1], par, 30)}</span>`).join('');
+  } else who = c.players.map((p) => `<span class="ce-who-p"><span class="ellipsis" data-k="n-${esc(p.id)}">${esc(p.name)}</span>${app.isBB?.() ? bbQuietTag(app, p, h) : ''}${smallMark(p.gross[h - 1], par, 30)}</span>`).join('');
   const key = fold ? 'q-mine' : `q-${esc(c.teamId || 'rest')}`;
   const pids = esc(c.players.map((p) => p.id).join(' '));
   return `<button class="ce-line ${fold ? 'ce-fold' : 'ce-q'}" data-act="${fold ? 'ce-close' : 'ce-theirs'}" data-t="${esc(c.teamId || '')}" data-k="${key}" data-pids="${pids}" aria-label="${fold ? 'Back to your scores' : `Enter scores for ${esc(c.players.map((p) => p.name).join(' and '))}`}">
@@ -594,7 +598,7 @@ function ryderEnterView(app, h, { gcard, carts, locked, ahead, pos, limitPos, la
         <button class="ce-ib" data-act="round-menu" aria-label="Round menu">${icon('more', 20)}</button>
       </div>
     </div>`;
-  const m = ceMatch(app, h, carts);
+  const m = app.isBB?.() ? null : ceMatch(app, h, carts);
   if (app.ui.ceReward && now > app.ui.ceReward.end) app.ui.ceReward = null;
   if (app.ui.cePts && now > app.ui.cePts.at + PTS_MS) app.ui.cePts = null;
   if (live) checkPts(app, h, m);
@@ -612,7 +616,8 @@ function ryderEnterView(app, h, { gcard, carts, locked, ahead, pos, limitPos, la
     matchLine = `<div class="ce-match"><span class="ellipsis">Played · locked${s ? ` · <b class="ce-st${s.you ? ' you' : ''}">${esc(s.text)}</b> after ${h}` : ''}</span><button class="ce-edit" data-act="hole-unlock">Edit</button></div>`;
   } else {
     let line = '';
-    if (m) {
+    if (app.isBB?.()) line = bbMatchLine(app, h); // 040: "+190 vs Sean · win $2.90 · risk $1.53"
+    else if (m) {
       const s = ceStanding(m);
       const roll = pt?.dir ? `<span class="ce-roll${pt.dir === 'dn' ? ' dn' : ''}">${pt.dir === 'dn' ? `<span>${esc(pt.to)}</span><span>${esc(pt.from)}</span>` : `<span>${esc(pt.from)}</span><span>${esc(pt.to)}</span>`}</span>`
         : `<span class="ce-roll"><span>${esc(s.text)}</span></span>`;
@@ -639,7 +644,7 @@ function ryderEnterView(app, h, { gcard, carts, locked, ahead, pos, limitPos, la
   else if (open) {
     rows = `<div class="ce-cards open">${ceQuiet(app, mine, h, { fold: true })}${ceTheirCards(app, open, h)}</div>${others.filter((c) => c !== open).map((c) => ceQuiet(app, c, h, { m })).join('')}`;
   } else {
-    rows = `<div class="ce-cards mine">${mine.players.map((p) => ceGroup(app, p, h, { editable: app.canEdit(p.id, h), yours: true, partner: p.id === app.me ? partner : '' })).join('')}</div>${others.map((c) => ceQuiet(app, c, h, { m })).join('')}`;
+    rows = `<div class="ce-cards mine">${mine.players.map((p) => ceGroup(app, p, h, { editable: app.canEdit(p.id, h), yours: app.isBB?.() ? p.id === app.me : true, partner: p.id === app.me ? partner : '' })).join('')}</div>${others.map((c) => ceQuiet(app, c, h, { m })).join('')}`;
   }
 
   // Status (only when something's wrong) + Next (021 §6, 022 §6).
@@ -663,6 +668,7 @@ function ryderEnterView(app, h, { gcard, carts, locked, ahead, pos, limitPos, la
       : `Next hole · ${blanks.length} to go`;
     const bump = go && pt?.tap && pt.hole === h;
     next = `<button class="ce-next${go ? ' go' : ''}${bump ? ' anim' : ''}"${bump ? ` data-t0="${pt.at}"` : ''} data-act="next-hole">${esc(label)}</button>`;
+    if (app.isBB?.() && live && !app.isFinal()) next = bbFoot(app, h, next); // 040: the next hole's bet takes Next hole's spot
   } else if (done) next = '<button class="ce-next go" data-act="tab" data-v="board">See the Board</button>';
   else next = `<button class="ce-next go" data-act="hole-current">Back to hole ${cur}</button>`;
 
@@ -907,6 +913,7 @@ function armRedraw(app) {
   const ends = [app.ui.ceReward?.end, app.ui.cePts ? app.ui.cePts.at + PTS_MS : null,
     app.ui.ceTurn ? app.ui.ceTurn.at + (app.ui.ceTurn.fade ? FADE_MS : TURN_MS) : null,
     app.ui.ceMorph ? app.ui.ceMorph.at + (app.ui.ceMorph.fade ? FADE_MS : MORPH_MS) : null].filter((t) => t && t > now);
+  if (app.isBB?.() && app.ui.hole != null && bbTicking(app, app.ui.hole)) ends.push(now + 1000 - (now % 1000)); // 040: last call countdown
   if (ends.length) ceRedraw = setTimeout(() => app.render(), Math.min(...ends) - now + 30);
 }
 
@@ -1086,6 +1093,7 @@ export default {
   },
 
   actions: {
+    ...bbActions, // 040 Bet Blitz: bet / pass / change / call out
     'gps-on': (el, ev, app) => { gps.stop(true); gps.start(() => app.render()); },
     'tile-tap': (el, ev, app) => {
       const pid = el.dataset.pid;
@@ -1265,9 +1273,11 @@ function nextHole(app) {
   const pos = posOf(st, h);
   if (pos >= HOLES) {
     app.go(app.tabHash('board'));
+    if (app.isBB?.()) showTurn(app, h, null); // 040: what the last hole paid
     return;
   }
   const nh = holeAt(st, pos + 1);
+  if (app.isBB?.()) { goHole(app, nh, h); showTurn(app, h, nh); return; } // 040: the turn, three pages, over 034's slide
   const myTeam = app.myTeam();
   const crossing = snap.game && rotationIndexFor(st, h) !== rotationIndexFor(st, nh);
   const switchKey = `glb.switch.${app.code}.${nh}`; // once per swap, even if you step back and come forward again
