@@ -435,7 +435,7 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
   <h2>How the money moves</h2>
   <p>No house. You start with $20, and every dollar that moves goes from one player to another, at the line. Nothing is adjusted at the end. Step through hole 2, every dollar.</p>
   <div class="rules3">
-    <div><b>1 · Your matchup: $1 at the line</b><span>Underdog at +220: risk $1 to win $2.20. Favorite at −220: risk $2.20 to win $1. The loser pays the winner.</span></div>
+    <div><b>1 · Your matchup: $1 at the line</b><span>Underdog at +190: risk $1 to win $1.90. Favorite at −190: risk $1.90 to win $1. The loser pays the winner.</span></div>
     <div><b>2 · Your bet: $1 against a player</b><span>Your $1 on Andrew is a bet against Sean. If Andrew wins, Sean pays you at the line. If Sean wins, he keeps your dollar.</span></div>
     <div><b>3 · The end: who pays whom</b><span>Everyone's up or down by exactly what moved. The app lists who pays whom. That's it.</span></div>
   </div>
@@ -456,7 +456,7 @@ h1{font-size:32px;line-height:36px;font-weight:800;letter-spacing:-1px;margin:4p
   <ul>
     <li><b>The bet ticket</b> takes Next hole's spot (two 60px buttons) until you bet or pass, with a status line above it. It's lit like your live tile (tint-you, a cart-you outline, glow-you): the screen's one lit thing. Next hole comes back once you've bet, passed, or the lines closed.</li>
     <li><b>Money has no color.</b> Red is double bogey and amber is a warning, so a loss can't be either. A figure's sign (+ / −) says which way it went; on the Board a bar grows left or right from the middle. Your own numbers are green because they're yours.</li>
-    <li><b>The line</b> is mono, signed, exact (+220), always with the money beside it: "$1 to win $2.20". A line that moved since that pairing last played says "was +187". Never why.</li>
+    <li><b>The line</b> is mono, signed, exact (+190), always with the money beside it: "$1 to win $1.90". A line that moved since that pairing last played says "was +185". Never why.</li>
     <li><b>Amber for "called out"</b> on the leader's own card label: a what's-at-stake warning. Never for money lost.</li>
     <li><b>Compact yardage card</b> (68px, already in the app) on every House Money hole, to make room for the ticket.</li>
     <li><b>Your matchup is your card group</b>: your card and your opponent's; the other matchup is the quiet row.</li>
@@ -481,9 +481,9 @@ const ALL = ['A','S','M','C'];
 const ROT = [[['A','S'],['M','C']], [['A','M'],['S','C']], [['A','C'],['S','M']]];
 const pairs = (h) => ROT[(h - 2) % 3];
 const H = {
-  1: { par:4, yd:[352,368,384], st:{A:0,S:0,M:1,C:1}, sc:{M:5,C:6} },
-  2: { par:4, yd:[361,377,393], st:{A:0,S:1,M:1,C:2}, L:{A:220,S:-220,M:187,C:-187}, sc:{A:3,S:5,M:5,C:7}, bets:{M:['A',1],C:['S',1],A:['C',1],S:['C',1]} },
-  3: { par:4, yd:[318,334,349], st:{A:0,S:0,M:1,C:1}, L:{A:116,M:-116,S:114,C:-114}, sc:{A:4,S:5,M:4,C:6}, bets:{S:['A',1],C:['M',1],A:['S',1],M:['C',1]} },
+  1: { par:4, yd:[352,368,384], st:{A:0,S:0,M:1,C:1}, sc:{M:6,C:6} },
+  2: { par:4, yd:[361,377,393], st:{A:0,S:1,M:1,C:2}, L:{A:190,S:-190,M:185,C:-185}, sc:{A:3,S:5,M:5,C:7}, bets:{M:['A',1],C:['S',1],A:['C',1],S:['C',1]} },
+  3: { par:4, yd:[318,334,349], st:{A:0,S:0,M:1,C:1}, L:{A:110,M:-110,S:120,C:-120}, sc:{A:4,S:5,M:4,C:6}, bets:{S:['A',1],C:['M',1],A:['S',1],M:['C',1]} },
   4: { par:3, yd:[148,157,166], st:{A:0,S:0,M:1,C:1}, L:{A:-135,C:135,S:131,M:-131}, sc:{A:3,S:4,M:4,C:5}, bets:{S:['C',1],M:['A',1],C:['M',1],A:['M',1]} },
   5: { par:5, yd:[488,503,519], st:{A:0,S:1,M:1,C:1}, L:{A:198,S:-198,M:-105,C:105}, bets:{M:['A',1],C:['S',1]} },
 };
@@ -510,8 +510,8 @@ function settle(h, sc, bets) {
       const [p, amt] = bt; if (p !== a && p !== b) continue;
       const q = p === a ? b : a;
       if (!win) { items[x].push({ k:'b', t:`Your ${fm(amt)} on ${N[p]}`, a:0, back:true }); continue; }
-      if (win === p) { const w = lineWin(hh.L[p], amt); d[x].b += w; d[q].b -= w; items[x].push({ k:'b', t:`Your ${fm(amt)} on ${N[p]}`, a:w }); items[q].push({ k:'d', t:`${N[x]} bet against you`, a:-w }); }
-      else { d[x].b -= amt; d[q].b += amt; items[x].push({ k:'b', t:`Your ${fm(amt)} on ${N[p]}`, a:-amt }); items[q].push({ k:'d', t:`${N[x]} bet against you`, a:amt }); }
+      if (win === p) { const w = lineWin(hh.L[p], amt); d[x].b += w; d[q].g -= w; items[x].push({ k:'b', t:`Your ${fm(amt)} on ${N[p]}`, a:w }); items[q].push({ k:'d', t:`${N[x]} bet against you`, a:-w }); }
+      else { d[x].b -= amt; d[q].g += amt; items[x].push({ k:'b', t:`Your ${fm(amt)} on ${N[p]}`, a:-amt }); items[q].push({ k:'d', t:`${N[x]} bet against you`, a:amt }); }
     }
   }
   return { d, items, house, net };
@@ -534,6 +534,12 @@ const fl = (L) => (L > 0 ? '+' : M) + Math.abs(L);
 function fm(x) { const a = Math.abs(x); if (a > 0 && a < 1) return Math.round(a * 100) + 'c'; return '$' + (Math.abs(a - Math.round(a)) < 1e-9 ? String(Math.round(a)) : a.toFixed(2)); }
 const fs = (x) => (x > 0 ? '+' : x < 0 ? M : '') + fm(x);
 const fv = (x) => '$' + x.toFixed(2);
+function worth(st, h, me) {
+  const o = opp(h, me), L = H[h].L[me];
+  let win = L > 0 ? L / 100 : 1, lose = L > 0 ? 1 : -L / 100;
+  if (!st.hidden) ALL.forEach(x => { const b = betOf(st, h, x); if (b && b !== 'pass' && b[0] === o) { win += b[1]; lose += lineWin(H[h].L[o], b[1]); } });
+  return `win ${fm(r2(win))} · risk ${fm(r2(lose))}`;
+}
 const risk = (L) => L > 0 ? `${fm(1)} to win ${fm(L / 100)}` : `${fm(-L / 100)} to win ${fm(1)}`;
 const opp = (h, p) => { for (const [a, b] of pairs(h)) { if (a === p) return b; if (b === p) return a; } };
 const other = (h, p) => pairs(h).find(m => !m.includes(p));
@@ -574,14 +580,14 @@ function subLine(st, h) {
   if (h === 1) return `<div class="ce-sub${st.fadeSub ? ' fade' : ''}"><span class="lab" style="color:var(--text)">Warm-up</span><span>Nothing counts. Hole 2: you v Sean.</span></div>`;
   const me = st.me, L = H[h].L[me], o = opp(h, me);
   const hideMoney = st.pending;
-  return `<div class="ce-sub${st.fadeSub ? ' fade' : ''}">${hideMoney ? '' : `<span class="ln${st.revealNow ? ' reveal' : ''}">${fl(L)}</span>`}<span>vs <b>${N[o]}</b></span>${hideMoney ? '' : `<span class="${st.revealNow ? 'reveal' : ''}">· ${risk(L)}</span>`}</div>`;
+  return `<div class="ce-sub${st.fadeSub ? ' fade' : ''}">${hideMoney ? '' : `<span class="ln${st.revealNow ? ' reveal' : ''}">${fl(L)}</span>`}<span>vs <b>${N[o]}</b></span>${hideMoney ? '' : `<span class="${st.revealNow ? 'reveal' : ''}">· ${worth(st, h, me)}</span>`}</div>`;
 }
 function cardsHtml(st, h) {
   const me = st.me, o = h === 1 ? 'S' : opp(h, me), hh = H[h];
   const lab = (p) => {
     const strokes = hh.st[p] ? ` · ${hh.st[p]} stroke${hh.st[p] > 1 ? 's' : ''}` : '';
     const ln = h > 1 && p !== me && !st.pending ? ` <span class="ln">${fl(hh.L[p])}</span>` : '';
-    const bk = st.calledOut && p === me ? '<span class="warnt">Chuck called you out · $3.47</span>' : st.pending ? '' : backers(st, h, p);
+    const bk = st.calledOut && p === me ? '<span class="warnt">Chuck called you out · $3.58</span>' : st.pending ? '' : backers(st, h, p);
     return `<div class="pg-l"><span class="nm">${esc(N[p])}${strokes}${ln}</span><span class="bk${st.revealNow ? ' reveal' : ''}">${bk}</span></div>`;
   };
   return `<div class="cards">${[me, o].map(p => `<div class="pg">${lab(p)}<div class="pc${p === me ? " rail" : ""}">${padsHtml(st, p, h)}</div></div>`).join('')}</div>`;
@@ -613,7 +619,7 @@ function footB(st) {
   if (st.broke) return `<div class="foot"><div class="status"><span>Out of money · <b>no bets</b></span></div>${nextBtn(st)}</div>`;
   const prev = (p) => H[n - 3] && H[n - 3].L && H[n - 3].L[p] !== L[p] ? ` · was ${fl(H[n - 3].L[p])}` : '';
   if (st.callout === 'open') {
-    return `<div class="foot"><div class="status"><span class="you nw" style="font-weight:600">Call out the leader</span><span>· hole ${n}</span></div><div class="ticket"><button class="side lit" data-a="call"><span class="t">Call out Andrew</span><span class="w">$1 wins $3.47</span></button><button class="side" data-a="nocall"><span class="t">Not this hole</span><span class="w">Bet as usual</span></button></div></div>`;
+    return `<div class="foot"><div class="status"><span class="you nw" style="font-weight:600">Call out the leader</span><span>· hole ${n}</span></div><div class="ticket"><button class="side lit" data-a="call"><span class="t">Call out Andrew</span><span class="w">$1 wins $3.58</span></button><button class="side" data-a="nocall"><span class="t">Not this hole</span><span class="w">Bet as usual</span></button></div></div>`;
   }
   if (s === 'open' || s === 'last') {
     const co = st.callout === 'made' ? `<span class="nw"><b>Andrew’s called out</b> · hole ${n} bet</span>` : '';
@@ -650,7 +656,7 @@ function betSheet(st) {
   const prev = (p) => H[n - 3] && H[n - 3].L ? H[n - 3].L[p] : null;
   const s = betState(st);
   const tile = (p) => { const pv = prev(p); return `<button class="bs${b && b !== 'pass' && b[0] === p ? ' sel' : ''}" data-a="bet" data-p="${p}"><span class="n">${N[p]}</span><span class="l">${fl(L[p])}</span><span class="w">${fm(amt)} wins ${fm(lineWin(L[p], amt))}</span>${pv != null && pv !== L[p] ? `<span class="was">was ${fl(pv)}</span>` : ''}</button>`; };
-  const co = st.callout === 'open' || st.callout === 'made' ? `<div class="sh-sec"><span class="lab">Call out the leader · hole ${n}</span><div class="cob"><p>You're last, <b>$17.50</b> behind Andrew. Put up <b>$1</b>: beat him on hole ${n} and he pays you <b>$3.47</b>. Lose and he keeps your dollar.</p>${st.callout === 'made' ? `<button class="btn s" data-a="uncall">${I.ck.replace('class="i"', 'class="i" style="margin-right:6px"')}Andrew's called out · Undo</button>` : `<button class="btn" data-a="call">Call out Andrew · $1</button>`}</div></div>` : '';
+  const co = st.callout === 'open' || st.callout === 'made' ? `<div class="sh-sec"><span class="lab">Call out the leader · hole ${n}</span><div class="cob"><p>You're last, <b>$17.50</b> behind Andrew. Put up <b>$1</b>: beat him on hole ${n} and he pays you <b>$3.58</b>. Lose and he keeps your dollar.</p>${st.callout === 'made' ? `<button class="btn s" data-a="uncall">${I.ck.replace('class="i"', 'class="i" style="margin-right:6px"')}Andrew's called out · Undo</button>` : `<button class="btn" data-a="call">Call out Andrew · $1</button>`}</div></div>` : '';
   return `<div class="ov" data-k="betsheet"><div class="scrim" data-a="close"></div><div class="sheet"><div class="grab"></div>
     <div class="sh-head"><h2>${s === 'last' ? `Last call · ${cd(st)}` : `Hole ${n} bet`}</h2><button class="done" data-a="close">Done</button></div>
     ${co}${co ? `<div class="sh-sec"><span class="lab">Your bet · ${N[x]} v ${N[y]}</span>` : `<p class="sh-p">${N[x]} v ${N[y]}. Lines close when hole ${st.h}'s scores are in.</p><div>`}
@@ -696,7 +702,7 @@ function fullTurn(st) {
     <p style="margin-top:14px">You're at <b>${fv(t.val)}</b> · ${t.up >= 0 ? 'up' : 'down'} ${fm(t.up)}</p>`;
   const mb = betOf(st, n, me);
   const p2 = `<span class="lab k">Hole ${n} · up next</span><h1>You play ${N[o]}.</h1><div class="xl you">${fl(L)}</div>
-    <p><b>${risk(L)}</b></p>${st.hidden ? `<p>Bets stay hidden until hole ${n} is scored.</p>` : `<p>${backers(st, n, me).replace(/<\/?span>/g, '')}. ${backers(st, n, o).replace(/<\/?span>/g, '').replace('him', N[o])}.</p>`}
+    <p>This hole: <b>${worth(st, n, me)}</b></p>${st.hidden ? `<p>Bets stay hidden until hole ${n} is scored.</p>` : `<p>${backers(st, n, me).replace(/<\/?span>/g, '')}. ${backers(st, n, o).replace(/<\/?span>/g, '').replace('him', N[o])}.</p>`}
     <p>${mb && mb !== 'pass' ? `Your ${fm(mb[1])} is on <b>${N[mb[0]]}</b>.` : 'No bet from you this hole.'}</p>`;
   return `<div class="full" data-k="full"><div class="prog"><i class="${page ? 'dn' : 'run'}" style="--d:3200ms"><b></b></i><i class="${page ? 'run' : ''}" style="--d:3800ms"><b></b></i></div>
     <div class="reveal" style="display:flex;flex-direction:column;flex:1" data-a="fullnext" data-k="fullp${page}">${page ? p2 : p1}</div><button class="btn" data-a="fullclose">Play hole ${n}</button></div>`;
@@ -810,14 +816,14 @@ function boardRows(R, me, opts = {}) {
   return order.map((p, i) => {
     const inn = R.inn ? R.inn[p] : 20, up = r2(R.val[p] - inn), w = Math.abs(up) / max * 50;
     const house = r2(up - R.golf[p] - R.bt[p]);
-    const sub = opts.final ? `${fv(R.val[p])} back on ${fm(inn)} in` : `Golf <b>${fs(R.golf[p])}</b> · Bets <b>${fs(R.bt[p])}</b>`;
+    const sub = opts.final ? `${fv(R.val[p])} back on ${fm(inn)} in` : `Your holes <b>${fs(R.golf[p])}</b> · Your bets <b>${fs(R.bt[p])}</b>`;
     return `<button class="brow${p === me ? ' me' : ''}" data-a="player" data-p="${p}"><span class="pos">${i + 1}</span><span class="nm">${p === me ? 'You' : N[p]}</span><span class="val">${opts.final ? fs(up) : fv(R.val[p])}<small class="${up > 0 ? 'up' : ''}">${opts.final ? '' : fs(up)}</small></span><span class="bar"><i style="${up >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`}"></i></span><span class="split2">${sub}</span></button>`;
   }).join('');
 }
 function boardScreen(st) {
   const R = R3;
   return `<div class="scr scroll">${topbar()}<span class="lab kick">Board · thru 3 · 15 to play</span>
-    <div class="hero"><h1>You're 2nd</h1><small>up ${fm(r2(R.val.A - 20))} · ${fm(r2(R.val.M - R.val.A))} behind Mike</small></div>
+    <div class="hero"><h1>You're 2nd</h1><small>${R.val.A >= 20 ? "up" : "down"} ${fm(r2(R.val.A - 20))} · ${fm(r2(R.val.M - R.val.A))} behind Mike</small></div>
     <div class="sec">${boardRows(R, 'A')}</div>
 
     <div style="height:110px;flex:none"></div></div>${tabbar(2)}${st.toast ? `<div class="toast">${I.arr}<span>Opens ${esc(st.toast)}'s round card (the one the app has)</span></div>` : ''}`;
@@ -876,16 +882,16 @@ function scene(i) {
   const chip = (p, x, y, extra = '', cls = '') => `<span class="chip an ${p === 'A' ? 'me' : ''} ${cls}" style="left:${x}px;top:${y}px;${extra}"><i>${N[p][0]}</i>${p === 'A' ? 'You' : N[p]}</span>`;
   if (i === 0) return ALL.map((p, k) => `<span class="chip an ${p === 'A' ? 'me' : ''}" style="left:${k % 2 ? 200 : 24}px;top:${k < 2 ? 28 : 84}px;animation:fadeUp .4s ${k * .12}s both"><i>${N[p][0]}</i>${p === 'A' ? 'You' : N[p]} <span class="mono">$20</span></span>`).join('') +
     `<div class="tile an" style="left:50%;margin-left:-80px;top:160px;width:160px;align-items:center;animation:popIn .4s 1.2s both"><span class="w">The pot</span><span class="l">$80</span><span class="w">Hole 1: warm-up</span></div>`;
-  if (i === 1) return `<div class="tile me an" style="left:20px;top:26px;width:150px;animation:fadeUp .4s both"><span class="n">You</span><span class="l you">+220</span><span class="w">$1 to win $2.20</span></div><span class="mu an" style="position:absolute;left:174px;top:58px;width:28px;text-align:center;animation:fadeIn .3s .3s both">v</span>
-    <div class="tile an" style="left:203px;top:26px;width:150px;animation:fadeUp .4s .2s both"><span class="n">Sean</span><span class="l">${M}220</span><span class="w">$2.20 to win $1</span></div>
+  if (i === 1) return `<div class="tile me an" style="left:20px;top:26px;width:150px;animation:fadeUp .4s both"><span class="n">You</span><span class="l you">+190</span><span class="w">$1 to win $1.90</span></div><span class="mu an" style="position:absolute;left:174px;top:58px;width:28px;text-align:center;animation:fadeIn .3s .3s both">v</span>
+    <div class="tile an" style="left:203px;top:26px;width:150px;animation:fadeUp .4s .2s both"><span class="n">Sean</span><span class="l">${M}190</span><span class="w">$1.90 to win $1</span></div>
     <div class="an" style="position:absolute;left:20px;right:20px;top:160px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;animation:fadeUp .4s 1.4s both">${['Sean', 'Mike', 'Chuck'].map((n, k) => `<div class="rc an" style="height:72px;animation:popIn .3s ${1.8 + k * .5}s both"><small>Hole ${k + 2}</small>vs ${n}</div>`).join('')}</div>`;
-  if (i === 2) return `<div class="tile an" style="left:20px;top:40px;width:150px;animation:fadeUp .4s both"><span class="n">Mike</span><span class="l">+187</span><span class="w">$1 wins $1.87</span></div><div class="tile an" style="left:203px;top:40px;width:150px;animation:fadeUp .4s .15s both"><span class="n">Chuck</span><span class="l">${M}187</span><span class="w">$1 wins 53c</span></div>
-    <span class="coin an" style="left:174px;top:200px;animation:popIn .3s .8s both,slideTo .6s 1.4s forwards;--tx:-110px;--ty:-104px">$1</span><span class="mu an" style="position:absolute;left:0;right:0;top:220px;text-align:center;font-size:13px;animation:fadeIn .3s 2.2s both">Your $1 on Mike · he wins, Chuck pays you $1.87</span>`;
-  if (i === 3) return `<div class="tile me an" style="left:20px;top:24px;width:150px;animation:fadeUp .4s both"><span class="n">You</span><span class="l you">+220</span><span class="w">beat Sean</span></div><div class="tile an" style="left:203px;top:24px;width:150px;animation:fadeUp .4s both;opacity:.6"><span class="n">Sean</span><span class="l">${M}220</span><span class="w">lost</span></div>
+  if (i === 2) return `<div class="tile an" style="left:20px;top:40px;width:150px;animation:fadeUp .4s both"><span class="n">Mike</span><span class="l">+185</span><span class="w">$1 wins $1.85</span></div><div class="tile an" style="left:203px;top:40px;width:150px;animation:fadeUp .4s .15s both"><span class="n">Chuck</span><span class="l">${M}185</span><span class="w">$1 wins 54c</span></div>
+    <span class="coin an" style="left:174px;top:200px;animation:popIn .3s .8s both,slideTo .6s 1.4s forwards;--tx:-110px;--ty:-104px">$1</span><span class="mu an" style="position:absolute;left:0;right:0;top:220px;text-align:center;font-size:13px;animation:fadeIn .3s 2.2s both">Your $1 on Mike · he wins, Chuck pays you $1.85</span>`;
+  if (i === 3) return `<div class="tile me an" style="left:20px;top:24px;width:150px;animation:fadeUp .4s both"><span class="n">You</span><span class="l you">+190</span><span class="w">beat Sean</span></div><div class="tile an" style="left:203px;top:24px;width:150px;animation:fadeUp .4s both;opacity:.6"><span class="n">Sean</span><span class="l">${M}190</span><span class="w">lost</span></div>
     ${chip('C', 140, 140, 'animation:fadeUp .4s .5s both')}<span class="mu an" style="position:absolute;left:0;right:0;top:186px;text-align:center;font-size:13px;animation:fadeIn .3s .7s both">Chuck had $1 on Sean</span>
     <span class="coin an" style="left:166px;top:214px;width:44px;height:44px;animation:popIn .3s 1.6s both,slideTo .6s 2.2s forwards;--tx:-96px;--ty:-112px">$1</span><span class="mu an" style="position:absolute;left:0;right:0;top:266px;text-align:center;font-size:13px;animation:fadeIn .3s 2.6s both">Chuck doubted you: his $1 is yours</span>`;
-  if (i === 4) return `<div class="tile an" style="left:20px;top:30px;width:150px;animation:fadeUp .4s both"><span class="n">Chuck · last</span><span class="l">${M}$8.10</span><span class="w">+174 v Andrew</span></div><div class="tile an" style="left:203px;top:30px;width:150px;animation:fadeUp .4s .15s both"><span class="n">Andrew · leads</span><span class="l">+$9.40</span><span class="w">${M}174</span></div>
-    <div class="an" style="position:absolute;left:20px;right:20px;top:150px;border-radius:16px;background:var(--surface-2);padding:14px;animation:popIn .4s 1.2s both"><span class="lab" style="color:var(--text)">Hole 12 · call-out</span><div style="font-size:15px;margin-top:6px;color:var(--text-muted)">Chuck puts up <b style="color:var(--text)">$1</b>. Beats Andrew: Andrew pays <b style="color:var(--text)">$3.47</b>.</div></div>`;
+  if (i === 4) return `<div class="tile an" style="left:20px;top:30px;width:150px;animation:fadeUp .4s both"><span class="n">Chuck · last</span><span class="l">${M}$8.10</span><span class="w">+179 v Andrew</span></div><div class="tile an" style="left:203px;top:30px;width:150px;animation:fadeUp .4s .15s both"><span class="n">Andrew · leads</span><span class="l">+$9.40</span><span class="w">${M}179</span></div>
+    <div class="an" style="position:absolute;left:20px;right:20px;top:150px;border-radius:16px;background:var(--surface-2);padding:14px;animation:popIn .4s 1.2s both"><span class="lab" style="color:var(--text)">Hole 12 · call-out</span><div style="font-size:15px;margin-top:6px;color:var(--text-muted)">Chuck puts up <b style="color:var(--text)">$1</b>. Beats Andrew: Andrew pays <b style="color:var(--text)">$3.58</b>.</div></div>`;
   const v = [['A', 32.40, 12.40], ['S', 22.60, 2.60], ['M', 19.40, -0.60], ['C', 9.60, -14.40]];
   return `<div style="position:absolute;left:20px;right:20px;top:28px;display:flex;flex-direction:column;gap:10px">${v.map(([p, val, up], k) => `<div style="display:grid;grid-template-columns:58px 1fr 70px;align-items:center;gap:10px;font-weight:600"><span class="${p === 'A' ? 'you' : ''}">${p === 'A' ? 'You' : N[p]}</span><span style="height:22px;border-radius:6px;display:block;background:${p === 'A' ? 'var(--cart-you)' : 'var(--surface-3)'};width:${val / 32.40 * 100}%;animation:growW .9s ${k * .15}s var(--ease-grow) both"></span><span class="mono" style="text-align:right">${fs(up)}</span></div>`).join('')}</div>
     <span class="mu an" style="position:absolute;left:0;right:0;top:220px;text-align:center;font-size:13px;animation:fadeIn .3s 1.4s both">Chuck pays you $12.40 · nothing else to settle</span>`;
@@ -919,10 +925,10 @@ const F = [
   { id:'slides', name:'2 · Today’s game', tags:['★'], note:'032’s player, six slides. Tap the scene to skip ahead.', init:(f) => ({ i:0 }), render:slidesScreen, start:(st, f) => slideTimer(st, f),
     act:(st, a, el, f) => { if (a === 'adv') { st.i = (st.i + 1) % SLIDES.length; slideTimer(st, f); } if (a === 'replay') { st.i = 0; slideTimer(st, f); } } },
 
-  { g:'Enter: the bet takes Next hole’s spot', gp:'Hole 2 from the mock: you’re +220 against Sean, and the bet for hole 3 (Sean v Chuck) is open. Until you bet or pass, the two sides sit where Next hole goes. Tap your score and Sean’s, a side, then Next hole: the full-screen turn plays and the loop runs to hole 4.' },
-  { id:'warmup', name:'3 · Warm-up hole', note:'Nothing counts. Your first matchup is named; the first bet (hole 2: Mike v Chuck) is already open.', init:() => ({ opt:'B', me:'A', h:1, sc:{ M:5, C:6 }, bets:{}, phase:'open', t:30, amt:1 }), render:loopRender, act:(st, a, el, f) => { if (a === 'next') return; loopAct(st, f, a, el); } },
+  { g:'Enter: the bet takes Next hole’s spot', gp:'Hole 2 from the mock: you’re +190 against Sean, and the bet for hole 3 (Sean v Chuck) is open. Until you bet or pass, the two sides sit where Next hole goes. Tap your score and Sean’s, a side, then Next hole: the full-screen turn plays and the loop runs to hole 4.' },
+  { id:'warmup', name:'3 · Warm-up hole', note:'Nothing counts. Your first matchup is named; the first bet (hole 2: Mike v Chuck) is already open.', init:() => ({ opt:'B', me:'A', h:1, sc:{ M:6, C:6 }, bets:{}, phase:'open', t:30, amt:1 }), render:loopRender, act:(st, a, el, f) => { if (a === 'next') return; loopAct(st, f, a, el); } },
   { id:'enterB', name:'4 · A front-nine hole', tags:['★'], note:'The two sides are lit green: yours, live, the one thing to tap. One tap bets $1; Pass is small on the right. Then Next hole comes back with your bet above it.', init:() => newLoop('B'), render:loopRender, act:(st, a, el, f) => loopAct(st, f, a, el), fx:[['sim', 'Last score from another phone'], ['restart', 'Reset']] },
-  { id:'moved', name:'4b · A line that moved', note:'Hole 4. Mike v Chuck again on hole 5: last time Mike was +187, now he’s the favorite. "was" says so, never why.', init:() => { const s = newLoop('B'); enterHole(s, 4); return s; }, render:loopRender, act:(st, a, el, f) => loopAct(st, f, a, el), fx:[['restart', 'Reset']] },
+  { id:'moved', name:'4b · A line that moved', note:'Hole 4. Mike v Chuck again on hole 5: last time Mike was +185, now he’s the favorite. "was" says so, never why.', init:() => { const s = newLoop('B'); enterHole(s, 4); return s; }, render:loopRender, act:(st, a, el, f) => loopAct(st, f, a, el), fx:[['restart', 'Reset']] },
   { id:'placed', name:'4c · Bet placed', note:'Next hole is back. The bet sits above it until the lines close, with Change.', init:() => { const s = newLoop('B'); s.bets[3] = ['S', 1]; return s; }, render:loopRender, act:(st, a, el, f) => loopAct(st, f, a, el), fx:[['restart', 'Reset']] },
   { id:'lastB', name:'4d · Last call', tags:['★'], note:'The last score just landed from Sean’s phone and you haven’t bet: 30 seconds, or less if everyone else is in. After that it’s no bet and Next hole comes back.', init:() => { const s = newLoop('B'); s.sc = { A:3, S:5, M:5, C:7 }; return s; }, start:(st, f) => { checkClose(st, f); draw(f); }, render:loopRender, act:(st, a, el, f) => loopAct(st, f, a, el), fx:[['restart', 'Reset']] },
 
@@ -997,13 +1003,13 @@ function clearAll(st) { clearInterval(st.timer); clearTimeout(st.fullT1); clearT
 /* ───────── the money sketch: hole 2, no house ───────── */
 const MS = [
   { t:'Start', s:'Everyone is in for $20.', d:[0,0,0,0] },
-  { t:'Andrew beats Sean at +220', s:'Matchup: Andrew was the underdog, so Sean pays him $2.20.', d:[2.20,-2.20,0,0] },
-  { t:'Mike beats Chuck at +187', s:'Matchup: Chuck pays Mike $1.87.', d:[0,0,1.87,-1.87] },
-  { t:'Mike’s $1 on Andrew wins', s:'Mike bet against Sean and was right: Sean pays him at Andrew’s line, $2.20.', d:[0,-2.20,2.20,0] },
+  { t:'Andrew beats Sean at +190', s:'Matchup: Andrew was the underdog, so Sean pays him $1.90.', d:[1.90,-1.90,0,0] },
+  { t:'Mike beats Chuck at +185', s:'Matchup: Chuck pays Mike $1.85.', d:[0,0,1.85,-1.85] },
+  { t:'Mike’s $1 on Andrew wins', s:'Mike bet against Sean and was right: Sean pays him at Andrew’s line, $1.90.', d:[0,-1.90,1.90,0] },
   { t:'Chuck’s $1 on Sean loses', s:'Chuck bet against Andrew and was wrong: Andrew keeps his dollar.', d:[1,0,0,-1] },
   { t:'Andrew’s $1 on Chuck loses', s:'Andrew bet against Mike and was wrong: Mike keeps his dollar.', d:[-1,0,1,0] },
   { t:'Sean’s $1 on Chuck loses', s:'Sean bet against Mike too: Mike keeps that dollar as well.', d:[0,-1,1,0] },
-  { t:'After hole 2', s:'Every dollar came from another player. The four stacks still add up to $80, and they always will. Nothing is adjusted at the end.', d:[0,0,0,0], end:true },
+  { t:'After hole 2', s:'Every dollar came from another player. The four stacks still add up to $80, and they always will. Nothing is adjusted at the end. If both Mike and Chuck had bet on Andrew, Sean would have paid $1.90 three times: $5.70 on one hole. Two people betting against you make your hole worth three matchups.', d:[0,0,0,0], end:true },
 ];
 let mi = 0;
 const mcum = (k) => { const v = [20,20,20,20]; for (let i = 1; i <= Math.min(k, MS.length - 2); i++) MS[i].d.forEach((x, j) => v[j] = r2(v[j] + x)); return v; };
