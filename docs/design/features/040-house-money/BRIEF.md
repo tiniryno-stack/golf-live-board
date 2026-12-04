@@ -9,6 +9,14 @@ The rules below were chosen by simulation (`model/`, results in `model/README.md
 reopen them. It designs how the game looks and feels in the app, as a prototype Andrew can tweak, and then writes the
 SPEC.md the engineer builds from.
 
+**Changes since the first brief (Dec 4, from the design session with Andrew).**
+- **Bets are a flat $1** (no smaller amounts). §1.2, §1.6.
+- **The line uses hole difficulty** and measures today's form against the hole. §1.3, §7. Andrew asked for this.
+- Decided on the prototype: on Enter the bet takes Next hole's spot until you bet or pass; the turn is a full-screen
+  card; broke with no rebuy left = scores count, matchups void, no bets (§6.2).
+- **Proposed, waiting on Andrew: drop the house** (§1.8). He finds the chips / pot / house money hard to follow. A
+  version with no house gives the same game on every number. Do not design it until he says yes.
+
 **Deliverable.** `prototype.html` in this folder (true-size phone frames, dark, the patterns of earlier prototypes
 such as `039-home-deck/prototype-v7.html` and `034-enter-turn-sideways/prototype.html`), published as an artifact so
 Andrew can open it on his phone and comment. Tappable where §4 says so. After Andrew approves: `SPEC.md` + screenshots.
@@ -27,8 +35,8 @@ Dollar figures are for the default $20 buy-in. Everything scales with the buy-in
    three in turn (three pairings, cycled). It plays automatically at the line:
    **the underdog risks $2 and wins $2 × the line; the favorite risks $2 × the line to win $2.**
    Lower net score wins. A tie is money back.
-2. **Your bet.** One bet, up to **$1**, on either player in the matchup you are *not* in. You bet against the
-   house at that matchup's line. Skipping is allowed. You can never bet on or against yourself.
+2. **Your bet.** One bet of exactly **$1** on either player in the matchup you are *not* in. You bet against the
+   house at that matchup's line. Passing is allowed. You can never bet on or against yourself.
 3. **Timing.** The lines for hole N+1 open when hole N−1 is fully scored (so: while you play hole N) and close when
    hole N's scores are all in. The first lines (for the second hole) open during the warm-up hole.
 4. **Bets are shown** to everyone when the lines close, before the hole is played. Setting: hide them until the hole
@@ -40,6 +48,10 @@ Dollar figures are for the default $20 buy-in. Everything scales with the buy-in
 - The app prices every matchup: each player's rating, who gets a stroke on that hole, and how each is scoring today.
   The rating starts as the typed handicap; real rounds in the app replace it as they build up (about half the weight
   after 1 round, three quarters after 3).
+- **Hole difficulty counts.** A golfer is expected to score worse on a hard hole and better on an easy one (the
+  hole's stroke index; later the hole's own scoring history). Today's form is how he is scoring **against what each
+  hole expected of him**: a bogey on the easiest hole hurts a good golfer's line more than a bogey on the hardest.
+  One hole can count for 2 strokes at most, so a blow-up doesn't swing the lines; a run of holes does.
 - Shown Vegas-style as **exact** numbers, mirrored, no house cut: `Andrew +220 · Sean −220`. Never rounded to tens.
 - The workings are **not explained to players** (Andrew wants the mystery). Lines visibly move during the round.
 - Typical lines for an uneven foursome run from about ±115 to ±230; the most lopsided hole is about ±380.
@@ -58,7 +70,7 @@ Dollar figures are for the default $20 buy-in. Everything scales with the buy-in
 - The app keeps the tab and shows who pays whom. It never moves money.
 
 ### 1.6 Scaling and settings
-- Buy-in is picked in Setup. Matchup unit = buy-in ÷ 10. Bet cap = buy-in ÷ 20. Catch-up stake = buy-in ÷ 20, its
+- Buy-in is picked in Setup. Matchup unit = buy-in ÷ 10. The bet = buy-in ÷ 20. Catch-up stake = buy-in ÷ 20, its
   cap = buy-in ÷ 4, its gap = buy-in ÷ 4.
 - Settings: buy-in · bets shown before / after the hole. Nothing else is adjustable.
 
@@ -76,6 +88,27 @@ Dollar figures are for the default $20 buy-in. Everything scales with the buy-in
 
 `model/mock.mjs` prints two worked holes with every dollar that moves; use its numbers in the prototype so the
 screens add up.
+
+### 1.8 Proposed, waiting on Andrew: no house
+
+Same game, simpler money. Tested in `model/v1.mjs` ("NO HOUSE"): the headline numbers match §1.7.
+- **You bet against the player, not the house.** Your $1 on Andrew is against Sean: if Andrew wins, Sean pays you
+  $1 × the line; if Sean wins, he keeps your dollar. (So doubters pay the player they doubted the whole dollar.)
+- **The matchup itself drops to $1** at the line. With up to two bets riding on it, a hole between two players is
+  worth $1 to $3 at the line: the same size as today's $2 matchup plus bets.
+- No chips, no pot split, no house result to share out. Every amount on screen is real dollars that came from a
+  named player, and nothing is adjusted at the end. The buy-in is your stack: you can't lose more than it.
+- Everything else in §1 is unchanged (rotation, timing, the reveal, lines, catch-up, rebuy).
+
+| | House (§1.1–1.5) | No house |
+|---|---|---|
+| A usual night | −$17 to +$16 | −$16 to +$16 |
+| Goes broke | 1.2% | 1.4% |
+| Best golfer of the day wins the money | 77% | 77% |
+| Last at the turn finishes top two | 26% | 28% |
+| The winner changes after hole 15 | 33% | 34% |
+| A player's worst holes (1 in 20 / 1 in 100) | $4.49 / $6.58 | $4.49 / $7.06 |
+| End-of-round adjustment | a chip ends worth about 87c | none |
 
 ## 2 · What stays as it is
 
@@ -147,8 +180,8 @@ True size, dark. ★ = tappable in the prototype; the rest are states to look at
 ## 6 · Open: ask Andrew, don't guess
 
 1. The game's name.
-2. **Broke with no rebuy left.** Proposal: he keeps posting scores, his matchups are void (money back to the
-   opponent) and he can't bet. Rare (about 1% of player-rounds go broke even once).
+2. ~~Broke with no rebuy left.~~ **Decided (Dec 4):** he keeps posting scores, his matchups are void (money back to
+   the opponent) and he can't bet. Rare (about 1% of player-rounds go broke even once).
 3. **Short stacks.** A player can only lose what he has, so a winner may collect less than the line says. How much of
    that to show.
 4. Whether the catch-up call-out is automatic every eligible hole or a choice each hole (the model assumes it is
@@ -162,10 +195,15 @@ True size, dark. ★ = tappable in the prototype; the rest are states to look at
 - New pure module (working name `js/housemoney.js`): rotation, `line(a, b, hole, scoresSoFar)`, settle a hole, chip
   values, catch-up eligibility, who pays whom. Everything is derived from scores + bets + rebuys + call-outs; nothing
   else is stored. One unit test file that reproduces `model/mock.mjs` to the cent.
-- The model's line (starting point, `model/lines.mjs`): expected strokes over par per hole `m` from the rating,
-  per-hole spread `sd ≈ 0.75 + 0.2·m`, the difference between two players treated as normal with variance
-  `sd_a² + sd_b² + 1/6`; win = net difference under −½, tie within ±½; the line is win ÷ (win + lose). Today's form:
-  rating shifted by `n·0.04 ÷ (n·0.04 + 1)` of the average miss over the `n` holes played.
+- The model's line (starting point, `model/line-sim.mjs`, book 6): a golfer's level `m` = expected strokes over par
+  per hole, from the rating. On a hole with stroke index `si` he is expected to score `m × (1 + 0.027 × (9.5 − si))`
+  with spread `(0.75 + 0.2·m) × (1 + 0.012 × (9.5 − si))` (both measured on the group's 648 scored holes). The
+  difference between two players is treated as normal with variance `sd_a² + sd_b² + 1/6`; win = net difference
+  under −½, tie within ±½; the line is win ÷ (win + lose). **Today's form:** each hole played gives a miss = score −
+  what that hole expected of him, clamped to ±2; `m` is shifted by `n·t² ÷ (n·t² + 1)` of the average miss over the
+  `n` holes played, with `t = 0.3`. (`t = 0.2` is the honest value; 0.3 makes the lines move about half as much
+  again and gives a perfect bettor about 70c a round. Ignoring hole difficulty gives him $1.40 and tilts the
+  matchups by about 50c a round.)
 - New data: bets, call-outs, rebuys (tables + SECURITY DEFINER RPCs, mirrored in `schema.sql` and the mock). The
   server must decide when lines are closed, hide bets until then, and price the bet itself or check the phone's price.
 - Touches score sync, the offline queue and the database: smoke-run territory. A bet placed offline needs a rule.

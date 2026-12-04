@@ -12,6 +12,7 @@ plus normal luck, rounded.
 |---|---|
 | `v1.mjs` | **The agreed rules as one model** (its defaults). Headline numbers, the catch-up cap, when the catch-up switches on. |
 | `mock.mjs` | Two worked holes, a call-out and the end-of-round split, to the cent. The prototype and the engine's unit test use these numbers. |
+| `line-sim.mjs` | How the line should use hole difficulty and today's form: what a perfect bettor makes against each version of the book. |
 | `lines.mjs` | What the lines look like for an uneven foursome, and how far a hot nine moves one. |
 | `cheat.mjs` | Can a cheat beat honest play? Throwing to reach last place; spite throws. |
 | `golfbet.mjs` | Does good golf beat lucky betting? Matchup size against bet size. |
@@ -35,6 +36,40 @@ plus normal luck, rounded.
 | Throwing to reach last doesn't pay | Honest: even money, wins the day 24%. Slipping into last: −$2.43, 19%. Diving early: −$6.77, 11%. True even with a triple payout. |
 | Spite throws are small | Costs the thrower $2.60 a round and 3 points of his own win chance; the victim loses at most his $1 bet. First beats second by under $1 in 9% of rounds. Hence "bets shown before" as the default, "after" as the setting. |
 | No "Double it" call-out, no back nine worth double | More players going broke, no extra drama. |
+
+## Hole difficulty and form (`line-sim.mjs`, Dec 4)
+
+The group's 648 scored holes: on the six hardest holes (stroke index 1–6) golfers score about 0.2 over their own
+average, on the six easiest about 0.15 under; scores spread about 10% wider on the hard ones. That is roughly 2.7% of
+a golfer's own average per stroke-index step.
+
+| The book | A perfect bettor makes | Matchups tilt |
+|---|---|---|
+| Handicap + strokes only | $1.40 a round | about 50c a round between golfers |
+| + form, every hole counted the same (the first brief) | $0.96 | about 50c |
+| Hole difficulty + form measured against the hole | $0.00 | none |
+| Same, one hole counts 2 strokes at most | $0.01 | none |
+| Same, reacting harder (t = 0.3) | $0.71 | none |
+| Reacting much harder (t = 0.45) | $1.85 | none |
+
+Chosen: hole difficulty, form against the hole, a 2-stroke cap, t = 0.3. The size of a real "today" (t = 0.2 in the
+model) is an assumption, not measured: five rounds are too few.
+
+## Three ways to run the money (`v1.mjs`, Dec 4)
+
+Each player bets every hole, so there are 68 bets a round. With doubters paid half, the house pays winners in full
+but keeps only half of each losing dollar, so it ends about $12 down every round.
+
+| | Usual night | Broke | Best golfer wins | What players see at the end |
+|---|---|---|---|---|
+| Chips, pot split by chip count (the brief) | −$17 to +$16 | 1.2% | 77% | a chip worth about 87c |
+| The tab: dollars, the house's result split four ways | −$18 to +$18 | 1.2% | 77% | "the house is down $12: $3 each", every round |
+| The tab, doubters pay nothing | −$17 to +$16 | 1.5% | 78% | the house about even (each ±$3) |
+| No house, $2 matchup, $1 bets | −$23 to +$22 | 8.4% | 84% | nothing |
+| **No house, $1 matchup, $1 bets** | −$16 to +$16 | 1.4% | 77% | nothing |
+
+No house = the player you bet against covers your bet and keeps your dollar if you lose. With the matchup at $1 it
+matches the house game on every number and needs no chips, pot split or end-of-round adjustment. Proposed to Andrew.
 
 ## Limits of the model
 
